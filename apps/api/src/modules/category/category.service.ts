@@ -17,7 +17,7 @@ const nameTaken = (error: unknown): never => {
   throw error;
 };
 
-export const createCategoriesService = (categoryRepository: CategoryRepository) => {
+export const createCategoryService = (categoryRepository: CategoryRepository) => {
   const get = async (userId: string, id: string) => {
     const category = await categoryRepository.find(userId, id);
     if (!category) throw notFound("Category");
@@ -46,4 +46,4 @@ export const createCategoriesService = (categoryRepository: CategoryRepository) 
   return { list, get, requireOwn, create, update };
 };
 
-export type CategoriesService = ReturnType<typeof createCategoriesService>;
+export type CategoryService = ReturnType<typeof createCategoryService>;

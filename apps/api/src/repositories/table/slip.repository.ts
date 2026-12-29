@@ -10,7 +10,7 @@ export type SlipInsert = typeof slips.$inferInsert;
 export const createSlipRepository = ({ db, tables }: Database) => {
   const { slips } = tables;
 
-  const mine = (userId: string, id: string) => and(eq(slips.userId, userId), eq(slips.id, id));
+  const isOwnSlip = (userId: string, id: string) => and(eq(slips.userId, userId), eq(slips.id, id));
 
   /** Oldest first, so the first one in is the first one fixed. */
   const listByStatus = (userId: string, status: SlipStatus): Promise<Slip[]> =>
@@ -21,7 +21,7 @@ export const createSlipRepository = ({ db, tables }: Database) => {
       .orderBy(asc(slips.createdAt), asc(slips.id));
 
   const find = (userId: string, id: string): Promise<Slip | undefined> =>
-    first(db.select().from(slips).where(mine(userId, id)));
+    first(db.select().from(slips).where(isOwnSlip(userId, id)));
 
   const findByHash = (userId: string, imageHash: string): Promise<Slip | undefined> =>
     first(
@@ -40,7 +40,7 @@ export const createSlipRepository = ({ db, tables }: Database) => {
     );
 
   const remove = (userId: string, id: string): Promise<Slip | undefined> =>
-    first(db.delete(slips).where(mine(userId, id)).returning());
+    first(db.delete(slips).where(isOwnSlip(userId, id)).returning());
 
   return { listByStatus, find, findByHash, create, remove };
 };

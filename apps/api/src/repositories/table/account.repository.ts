@@ -11,7 +11,7 @@ export type AccountUpdate = Pick<AccountInsert, "bank" | "accountMasked" | "acco
 export const createAccountRepository = ({ db, tables }: Database) => {
   const { accounts } = tables;
 
-  const mine = (userId: string, id: string) =>
+  const isOwnAccount = (userId: string, id: string) =>
     and(eq(accounts.userId, userId), eq(accounts.id, id), isNull(accounts.deletedAt));
 
   const list = (userId: string): Promise<Account[]> =>
@@ -22,7 +22,7 @@ export const createAccountRepository = ({ db, tables }: Database) => {
       .orderBy(asc(accounts.createdAt), asc(accounts.id));
 
   const find = (userId: string, id: string): Promise<Account | undefined> =>
-    first(db.select().from(accounts).where(mine(userId, id)));
+    first(db.select().from(accounts).where(isOwnAccount(userId, id)));
 
   const create = async (values: AccountInsert): Promise<Account> =>
     one(
@@ -33,10 +33,10 @@ export const createAccountRepository = ({ db, tables }: Database) => {
     );
 
   const update = (userId: string, id: string, values: AccountUpdate): Promise<Account | undefined> =>
-    first(db.update(accounts).set(values).where(mine(userId, id)).returning());
+    first(db.update(accounts).set(values).where(isOwnAccount(userId, id)).returning());
 
   const remove = (userId: string, id: string): Promise<Account | undefined> =>
-    first(db.update(accounts).set({ deletedAt: new Date() }).where(mine(userId, id)).returning());
+    first(db.update(accounts).set({ deletedAt: new Date() }).where(isOwnAccount(userId, id)).returning());
 
   return { list, find, create, update, remove };
 };

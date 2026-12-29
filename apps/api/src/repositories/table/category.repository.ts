@@ -10,7 +10,7 @@ export type CategoryUpdate = Pick<CategoryInsert, "name" | "icon" | "color">;
 export const createCategoryRepository = ({ db, tables }: Database) => {
   const { categories } = tables;
 
-  const mine = (userId: string, id: string) => and(eq(categories.userId, userId), eq(categories.id, id));
+  const isOwnCategory = (userId: string, id: string) => and(eq(categories.userId, userId), eq(categories.id, id));
 
   /** In the order they were added, so the default ones come first. */
   const list = (userId: string): Promise<Category[]> =>
@@ -21,7 +21,7 @@ export const createCategoryRepository = ({ db, tables }: Database) => {
       .orderBy(asc(categories.createdAt), asc(categories.id));
 
   const find = (userId: string, id: string): Promise<Category | undefined> =>
-    first(db.select().from(categories).where(mine(userId, id)));
+    first(db.select().from(categories).where(isOwnCategory(userId, id)));
 
   const create = async (values: CategoryInsert): Promise<Category> =>
     one(
@@ -32,7 +32,7 @@ export const createCategoryRepository = ({ db, tables }: Database) => {
     );
 
   const update = (userId: string, id: string, values: CategoryUpdate): Promise<Category | undefined> =>
-    first(db.update(categories).set(values).where(mine(userId, id)).returning());
+    first(db.update(categories).set(values).where(isOwnCategory(userId, id)).returning());
 
   return { list, find, create, update };
 };
