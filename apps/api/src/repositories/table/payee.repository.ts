@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
+import type { payees } from "@/db/sqlite/schema";
 
-export type Payee = Tables["payees"]["$inferSelect"];
-export type PayeeInsert = Tables["payees"]["$inferInsert"];
+export type Payee = typeof payees.$inferSelect;
+export type PayeeInsert = typeof payees.$inferInsert;
 export type PayeeUpdate = Pick<PayeeInsert, "name" | "accountMasked" | "categoryId" | "kind">;
 
 export const createPayeeRepository = ({ db, tables }: Database) => {

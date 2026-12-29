@@ -1,10 +1,11 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { SlipStatus } from "@/constants/slip";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
+import type { slips } from "@/db/sqlite/schema";
 
-export type Slip = Tables["slips"]["$inferSelect"];
-export type SlipInsert = Tables["slips"]["$inferInsert"];
+export type Slip = typeof slips.$inferSelect;
+export type SlipInsert = typeof slips.$inferInsert;
 
 export const createSlipRepository = ({ db, tables }: Database) => {
   const { slips } = tables;

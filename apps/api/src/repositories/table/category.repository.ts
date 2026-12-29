@@ -1,9 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
+import type { categories } from "@/db/sqlite/schema";
 
-export type Category = Tables["categories"]["$inferSelect"];
-export type CategoryInsert = Tables["categories"]["$inferInsert"];
+export type Category = typeof categories.$inferSelect;
+export type CategoryInsert = typeof categories.$inferInsert;
 export type CategoryUpdate = Pick<CategoryInsert, "name" | "icon" | "color">;
 
 export const createCategoryRepository = ({ db, tables }: Database) => {

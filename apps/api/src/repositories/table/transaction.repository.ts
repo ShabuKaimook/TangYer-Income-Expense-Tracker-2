@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
+import type { transactions } from "@/db/sqlite/schema";
 
-export type Transaction = Tables["transactions"]["$inferSelect"];
-export type TransactionInsert = Tables["transactions"]["$inferInsert"];
+export type Transaction = typeof transactions.$inferSelect;
+export type TransactionInsert = typeof transactions.$inferInsert;
 export type TransactionUpdate = Omit<TransactionInsert, "id" | "userId" | "slipId" | "createdAt" | "updatedAt">;
 
 export const createTransactionRepository = ({ db, tables }: Database) => {

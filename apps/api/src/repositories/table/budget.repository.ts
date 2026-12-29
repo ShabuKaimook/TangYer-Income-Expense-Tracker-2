@@ -1,9 +1,10 @@
 import { and, desc, eq, lte } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first } from "@/db/first";
+import type { budgets } from "@/db/sqlite/schema";
 
-export type Budget = Tables["budgets"]["$inferSelect"];
-export type BudgetInsert = Tables["budgets"]["$inferInsert"];
+export type Budget = typeof budgets.$inferSelect;
+export type BudgetInsert = typeof budgets.$inferInsert;
 
 export const createBudgetRepository = ({ db, tables }: Database) => {
   const { budgets } = tables;

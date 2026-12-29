@@ -1,9 +1,10 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
+import type { accounts } from "@/db/sqlite/schema";
 
-export type Account = Tables["accounts"]["$inferSelect"];
-export type AccountInsert = Tables["accounts"]["$inferInsert"];
+export type Account = typeof accounts.$inferSelect;
+export type AccountInsert = typeof accounts.$inferInsert;
 export type AccountUpdate = Pick<AccountInsert, "bank" | "accountMasked" | "accountName">;
 
 /** Deleted accounts are left out everywhere. */

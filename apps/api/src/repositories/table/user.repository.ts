@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
-import type { Database, Tables } from "@/db/database";
+import type { Database } from "@/db/database";
 import { first } from "@/db/first";
+import type { users } from "@/db/sqlite/schema";
 
-export type User = Tables["users"]["$inferSelect"];
+export type User = typeof users.$inferSelect;
 
 export const createUserRepository = ({ db, tables }: Database) => {
   const { users } = tables;
