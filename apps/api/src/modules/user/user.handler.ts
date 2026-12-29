@@ -1,7 +1,7 @@
-import type { UserService } from "@/modules/user/user.service";
+import type { WithAuth } from "@/utils/http";
 
-export const createUserHandler = (userService: UserService) => {
-  const me = () => userService.get();
+export const createUserHandler = () => {
+  const me = ({ authContext }: WithAuth) => ({ name: authContext.name, email: authContext.email });
 
   return { me };
 };

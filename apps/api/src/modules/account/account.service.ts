@@ -1,4 +1,4 @@
-import { authContext } from "@/utils/auth-context";
+import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import { cleanMaskedNumber } from "@/utils/masked-number";
 import type { AccountRepository, AccountUpdate } from "@/repositories/table/account.repository";
@@ -11,11 +11,12 @@ const clean = (values: AccountUpdate): AccountUpdate => {
 };
 
 export const createAccountService = (accountRepository: AccountRepository) => {
-  const list = () => accountRepository.list(authContext.userId);
+  const list = ({ userId }: AuthContext) => accountRepository.list(userId);
 
-  const create = (values: AccountUpdate) => accountRepository.create({ ...clean(values), userId: authContext.userId });
+  const create = ({ userId }: AuthContext, values: AccountUpdate) =>
+    accountRepository.create({ ...clean(values), userId });
 
-  const update = async (id: string, values: AccountUpdate) => {
+  const update = async (authContext: AuthContext, id: string, values: AccountUpdate) => {
     const { userId } = authContext;
     const account = await accountRepository.update(userId, id, clean(values));
     if (!account) throw notFound("Account");
@@ -23,13 +24,13 @@ export const createAccountService = (accountRepository: AccountRepository) => {
   };
 
   /** Old transactions keep the bank of a deleted account. */
-  const remove = async (id: string) => {
+  const remove = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
     if (!(await accountRepository.remove(userId, id))) throw notFound("Account");
   };
 
   /** For an account named inside another request. */
-  const requireOwn = async (id: string) => {
+  const requireOwn = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
     if (!(await accountRepository.find(userId, id))) throw new AppError("invalid", "Unknown account");
   };

@@ -1,5 +1,5 @@
 import { isUniqueError } from "@/db/errors";
-import { authContext } from "@/utils/auth-context";
+import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import type { ImageStorage } from "@/utils/image-storage";
 import { imageTypeOf } from "@/utils/image-type";
@@ -10,7 +10,7 @@ const duplicate = () => new AppError("conflict", "This image was already uploade
 /** Keeps the image file and its record together. Slips and transactions both use it. */
 export const createSlipImageService = (slipRepository: SlipRepository, imageStorage: ImageStorage) => {
   /** Saved as waiting for review. It is done once a transaction uses it. */
-  const add = async (image: Blob) => {
+  const add = async (authContext: AuthContext, image: Blob) => {
     const { userId } = authContext;
     const bytes = await image.bytes();
     const imageType = imageTypeOf(bytes);
@@ -31,7 +31,7 @@ export const createSlipImageService = (slipRepository: SlipRepository, imageStor
     return id;
   };
 
-  const read = async (id: string) => {
+  const read = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
     const slip = await slipRepository.find(userId, id);
     const bytes = slip && (await imageStorage.get(slip.imageKey));
@@ -39,7 +39,7 @@ export const createSlipImageService = (slipRepository: SlipRepository, imageStor
     return { bytes, type: slip.imageType };
   };
 
-  const remove = async (id: string) => {
+  const remove = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
     const slip = await slipRepository.remove(userId, id);
     if (slip) await imageStorage.remove(slip.imageKey);

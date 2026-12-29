@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createTestApp, OTHER } from "../../../test/app";
+import { createTestApp, ME, OTHER } from "../../../test/app";
 
 const { app, call } = await createTestApp();
 
@@ -18,4 +18,10 @@ test("refuses a user that does not exist", async () => {
 
 test("answers unknown paths with the same error shape", async () => {
   expect(await call("GET", "/nope")).toMatchObject({ status: 404, body: { error: { code: "not_found" } } });
+});
+
+test("many requests at the same moment each keep their own user", async () => {
+  const userIds = Array.from({ length: 40 }, (_, index) => (index % 2 ? ME : OTHER));
+  const names = await Promise.all(userIds.map(async (id) => (await call("GET", "/me", undefined, id)).body.name));
+  expect(names).toEqual(userIds.map((id) => (id === ME ? "Dev" : "Other")));
 });

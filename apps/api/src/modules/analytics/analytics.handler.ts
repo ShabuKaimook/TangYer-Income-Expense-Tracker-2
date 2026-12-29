@@ -1,10 +1,13 @@
 import type { AnalyticsPeriod } from "@/constants/analytics";
+import type { WithAuth } from "@/utils/http";
 import type { AnalyticsService } from "@/modules/analytics/analytics.service";
 
 export const createAnalyticsHandler = (analyticsService: AnalyticsService) => {
-  const period = ({ query }: { query: { period: AnalyticsPeriod } }) => analyticsService.period(query.period);
+  const period = ({ authContext, query }: WithAuth & { query: { period: AnalyticsPeriod } }) =>
+    analyticsService.period(authContext, query.period);
 
-  const month = ({ params }: { params: { month: string } }) => analyticsService.month(params.month);
+  const month = ({ authContext, params }: WithAuth & { params: { month: string } }) =>
+    analyticsService.month(authContext, params.month);
 
   return { period, month };
 };

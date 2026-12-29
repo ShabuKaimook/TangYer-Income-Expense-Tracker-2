@@ -1,6 +1,5 @@
 import { Elysia } from "elysia";
 import type { Database } from "@/db/database";
-import { withSession } from "@/utils/auth-context";
 import { AppError, statusOf } from "@/utils/errors";
 import { createFakeAuth } from "@/utils/fake-auth";
 import type { ImageStorage } from "@/utils/image-storage";
@@ -86,10 +85,9 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
   });
-  const auth = createFakeAuth(userService.exists);
+  const auth = createFakeAuth(userService.find);
 
   return new Elysia({ prefix: "/api" })
-    .wrap((handle) => (request: Request) => withSession(() => handle(request)))
     .onError(({ code, error, status }) => {
       if (error instanceof AppError) return status(statusOf(error.code), errorBody(error.code, error.message));
       if (code === "VALIDATION") return status(422, errorBody("invalid", "The request is not valid"));
@@ -100,7 +98,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
       return status(500, errorBody("failed", "Something went wrong"));
     })
     .get("/health", () => ({ ok: true }))
-    .use(createUserRouter(auth, createUserHandler(userService)))
+    .use(createUserRouter(auth, createUserHandler()))
     .use(createAccountRouter(auth, createAccountHandler(accountService)))
     .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))
     .use(createTransactionRouter(auth, createTransactionHandler(transactionService)))

@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterAll } from "bun:test";
 import { createApp } from "@/app";
 import { seedDatabase } from "@/db/seed";
-import { signIn, withSession } from "@/utils/auth-context";
 import { createDiskStorage } from "@/utils/image-storage";
 import { FAKE_USER_ID } from "@/utils/fake-auth";
 import { openTestDatabase } from "./database";
@@ -12,13 +11,6 @@ import { openTestDatabase } from "./database";
 export const ME = FAKE_USER_ID;
 /** A second user, to test that nobody reads or changes the data of others. */
 export const OTHER = "00000000-0000-4000-8000-000000000002";
-
-/** For calling a service without a request. */
-export const asUser = <Result>(userId: string, run: () => Result) =>
-  withSession(() => {
-    signIn(userId);
-    return run();
-  });
 
 /** A real database in a temporary folder, with two users. */
 export const createTestApp = async () => {
