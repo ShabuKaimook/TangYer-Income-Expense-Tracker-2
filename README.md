@@ -2,6 +2,8 @@
 
 Private income and expense tracker that reads bank slips.
 
+You need [Bun](https://bun.sh) 1.4 or newer. Node and npm are not needed.
+
 ## Run the web app
 
 ```bash

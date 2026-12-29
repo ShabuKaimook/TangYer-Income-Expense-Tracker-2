@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && tsc --noEmit",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build && bun --bun tsc --noEmit",
+    "preview": "bun --bun vite preview",
+    "typecheck": "bun --bun tsc --noEmit",
     "test": "bun test"
   },
   "dependencies": {
