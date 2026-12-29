@@ -9,7 +9,7 @@ const clean = (values: AccountUpdate): AccountUpdate => {
   return { bank, accountMasked, accountName };
 };
 
-export const createAccountsService = (accountRepository: AccountRepository) => {
+export const createAccountService = (accountRepository: AccountRepository) => {
   const list = accountRepository.list;
 
   const create = (userId: string, values: AccountUpdate) => accountRepository.create({ ...clean(values), userId });
@@ -33,4 +33,4 @@ export const createAccountsService = (accountRepository: AccountRepository) => {
   return { list, create, update, remove, requireOwn };
 };
 
-export type AccountsService = ReturnType<typeof createAccountsService>;
+export type AccountService = ReturnType<typeof createAccountService>;

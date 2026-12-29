@@ -1,7 +1,7 @@
 import { isUniqueError } from "@/db/errors";
 import { AppError, notFound } from "@/utils/errors";
 import { cleanMaskedNumber } from "@/utils/masked-number";
-import type { CategoriesService } from "@/modules/categories/categories.service";
+import type { CategoryService } from "@/modules/category/category.service";
 import type { PayeeWithCategoryRepository } from "@/repositories/custom/payee-with-category.repository";
 import type { Category } from "@/repositories/table/category.repository";
 import type { Payee, PayeeRepository } from "@/repositories/table/payee.repository";
@@ -11,7 +11,7 @@ export type PayeeValues = { name: string; accountMasked: string | null; category
 type Needs = {
   payeeRepository: PayeeRepository;
   payeeWithCategoryRepository: PayeeWithCategoryRepository;
-  categories: Pick<CategoriesService, "list">;
+  categoryService: Pick<CategoryService, "list">;
 };
 
 /** The same shape as one row of the list. */
@@ -25,14 +25,14 @@ const withCategory = (
   category: { id: categoryId, kind, name: categoryName, icon, color },
 });
 
-export const createPayeesService = ({ payeeRepository, payeeWithCategoryRepository, categories }: Needs) => {
+export const createPayeeService = ({ payeeRepository, payeeWithCategoryRepository, categoryService }: Needs) => {
   const list = payeeWithCategoryRepository.list;
 
   /** The category decides if it is income or expense. */
   const check = async (userId: string, values: PayeeValues) => {
     const name = values.name.trim().replace(/\s+/g, " ");
     if (!name) throw new AppError("invalid", "The name is required");
-    const category = (await categories.list(userId)).find(({ id }) => id === values.categoryId);
+    const category = (await categoryService.list(userId)).find(({ id }) => id === values.categoryId);
     if (!category) throw new AppError("invalid", "Unknown category");
     const accountMasked = values.accountMasked?.trim() ? cleanMaskedNumber(values.accountMasked) : null;
     return { category, row: { name, accountMasked, categoryId: category.id, kind: category.kind } };
@@ -64,4 +64,4 @@ export const createPayeesService = ({ payeeRepository, payeeWithCategoryReposito
   return { list, create, update, remove };
 };
 
-export type PayeesService = ReturnType<typeof createPayeesService>;
+export type PayeeService = ReturnType<typeof createPayeeService>;

@@ -4,8 +4,8 @@ import type { Auth } from "@/utils/fake-auth";
 import { month } from "@/utils/schema";
 import type { AnalyticsHandler } from "@/modules/analytics/analytics.handler";
 
-export const createAnalyticsRouter = (auth: Auth, handler: AnalyticsHandler) =>
+export const createAnalyticsRouter = (auth: Auth, analyticsHandler: AnalyticsHandler) =>
   new Elysia({ prefix: "/analytics" })
     .use(auth)
-    .get("/", handler.period, { query: t.Object({ period: t.UnionEnum(ANALYTICS_PERIODS) }) })
-    .get("/months/:month", handler.month, { params: t.Object({ month }) });
+    .get("/", analyticsHandler.period, { query: t.Object({ period: t.UnionEnum(ANALYTICS_PERIODS) }) })
+    .get("/months/:month", analyticsHandler.month, { params: t.Object({ month }) });

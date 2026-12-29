@@ -1,7 +1,7 @@
 import { notFound } from "@/utils/errors";
 import type { UserRepository } from "@/repositories/table/user.repository";
 
-export const createUsersService = (userRepository: UserRepository) => {
+export const createUserService = (userRepository: UserRepository) => {
   const exists = async (id: string) => (await userRepository.find(id)) !== undefined;
 
   const get = async (id: string) => {
@@ -13,4 +13,4 @@ export const createUsersService = (userRepository: UserRepository) => {
   return { exists, get };
 };
 
-export type UsersService = ReturnType<typeof createUsersService>;
+export type UserService = ReturnType<typeof createUserService>;

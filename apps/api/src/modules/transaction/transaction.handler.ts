@@ -1,8 +1,8 @@
 import { TRANSACTIONS_PER_PAGE } from "@/constants/transaction";
 import { AppError } from "@/utils/errors";
 import type { WithId, WithImage, WithUser } from "@/utils/http";
-import type { listQuery, transactionBody } from "@/modules/transactions/transactions.schema";
-import type { TransactionsService, TransactionValues } from "@/modules/transactions/transactions.service";
+import type { listQuery, transactionBody } from "@/modules/transaction/transaction.schema";
+import type { TransactionService, TransactionValues } from "@/modules/transaction/transaction.service";
 
 type WithBody = { body: typeof transactionBody.static };
 
@@ -18,31 +18,31 @@ export const toResponse = <Row extends { slipId: string | null }>({ slipId, ...r
   slipImageUrl: slipId === null ? null : `/api/slips/${slipId}/image`,
 });
 
-export const createTransactionsHandler = (transactions: TransactionsService) => {
+export const createTransactionHandler = (transactionService: TransactionService) => {
   const list = async ({ userId, query }: WithUser & { query: typeof listQuery.static }) => {
     const { cursor, limit = TRANSACTIONS_PER_PAGE, categoryIds, ...filters } = query;
     const ids = categoryIds?.split(",").filter(Boolean);
-    const page = await transactions.list(userId, { ...filters, categoryIds: ids }, cursor, limit);
+    const page = await transactionService.list(userId, { ...filters, categoryIds: ids }, cursor, limit);
     return { ...page, items: page.items.map(toResponse) };
   };
 
-  const get = async ({ userId, params }: WithId) => toResponse(await transactions.get(userId, params.id));
+  const get = async ({ userId, params }: WithId) => toResponse(await transactionService.get(userId, params.id));
 
   const create = async ({ userId, body }: WithUser & WithBody) =>
-    toResponse(await transactions.create(userId, toValues(body)));
+    toResponse(await transactionService.create(userId, toValues(body)));
 
   const update = async ({ userId, params, body }: WithId & WithBody) =>
-    toResponse(await transactions.update(userId, params.id, toValues(body)));
+    toResponse(await transactionService.update(userId, params.id, toValues(body)));
 
   const setImage = async ({ userId, params, body }: WithId & WithImage) =>
-    toResponse(await transactions.setImage(userId, params.id, body.image));
+    toResponse(await transactionService.setImage(userId, params.id, body.image));
 
   const remove = async ({ userId, params }: WithId) => {
-    await transactions.remove(userId, params.id);
+    await transactionService.remove(userId, params.id);
     return new Response(null, { status: 204 });
   };
 
   return { list, get, create, update, setImage, remove };
 };
 
-export type TransactionsHandler = ReturnType<typeof createTransactionsHandler>;
+export type TransactionHandler = ReturnType<typeof createTransactionHandler>;

@@ -7,7 +7,7 @@ import type { SlipRepository } from "@/repositories/table/slip.repository";
 const duplicate = () => new AppError("conflict", "This image was already uploaded");
 
 /** Keeps the image file and its record together. Slips and transactions both use it. */
-export const createSlipImages = (slipRepository: SlipRepository, storage: ImageStorage) => {
+export const createSlipImageService = (slipRepository: SlipRepository, imageStorage: ImageStorage) => {
   /** Saved as waiting for review. It is done once a transaction uses it. */
   const add = async (userId: string, image: Blob) => {
     const bytes = await image.bytes();
@@ -18,11 +18,11 @@ export const createSlipImages = (slipRepository: SlipRepository, storage: ImageS
 
     const id = crypto.randomUUID();
     const imageKey = `${userId}/${id}`;
-    await storage.put(imageKey, bytes);
+    await imageStorage.put(imageKey, bytes);
     try {
       await slipRepository.create({ userId, id, imageKey, imageType, imageHash, status: "needs_review" });
     } catch (error) {
-      await storage.remove(imageKey);
+      await imageStorage.remove(imageKey);
       // The same image was sent twice at the same moment.
       throw isUniqueError(error) ? duplicate() : error;
     }
@@ -31,17 +31,17 @@ export const createSlipImages = (slipRepository: SlipRepository, storage: ImageS
 
   const read = async (userId: string, id: string) => {
     const slip = await slipRepository.find(userId, id);
-    const bytes = slip && (await storage.get(slip.imageKey));
+    const bytes = slip && (await imageStorage.get(slip.imageKey));
     if (!bytes) throw notFound("Image");
     return { bytes, type: slip.imageType };
   };
 
   const remove = async (userId: string, id: string) => {
     const slip = await slipRepository.remove(userId, id);
-    if (slip) await storage.remove(slip.imageKey);
+    if (slip) await imageStorage.remove(slip.imageKey);
   };
 
   return { add, read, remove };
 };
 
-export type SlipImages = ReturnType<typeof createSlipImages>;
+export type SlipImageService = ReturnType<typeof createSlipImageService>;

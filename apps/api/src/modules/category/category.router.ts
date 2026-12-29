@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_KINDS } from "@/constants/category";
 import type { Auth } from "@/utils/fake-auth";
-import type { CategoriesHandler } from "@/modules/categories/categories.handler";
+import type { CategoryHandler } from "@/modules/category/category.handler";
 
 const body = t.Object({
   kind: t.UnionEnum(CATEGORY_KINDS),
@@ -10,9 +10,9 @@ const body = t.Object({
   color: t.UnionEnum(CATEGORY_COLORS),
 });
 
-export const createCategoriesRouter = (auth: Auth, handler: CategoriesHandler) =>
+export const createCategoryRouter = (auth: Auth, categoryHandler: CategoryHandler) =>
   new Elysia({ prefix: "/categories" })
     .use(auth)
-    .get("/", handler.list)
-    .post("/", handler.create, { body })
-    .patch("/:id", handler.update, { body });
+    .get("/", categoryHandler.list)
+    .post("/", categoryHandler.create, { body })
+    .patch("/:id", categoryHandler.update, { body });
