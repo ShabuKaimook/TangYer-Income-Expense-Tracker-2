@@ -16,7 +16,7 @@ type Needs = {
   budgetRepository: BudgetRepository;
   categoryBudgetRepository: CategoryBudgetRepository;
   saveBudgetRepository: SaveBudgetRepository;
-  categoryService: Pick<CategoryService, "list" | "moveRemoved">;
+  categoryService: Pick<CategoryService, "list">;
 };
 
 export const createBudgetService = ({
@@ -28,7 +28,6 @@ export const createBudgetService = ({
   /** null when no budget was ever set. */
   const get = async (authContext: AuthContext, month: string): Promise<MonthBudget | null> => {
     const { userId } = authContext;
-    await categoryService.moveRemoved(authContext);
     const budget = await budgetRepository.findInUse(userId, month);
     if (!budget) return null;
     const rows = await categoryBudgetRepository.listByMonth(userId, budget.month);

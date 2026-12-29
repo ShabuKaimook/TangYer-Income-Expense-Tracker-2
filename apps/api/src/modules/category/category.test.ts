@@ -83,7 +83,13 @@ const rowsOf = (id: string) => {
 const defaults = { expense: "อาหาร", income: "เงินเดือน" } as const;
 
 for (const kind of ["expense", "income"] as const)
-  for (const path of ["/transactions", "/transactions/:id", "/analytics?period=1m", "/budgets/2026-11", "/payees"])
+  for (const path of [
+    "/transactions",
+    "/transactions/:id",
+    "/transactions?categoryIds=:default",
+    "/analytics/months/2026-11",
+    "/payees",
+  ])
     test(`a removed ${kind} category waits, then moves on GET ${path}`, async () => {
       await database.db.delete(database.tables.payees);
       await database.db.delete(database.tables.transactions);
@@ -93,9 +99,18 @@ for (const kind of ["expense", "income"] as const)
       );
       expect((await call("POST", "/transactions", values)).status).toBe(422);
       expect((await call("DELETE", `/categories/${id}`)).status).toBe(404);
+      // Nothing here shows the category, so it keeps waiting.
+      for (const other of ["/transactions?month=2026-10", "/analytics/months/2026-10", "/budgets/2026-11"])
+        await call("GET", other);
       expect(await rowsOf(id)).toHaveLength(1);
 
-      expect((await call("GET", path.replace(":id", transactionId))).status).toBe(200);
+      const target = (await call("GET", "/categories")).body.find(
+        ({ name }: { name: string }) => name === defaults[kind],
+      );
+      const shown = await call("GET", path.replace(":id", transactionId).replace(":default", target.id));
+      expect(shown.status).toBe(200);
+      expect(JSON.stringify(shown.body)).toContain(defaults[kind]);
+      expect(JSON.stringify(shown.body)).not.toContain("categoryDeletedAt");
       expect(await rowsOf(id)).toEqual([]);
       expect((await call("GET", `/transactions/${transactionId}`)).body.category.name).toBe(defaults[kind]);
       expect((await call("GET", "/analytics/months/2026-11")).body.categories).toMatchObject([

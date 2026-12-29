@@ -14,7 +14,7 @@ export const createCategoryTotalRepository = ({ db, tables }: Database) => {
   /** Highest first, income and expense together. */
   const list = (userId: string, range: DayRange) =>
     db
-      .select({ category: categoryColumns(tables), amountSatang: amount })
+      .select({ category: categoryColumns(tables), categoryDeletedAt: categories.deletedAt, amountSatang: amount })
       .from(transactions)
       .innerJoin(categories, eq(categories.id, transactions.categoryId))
       .where(inDayRange(tables, userId, range))

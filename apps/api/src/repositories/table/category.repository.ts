@@ -50,17 +50,7 @@ export const createCategoryRepository = ({ db, tables }: Database) => {
   const update = (userId: string, id: string, values: CategoryUpdate): Promise<Category | undefined> =>
     first(db.update(categories).set(values).where(isOwnCategory(userId, id)).returning());
 
-  /** Only marks it. `moveCategoryRepository` deletes the row later. */
-  const remove = (userId: string, id: string): Promise<Category | undefined> =>
-    first(
-      db
-        .update(categories)
-        .set({ deletedAt: new Date() })
-        .where(and(isOwnCategory(userId, id), eq(categories.isDefault, false)))
-        .returning(),
-    );
-
-  return { list, listRemoved, find, findFirstDefault, create, update, remove };
+  return { list, listRemoved, find, findFirstDefault, create, update };
 };
 
 export type CategoryRepository = ReturnType<typeof createCategoryRepository>;

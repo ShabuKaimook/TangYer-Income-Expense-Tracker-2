@@ -15,7 +15,7 @@ export const createMoveCategoryRepository = ({ tables, runAll }: Database) => {
         .update(payees)
         .set({ categoryId })
         .where(and(eq(payees.userId, userId), eq(payees.categoryId, removedId))),
-      // Its limit goes away. The month's total budget stays.
+      // Already gone after a remove, unless a budget was saved at the same moment.
       db
         .delete(categoryBudgets)
         .where(and(eq(categoryBudgets.userId, userId), eq(categoryBudgets.categoryId, removedId))),

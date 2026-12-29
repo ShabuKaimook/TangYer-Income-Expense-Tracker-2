@@ -27,7 +27,7 @@ const sum = <Key extends string>(rows: Record<Key, number>[], key: Key) =>
 type Needs = {
   dayTotalRepository: DayTotalRepository;
   categoryTotalRepository: CategoryTotalRepository;
-  categoryService: Pick<CategoryService, "moveRemoved">;
+  categoryService: Pick<CategoryService, "loadAndMoveRemoved">;
 };
 
 export const createAnalyticsService = (
@@ -36,10 +36,9 @@ export const createAnalyticsService = (
 ) => {
   const load = async (authContext: AuthContext, range: DayRange) => {
     const { userId } = authContext;
-    await categoryService.moveRemoved(authContext);
     const [days, categories] = await Promise.all([
       dayTotalRepository.list(userId, range),
-      categoryTotalRepository.list(userId, range),
+      categoryService.loadAndMoveRemoved(authContext, () => categoryTotalRepository.list(userId, range)),
     ]);
     const incomeSatang = sum(days, "incomeSatang");
     const expenseSatang = sum(days, "expenseSatang");

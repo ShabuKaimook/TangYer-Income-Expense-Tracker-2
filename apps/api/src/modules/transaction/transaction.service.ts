@@ -38,7 +38,7 @@ type Needs = {
   confirmSlipRepository: ConfirmSlipRepository;
   attachSlipRepository: AttachSlipRepository;
   accountService: Pick<AccountService, "requireOwn">;
-  categoryService: Pick<CategoryService, "requireOwn" | "moveRemoved">;
+  categoryService: Pick<CategoryService, "requireOwn" | "moveRemoved" | "loadAndMoveRemoved">;
   slipImageService: Pick<SlipImageService, "add" | "remove">;
 };
 
@@ -56,8 +56,9 @@ export const createTransactionService = ({
 }: Needs) => {
   const get = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
-    await categoryService.moveRemoved(authContext);
-    const transaction = await transactionDetailRepository.find(userId, id);
+    const [transaction] = await categoryService.loadAndMoveRemoved(authContext, () =>
+      transactionDetailRepository.find(userId, id),
+    );
     if (!transaction) throw notFound("Transaction");
     return transaction;
   };
@@ -92,10 +93,13 @@ export const createTransactionService = ({
   ) => {
     const { userId } = authContext;
     const after = cursor === undefined ? null : decodeCursor(cursor);
-    await categoryService.moveRemoved(authContext);
+    // Rows of a removed category would be missing here, so nothing on the page could show that they must move.
+    if (filters.categoryIds?.length) await categoryService.moveRemoved(authContext);
     // One more than asked, to know if there is a next page.
     const [rows, total] = await Promise.all([
-      transactionPageRepository.list(userId, filters, after, limit + 1),
+      categoryService.loadAndMoveRemoved(authContext, () =>
+        transactionPageRepository.list(userId, filters, after, limit + 1),
+      ),
       transactionCountRepository.count(userId, filters),
     ]);
     const items = rows.slice(0, limit);
