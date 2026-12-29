@@ -5,8 +5,8 @@ export const createRemoveCategoryRepository = ({ tables, runAll }: Database) => 
   const { categories, categoryBudgets } = tables;
 
   /**
-   * Marks the category and deletes its few budget limits. The month's total budget stays.
-   * Its transactions and payees wait for `moveCategoryRepository`.
+   * Removes the category and its budget limits. The month's total budget stays.
+   * The category is only marked, so the database cannot cascade to its budgets by itself.
    */
   const remove = async (userId: string, id: string) => {
     await runAll((db) => [

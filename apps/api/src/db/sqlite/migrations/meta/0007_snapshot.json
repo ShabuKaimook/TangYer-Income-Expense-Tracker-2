@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "0694f57d-e03d-4aee-be7e-40bb0e9113b0",
+  "id": "fb63a742-872d-4ca0-ac5d-12b72a6dcadb",
   "prevId": "7803f5ff-488c-4cb4-8c8d-4fdfe8f02049",
   "tables": {
     "accounts": {
@@ -216,7 +216,8 @@
             "kind",
             "lower(\"name\")"
           ],
-          "isUnique": true
+          "isUnique": true,
+          "where": "\"categories\".\"deleted_at\" is null"
         }
       },
       "foreignKeys": {

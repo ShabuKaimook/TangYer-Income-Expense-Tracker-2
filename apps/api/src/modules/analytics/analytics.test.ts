@@ -4,7 +4,6 @@ import { createAnalyticsService } from "@/modules/analytics/analytics.service";
 import { createCategoryService } from "@/modules/category/category.service";
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
-import { createMoveCategoryRepository } from "@/repositories/custom/move-category.repository";
 import { createRemoveCategoryRepository } from "@/repositories/custom/remove-category.repository";
 import { createCategoryRepository } from "@/repositories/table/category.repository";
 
@@ -12,7 +11,6 @@ const { database, call } = await createTestApp();
 const categoryService = createCategoryService({
   categoryRepository: createCategoryRepository(database),
   removeCategoryRepository: createRemoveCategoryRepository(database),
-  moveCategoryRepository: createMoveCategoryRepository(database),
 });
 const me = { userId: ME, name: "Dev", email: "dev@example.com" };
 const all = (await call("GET", "/categories")).body as { id: string; kind: string }[];

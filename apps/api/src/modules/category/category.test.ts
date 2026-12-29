@@ -65,74 +65,105 @@ test("a default category cannot be edited or removed", async () => {
   expect((await call("GET", "/categories")).body).toEqual(before);
 });
 
+const defaults = { expense: "อาหาร", income: "เงินเดือน" } as const;
+const defaultOf = async (kind: "expense" | "income") =>
+  (await call("GET", "/categories")).body.find(({ name }: { name: string }) => name === defaults[kind]).id as string;
+
+/** A removed category with one transaction in October and one in November, and a payee. */
 const removeUsed = async (kind: "expense" | "income") => {
+  const { payees, transactions } = database.tables;
+  await database.db.delete(payees);
+  await database.db.delete(transactions);
   const { id } = (await call("POST", "/categories", { ...pets, kind, name: "ชั่วคราว" })).body;
   const values = { type: kind, amountSatang: 500, accountId: null, name: "x", note: null, categoryId: id };
-  const slipDate = "2026-11-10T12:00:00+07:00";
-  const transaction = (await call("POST", "/transactions", { ...values, slipDate })).body;
-  await call("POST", "/payees", { name: `ร้าน ${kind}`, accountMasked: null, categoryId: id });
+  const add = async (slipDate: string) =>
+    (await call("POST", "/transactions", { ...values, slipDate })).body.id as string;
+  const [october, november] = [await add("2026-10-10T12:00:00+07:00"), await add("2026-11-10T12:00:00+07:00")];
+  await call("POST", "/payees", { name: "ร้าน", accountMasked: null, categoryId: id });
   if (kind === "expense")
     await call("PUT", "/budgets/2026-11", { amountSatang: 900, categories: [{ categoryId: id, amountSatang: 400 }] });
   expect((await call("DELETE", `/categories/${id}`)).status).toBe(204);
-  return { id, transactionId: transaction.id as string, values: { ...values, slipDate } };
+  return { id, october, november, values };
 };
-const rowsOf = (id: string) => {
-  const { categories } = database.tables;
-  return database.db.select().from(categories).where(eq(categories.id, id));
+/** What the database has, without loading it through the API. */
+const savedCategory = async (id: string) => {
+  const { transactions } = database.tables;
+  return (await database.db.select().from(transactions).where(eq(transactions.id, id)))[0]!.categoryId;
 };
-const defaults = { expense: "อาหาร", income: "เงินเดือน" } as const;
 
-for (const kind of ["expense", "income"] as const)
-  for (const path of [
-    "/transactions",
-    "/transactions/:id",
-    "/transactions?categoryIds=:default",
-    "/analytics/months/2026-11",
-    "/payees",
-  ])
-    test(`a removed ${kind} category waits, then moves on GET ${path}`, async () => {
-      await database.db.delete(database.tables.payees);
-      await database.db.delete(database.tables.transactions);
-      const { id, transactionId, values } = await removeUsed(kind);
-      expect((await call("GET", "/categories")).body.some((category: { id: string }) => category.id === id)).toBe(
-        false,
-      );
-      expect((await call("POST", "/transactions", values)).status).toBe(422);
-      expect((await call("DELETE", `/categories/${id}`)).status).toBe(404);
-      // Nothing here shows the category, so it keeps waiting.
-      for (const other of ["/transactions?month=2026-10", "/analytics/months/2026-10", "/budgets/2026-11"])
-        await call("GET", other);
-      expect(await rowsOf(id)).toHaveLength(1);
+for (const kind of ["expense", "income"] as const) {
+  test(`a removed ${kind} category is gone at once, and no transaction changes`, async () => {
+    const { id, october, november, values } = await removeUsed(kind);
+    expect(JSON.stringify((await call("GET", "/categories")).body)).not.toContain(id);
+    expect((await call("DELETE", `/categories/${id}`)).status).toBe(404);
+    expect((await call("PATCH", `/categories/${id}`, { ...pets, kind })).status).toBe(404);
+    const again = { ...values, slipDate: "2026-11-11T12:00:00+07:00" };
+    expect((await call("POST", "/transactions", again)).status).toBe(422);
+    if (kind === "expense")
+      expect((await call("GET", "/budgets/2026-11")).body.budget).toEqual({
+        month: "2026-11",
+        amountSatang: 900,
+        categories: [],
+      });
+    expect([await savedCategory(october), await savedCategory(november)]).toEqual([id, id]);
+  });
 
-      const target = (await call("GET", "/categories")).body.find(
-        ({ name }: { name: string }) => name === defaults[kind],
-      );
-      const shown = await call("GET", path.replace(":id", transactionId).replace(":default", target.id));
-      expect(shown.status).toBe(200);
-      expect(JSON.stringify(shown.body)).toContain(defaults[kind]);
-      expect(JSON.stringify(shown.body)).not.toContain("categoryDeletedAt");
-      expect(await rowsOf(id)).toEqual([]);
-      expect((await call("GET", `/transactions/${transactionId}`)).body.category.name).toBe(defaults[kind]);
-      expect((await call("GET", "/analytics/months/2026-11")).body.categories).toMatchObject([
-        { category: { name: defaults[kind] }, amountSatang: 500 },
-      ]);
-      expect((await call("GET", "/payees")).body[0].category.name).toBe(defaults[kind]);
-      if (kind === "expense")
-        expect((await call("GET", "/budgets/2026-11")).body.budget).toMatchObject({
-          amountSatang: 900,
-          categories: [],
-        });
+  for (const path of ["/transactions?month=2026-11", "/transactions/:id"])
+    test(`GET ${path} updates only the loaded ${kind}`, async () => {
+      const { id, october, november } = await removeUsed(kind);
+      const target = await defaultOf(kind);
+      const { body } = await call("GET", path.replace(":id", november));
+      const shown = body.items?.[0] ?? body;
+      expect(shown.category).toMatchObject({ id: target, name: defaults[kind] });
+      expect(shown).not.toHaveProperty("categoryDeletedAt");
+      expect([await savedCategory(october), await savedCategory(november)]).toEqual([id, target]);
     });
 
-test("two requests at once move it once, and its name is free right away", async () => {
-  const { transactionId } = await removeUsed("expense");
-  const results = await Promise.all([1, 2, 3].map(() => call("GET", "/transactions")));
-  expect(results.map(({ status }) => status)).toEqual([200, 200, 200]);
-  expect((await call("GET", `/transactions/${transactionId}`)).body.category.name).toBe("อาหาร");
+  test(`filters and totals of ${kind} are right before anything was loaded`, async () => {
+    const { id, october, november } = await removeUsed(kind);
+    const target = await defaultOf(kind);
+    const own = { type: kind, amountSatang: 70, accountId: null, name: "y", note: null, categoryId: target };
+    await call("POST", "/transactions", { ...own, slipDate: "2026-11-12T12:00:00+07:00" });
+    const { categories } = (await call("GET", "/analytics/months/2026-11")).body;
+    expect(categories).toEqual([{ category: expect.objectContaining({ id: target }), amountSatang: 570 }]);
+    expect([await savedCategory(october), await savedCategory(november)]).toEqual([id, id]);
 
-  const again = await removeUsed("expense");
-  expect((await call("POST", "/categories", { ...pets, name: "ชั่วคราว" })).status).toBe(200);
-  expect(await rowsOf(again.id)).toEqual([]);
+    expect((await call("GET", `/transactions?categoryIds=${target}`)).body).toMatchObject({ total: 3 });
+    expect([await savedCategory(october), await savedCategory(november)]).toEqual([target, target]);
+  });
+
+  test(`a saved name of a removed ${kind} category gets the default one`, async () => {
+    await removeUsed(kind);
+    const [payee] = (await call("GET", "/payees")).body;
+    expect(payee).toMatchObject({ name: "ร้าน", category: { name: defaults[kind] } });
+    expect(payee).not.toHaveProperty("categoryDeletedAt");
+  });
+}
+
+test("a filter on another category does not find it", async () => {
+  await removeUsed("expense");
+  const transport = (await call("GET", "/categories")).body[1].id;
+  expect((await call("GET", `/transactions?categoryIds=${transport}`)).body.total).toBe(0);
+  expect((await call("GET", `/transactions?categoryIds=${await defaultOf("income")}`)).body.total).toBe(0);
+});
+
+test("a removed name can be used again and again", async () => {
+  const pet = { ...pets, name: "ซ้ำ" };
+  for (let round = 0; round < 3; round++) {
+    const { status, body } = await call("POST", "/categories", pet);
+    expect(status).toBe(200);
+    expect((await call("POST", "/categories", pet)).status).toBe(409);
+    expect((await call("DELETE", `/categories/${body.id}`)).status).toBe(204);
+  }
+});
+
+test("many requests at once give the same answer", async () => {
+  await removeUsed("expense");
+  const results = await Promise.all(Array.from({ length: 5 }, () => call("GET", "/transactions")));
+  for (const { status, body } of results) {
+    expect(status).toBe(200);
+    expect(body.items.map(({ category }: { category: { name: string } }) => category.name)).toEqual(["อาหาร", "อาหาร"]);
+  }
 });
 
 test("another user cannot see, edit or remove it", async () => {

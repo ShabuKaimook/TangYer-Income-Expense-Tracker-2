@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
 import type { transactions } from "@/db/sqlite/schema";
@@ -32,10 +32,29 @@ export const createTransactionRepository = ({ db, tables }: Database) => {
         .returning(),
     );
 
+  /** Only while they still have one of these removed categories, so a newer choice of the user stays. */
+  const replaceCategories = (
+    userId: string,
+    ids: string[],
+    removedCategoryIds: string[],
+    categoryId: string,
+  ): Promise<Transaction[]> =>
+    db
+      .update(transactions)
+      .set({ categoryId })
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          inArray(transactions.id, ids),
+          inArray(transactions.categoryId, removedCategoryIds),
+        ),
+      )
+      .returning();
+
   const remove = (userId: string, id: string): Promise<Transaction | undefined> =>
     first(db.delete(transactions).where(isOwnTransaction(userId, id)).returning());
 
-  return { create, update, remove };
+  return { create, update, replaceCategories, remove };
 };
 
 export type TransactionRepository = ReturnType<typeof createTransactionRepository>;

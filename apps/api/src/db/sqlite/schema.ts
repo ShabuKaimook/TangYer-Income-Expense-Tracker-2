@@ -54,11 +54,16 @@ export const categories = sqliteTable(
     color: text().notNull(),
     /** Every user starts with these. They cannot be edited or removed. */
     isDefault: integer({ mode: "boolean" }).notNull().default(false),
-    /** Set on a remove. The row goes away once its transactions moved to a default category. */
+    /** Set on a remove. The row stays, because old transactions still point to it until they are loaded. */
     deletedAt: time(),
     createdAt: createdAt(),
   },
-  (table) => [uniqueIndex("categories_user_kind_name").on(table.userId, table.kind, sql`lower(${table.name})`)],
+  (table) => [
+    // A removed category does not hold its name.
+    uniqueIndex("categories_user_kind_name")
+      .on(table.userId, table.kind, sql`lower(${table.name})`)
+      .where(sql`${table.deletedAt} is null`),
+  ],
 );
 
 /** One uploaded image. A slip in review has no transaction until the user confirms it. */

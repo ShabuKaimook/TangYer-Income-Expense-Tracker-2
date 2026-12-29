@@ -15,6 +15,8 @@ import type { TransactionPageRepository } from "@/repositories/custom/transactio
 import type { TransactionFilters } from "@/repositories/custom/transaction-query";
 import type { TransactionRepository } from "@/repositories/table/transaction.repository";
 
+type TransactionRow = Awaited<ReturnType<TransactionDetailRepository["find"]>>[number];
+
 export type TransactionValues = {
   type: TransactionType;
   amountSatang: number;
@@ -38,7 +40,7 @@ type Needs = {
   confirmSlipRepository: ConfirmSlipRepository;
   attachSlipRepository: AttachSlipRepository;
   accountService: Pick<AccountService, "requireOwn">;
-  categoryService: Pick<CategoryService, "requireOwn" | "moveRemoved" | "loadAndMoveRemoved">;
+  categoryService: Pick<CategoryService, "requireOwn" | "replaceRemoved" | "withRemoved">;
   slipImageService: Pick<SlipImageService, "add" | "remove">;
 };
 
@@ -54,11 +56,20 @@ export const createTransactionService = ({
   categoryService,
   slipImageService,
 }: Needs) => {
+  /** Updates only the loaded transactions that still have a removed category. */
+  const replaceRemoved = (authContext: AuthContext, rows: TransactionRow[]) =>
+    categoryService.replaceRemoved(authContext, rows, (removed, removedCategoryIds, categoryId) =>
+      transactionRepository.replaceCategories(
+        authContext.userId,
+        removed.map(({ id }) => id),
+        removedCategoryIds,
+        categoryId,
+      ),
+    );
+
   const get = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
-    const [transaction] = await categoryService.loadAndMoveRemoved(authContext, () =>
-      transactionDetailRepository.find(userId, id),
-    );
+    const [transaction] = await replaceRemoved(authContext, await transactionDetailRepository.find(userId, id));
     if (!transaction) throw notFound("Transaction");
     return transaction;
   };
@@ -87,22 +98,22 @@ export const createTransactionService = ({
 
   const list = async (
     authContext: AuthContext,
-    filters: TransactionFilters,
+    asked: TransactionFilters,
     cursor: string | undefined,
     limit: number,
   ) => {
     const { userId } = authContext;
     const after = cursor === undefined ? null : decodeCursor(cursor);
-    // Rows of a removed category would be missing here, so nothing on the page could show that they must move.
-    if (filters.categoryIds?.length) await categoryService.moveRemoved(authContext);
+    const { categoryIds } = asked;
+    const filters = categoryIds?.length
+      ? { ...asked, categoryIds: await categoryService.withRemoved(authContext, categoryIds) }
+      : asked;
     // One more than asked, to know if there is a next page.
     const [rows, total] = await Promise.all([
-      categoryService.loadAndMoveRemoved(authContext, () =>
-        transactionPageRepository.list(userId, filters, after, limit + 1),
-      ),
+      transactionPageRepository.list(userId, filters, after, limit + 1),
       transactionCountRepository.count(userId, filters),
     ]);
-    const items = rows.slice(0, limit);
+    const items = await replaceRemoved(authContext, rows.slice(0, limit));
     const [first, last] = [items[0], items.at(-1)];
     const days =
       first && last ? await transactionDayNetRepository.list(userId, filters, last.slipDate, first.slipDate) : [];

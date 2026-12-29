@@ -25,7 +25,7 @@ export const createCategoryRepository = ({ db, tables }: Database) => {
       .from(categories)
       .where(and(eq(categories.userId, userId), isNotNull(categories.deletedAt)));
 
-  /** Where transactions go when their own category is removed. */
+  /** What the transactions of a removed category get. */
   const findFirstDefault = (userId: string, kind: CategoryKind): Promise<Category | undefined> =>
     first(
       db

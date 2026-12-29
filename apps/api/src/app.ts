@@ -32,7 +32,6 @@ import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.re
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
 import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
-import { createMoveCategoryRepository } from "@/repositories/custom/move-category.repository";
 import { createPayeeWithCategoryRepository } from "@/repositories/custom/payee-with-category.repository";
 import { createRemoveCategoryRepository } from "@/repositories/custom/remove-category.repository";
 import { createSaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
@@ -60,7 +59,6 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
   const categoryService = createCategoryService({
     categoryRepository: createCategoryRepository(database),
     removeCategoryRepository: createRemoveCategoryRepository(database),
-    moveCategoryRepository: createMoveCategoryRepository(database),
   });
   const slipImageService = createSlipImageService(slipRepository, imageStorage);
   const transactionService = createTransactionService({
