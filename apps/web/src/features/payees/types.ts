@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/categories";
+import type { Category } from "@/utils/categories";
 
 /** Who the user often pays or gets money from, and the category it always belongs to. */
 export type Payee = {

@@ -1,7 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 const bands = { xs: "h-28", sm: "h-36", md: "h-56", lg: "h-72" } as const;
 

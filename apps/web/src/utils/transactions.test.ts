@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { formatDate, formatDateTime, formatDayLabel } from "@/lib/date";
-import { groupByDay, type Transaction } from "@/lib/transactions";
+import { formatDate, formatDateTime, formatDayLabel } from "@/utils/date";
+import { groupByDay, type Transaction } from "@/utils/transactions";
 
 const make = (over: Partial<Transaction>): Transaction => ({
   id: "x",

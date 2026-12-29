@@ -1,5 +1,5 @@
-import { type Category, type CategoryLook, transferLook } from "@/lib/categories";
-import { dayKey } from "@/lib/date";
+import { type Category, type CategoryLook, transferLook } from "@/utils/categories";
+import { dayKey } from "@/utils/date";
 
 export type TransactionType = "income" | "expense" | "transfer";
 

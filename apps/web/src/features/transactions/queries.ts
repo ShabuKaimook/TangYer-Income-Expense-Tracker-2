@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TransactionFilters } from "@/features/transactions/types";
-import { refreshMoney } from "@/lib/query";
-import type { TransactionInput } from "@/lib/transactions";
+import { refreshMoney } from "@/utils/query";
+import type { TransactionInput } from "@/utils/transactions";
 import { transactions as api } from "@/mock/server";
 
 /** 30 at a time. Call `fetchNextPage` near the end of the list. */

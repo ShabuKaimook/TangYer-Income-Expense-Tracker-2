@@ -2,7 +2,7 @@ import { Check, Copy } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SaveError } from "@/features/settings/messages";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 

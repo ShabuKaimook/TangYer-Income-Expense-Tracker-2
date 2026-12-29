@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/lib/fake-auth";
-import { imageBody } from "@/lib/schema";
+import type { Auth } from "@/utils/fake-auth";
+import { imageBody } from "@/utils/schema";
 import type { SlipsHandler } from "@/modules/slips/slips.handler";
 import { transactionBody } from "@/modules/transactions/transactions.schema";
 

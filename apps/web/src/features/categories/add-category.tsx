@@ -3,8 +3,8 @@ import { useState } from "react";
 import { CategorySheet } from "@/components/shared/category-form";
 import { Button } from "@/components/ui/button";
 import { useCategories, useSaveCategory } from "@/features/categories/queries";
-import type { CategoryKind } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 type AddCategoryProps = { kind: CategoryKind; onSaved: (kind: CategoryKind) => void };
 

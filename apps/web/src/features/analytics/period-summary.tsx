@@ -4,9 +4,9 @@ import { IncomeExpenseBars } from "@/components/shared/summary-bars";
 import { Card, CardTitle } from "@/components/ui/card";
 import { periodDays, visibleBar } from "@/features/analytics/period";
 import type { Period, PeriodTotals } from "@/features/analytics/types";
-import { formatDate, formatMonth, monthKey } from "@/lib/date";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
+import { formatDate, formatMonth, monthKey } from "@/utils/date";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
 
 const words = text.summaryPage;
 

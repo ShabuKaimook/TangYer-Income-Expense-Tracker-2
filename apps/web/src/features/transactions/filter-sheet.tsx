@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useId } from "react";
 import { Sheet } from "@/components/shared/sheet";
 import { Button } from "@/components/ui/button";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 type FilterSheetProps = {
   open: boolean;

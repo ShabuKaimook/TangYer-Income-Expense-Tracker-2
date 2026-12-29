@@ -26,11 +26,11 @@ import { Progress } from "@/components/ui/progress";
 import { Sheet } from "@/components/shared/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dayNets, months, now, sampleCategories, transactions } from "@/dev/sample-data";
-import { type Category, categoryColors, type CategoryKind, pickableColors } from "@/lib/categories";
-import { formatBaht } from "@/lib/money";
-import { useCollapse } from "@/lib/motion";
-import { text } from "@/lib/text";
-import type { Transaction } from "@/lib/transactions";
+import { type Category, categoryColors, type CategoryKind, pickableColors } from "@/utils/categories";
+import { formatBaht } from "@/utils/money";
+import { useCollapse } from "@/utils/motion";
+import { text } from "@/utils/text";
+import type { Transaction } from "@/utils/transactions";
 
 const sections = [
   ["colors", "Colors"],

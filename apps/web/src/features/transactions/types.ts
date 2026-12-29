@@ -1,4 +1,4 @@
-import type { Transaction } from "@/lib/transactions";
+import type { Transaction } from "@/utils/transactions";
 
 export type TransactionFilters = {
   /** `2026-12` */

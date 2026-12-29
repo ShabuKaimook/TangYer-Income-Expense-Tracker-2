@@ -8,9 +8,9 @@ import type { TransactionFilters, TransactionPage } from "@/features/transaction
 import type { User } from "@/features/user/types";
 import { env } from "@/env";
 import { slipImage } from "@/dev/sample-data";
-import { type Category, type CategoryKind, checkCategoryName } from "@/lib/categories";
-import { dayKey, formatDayLabel, formatMonth, formatMonthName, formatWeekday, monthKey, recentMonths, weeksOfMonth } from "@/lib/date";
-import { signedAmount, type Transaction, type TransactionInput } from "@/lib/transactions";
+import { type Category, type CategoryKind, checkCategoryName } from "@/utils/categories";
+import { dayKey, formatDayLabel, formatMonth, formatMonthName, formatWeekday, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
+import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
 import { createData } from "@/mock/data";
 
 /**

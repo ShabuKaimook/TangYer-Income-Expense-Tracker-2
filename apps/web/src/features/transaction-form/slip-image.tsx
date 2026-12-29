@@ -1,7 +1,7 @@
 import { Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "@/components/shared/sheet";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.transactionForm;
 

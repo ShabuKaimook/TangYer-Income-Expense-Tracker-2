@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Category } from "@/lib/categories";
-import { refreshMoney } from "@/lib/query";
+import type { Category } from "@/utils/categories";
+import { refreshMoney } from "@/utils/query";
 import { categories as api } from "@/mock/server";
 
 export const useCategories = () => useQuery({ queryKey: ["categories"], queryFn: api.list });

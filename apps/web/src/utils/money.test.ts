@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { formatBaht, formatBahtInput, parseBahtInput, percentOf } from "@/lib/money";
+import { formatBaht, formatBahtInput, parseBahtInput, percentOf } from "@/utils/money";
 
 describe("formatBaht", () => {
   test("hides satang when it is zero", () => expect(formatBaht(1_940_300)).toBe("฿19,403"));

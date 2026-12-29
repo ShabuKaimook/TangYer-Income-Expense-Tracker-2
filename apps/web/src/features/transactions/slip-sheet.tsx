@@ -2,8 +2,8 @@ import { ImageOff } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "@/components/shared/sheet";
 import { StateMessage } from "@/components/shared/states";
-import { text } from "@/lib/text";
-import type { Transaction } from "@/lib/transactions";
+import { text } from "@/utils/text";
+import type { Transaction } from "@/utils/transactions";
 
 const SlipImage = ({ url, name }: { url: string; name: string }) => {
   const [failed, setFailed] = useState(false);

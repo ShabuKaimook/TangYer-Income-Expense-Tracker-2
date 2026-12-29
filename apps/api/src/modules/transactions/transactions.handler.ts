@@ -1,5 +1,5 @@
-import { AppError } from "@/lib/errors";
-import type { WithId, WithImage, WithUser } from "@/lib/http";
+import { AppError } from "@/utils/errors";
+import type { WithId, WithImage, WithUser } from "@/utils/http";
 import type { listQuery, transactionBody } from "@/modules/transactions/transactions.schema";
 import type { TransactionValues } from "@/modules/transactions/transactions.repository";
 import type { TransactionsService } from "@/modules/transactions/transactions.service";

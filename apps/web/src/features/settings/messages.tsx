@@ -2,7 +2,7 @@ import { CircleCheck, TriangleAlert } from "lucide-react";
 import { StateMessage } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage;
 

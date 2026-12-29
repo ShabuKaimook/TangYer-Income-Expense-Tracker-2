@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 /** A short error with a retry button, for when older data is still on screen. */
 export const RetryRow = ({ message, loading, onRetry }: { message: string; loading: boolean; onRetry: () => void }) => {

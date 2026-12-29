@@ -1,4 +1,4 @@
-import { AppError, notFound } from "@/lib/errors";
+import { AppError, notFound } from "@/utils/errors";
 import type { SlipImages } from "@/modules/slips/slip-images.service";
 import type { SlipsRepository } from "@/modules/slips/slips.repository";
 import type { TransactionValues } from "@/modules/transactions/transactions.repository";

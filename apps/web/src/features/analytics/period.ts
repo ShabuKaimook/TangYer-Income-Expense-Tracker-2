@@ -1,7 +1,7 @@
 import type { Period } from "@/features/analytics/types";
-import type { CategoryKind } from "@/lib/categories";
-import { DAY_MS, dayKey, monthKey, shiftMonth } from "@/lib/date";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/utils/categories";
+import { DAY_MS, dayKey, monthKey, shiftMonth } from "@/utils/date";
+import { text } from "@/utils/text";
 
 const periods: readonly Period[] = ["7d", "1m", "6m", "12m"];
 export const periodOptions = periods.map((value) => ({ value, label: text.summaryPage.periods[value] }));

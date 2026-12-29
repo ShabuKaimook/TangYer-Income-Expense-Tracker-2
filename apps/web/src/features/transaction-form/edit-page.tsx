@@ -9,8 +9,8 @@ import { FormPage, FormSkeleton, LoadFailed, useGoBack } from "@/features/transa
 import { TransactionForm } from "@/features/transaction-form/transaction-form";
 import { useFormOptions } from "@/features/transaction-form/use-form-options";
 import { useTransaction, useUpdateTransaction } from "@/features/transactions/queries";
-import { text } from "@/lib/text";
-import type { Transaction } from "@/lib/transactions";
+import { text } from "@/utils/text";
+import type { Transaction } from "@/utils/transactions";
 
 const t = text.transactionForm;
 

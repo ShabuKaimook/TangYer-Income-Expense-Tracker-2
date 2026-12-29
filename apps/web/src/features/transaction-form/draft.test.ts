@@ -10,7 +10,7 @@ import {
   emptyDraft,
   readDraft,
 } from "@/features/transaction-form/draft";
-import type { Transaction } from "@/lib/transactions";
+import type { Transaction } from "@/utils/transactions";
 
 const now = new Date("2026-12-29T18:00:30+07:00");
 const accounts = [{ id: "kbank" }];

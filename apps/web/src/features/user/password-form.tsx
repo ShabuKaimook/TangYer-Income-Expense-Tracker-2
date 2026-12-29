@@ -7,7 +7,7 @@ import { SaveError, SaveSuccess } from "@/features/settings/messages";
 import { useForget } from "@/features/settings/use-forget";
 import { checkPasswords, PASSWORD_MIN, type PasswordDraft } from "@/features/user/check";
 import { useUpdatePassword } from "@/features/user/queries";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.user;
 const blank: PasswordDraft = { current: "", next: "", confirm: "" };

@@ -6,7 +6,7 @@ import { ImageField } from "@/features/transaction-form/image-field";
 import { TransactionForm } from "@/features/transaction-form/transaction-form";
 import { useFormOptions } from "@/features/transaction-form/use-form-options";
 import { useCreateTransaction } from "@/features/transactions/queries";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 export const NewTransactionPage = () => {
   const options = useFormOptions();

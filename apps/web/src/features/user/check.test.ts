@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { checkEmail, checkPasswords } from "@/features/user/check";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.user;
 

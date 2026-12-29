@@ -2,10 +2,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { formatMonth, formatMonthName, toBuddhistYear } from "@/lib/date";
-import { quick } from "@/lib/motion";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { formatMonth, formatMonthName, toBuddhistYear } from "@/utils/date";
+import { quick } from "@/utils/motion";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 const yearOf = (month: string) => Number(month.slice(0, 4));
 

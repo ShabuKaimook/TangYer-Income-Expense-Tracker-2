@@ -5,8 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories } from "@/features/categories/queries";
 import { FilterSheet } from "@/features/transactions/filter-sheet";
 import type { FilterProps } from "@/features/transactions/month-filter";
-import type { Category } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { Category } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 const labelFor = (ids: string[], categories: Category[] = []) => {
   if (ids.length === 0) return text.transactionsPage.category;

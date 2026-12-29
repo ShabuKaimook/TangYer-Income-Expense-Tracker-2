@@ -13,7 +13,7 @@ import { useRevokeToken, useTokens } from "@/features/tokens/queries";
 import { SetupSteps } from "@/features/tokens/setup-steps";
 import { TokenRow } from "@/features/tokens/token-row";
 import type { Token, TokenScope } from "@/features/tokens/types";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 

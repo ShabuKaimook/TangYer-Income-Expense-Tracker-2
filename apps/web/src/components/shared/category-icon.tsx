@@ -1,5 +1,5 @@
-import { categoryColors, type CategoryLook, categoryIcons } from "@/lib/categories";
-import { cn } from "@/lib/utils";
+import { categoryColors, type CategoryLook, categoryIcons } from "@/utils/categories";
+import { cn } from "@/utils/cn";
 
 const tiles = {
   sm: "size-8 rounded-lg [&_svg]:size-4",

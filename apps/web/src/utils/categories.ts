@@ -26,7 +26,7 @@ import {
   Utensils,
   Zap,
 } from "lucide-react";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 /** What a person can choose. The database stores the key. */
 export const categoryIcons = {

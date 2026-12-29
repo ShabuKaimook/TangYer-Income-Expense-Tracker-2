@@ -1,7 +1,7 @@
 import { type ComponentProps, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { formatBahtInput, parseBahtInput } from "@/lib/money";
-import { cn } from "@/lib/utils";
+import { formatBahtInput, parseBahtInput } from "@/utils/money";
+import { cn } from "@/utils/cn";
 
 const sizes = { sm: "h-11 px-3 text-right text-base", md: "h-12 text-base", lg: "h-16 text-3xl" } as const;
 

@@ -11,8 +11,8 @@ import { parseSummarySearch, periodOptions, readSummarySearch, type SummarySearc
 import { PeriodSummary } from "@/features/analytics/period-summary";
 import { SummarySkeleton } from "@/features/analytics/summary-skeleton";
 import { useLatestTotals } from "@/features/analytics/use-latest-totals";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 const words = text.summaryPage;
 

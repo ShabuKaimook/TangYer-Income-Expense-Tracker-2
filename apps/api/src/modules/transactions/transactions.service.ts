@@ -1,5 +1,5 @@
 import { isUniqueError } from "@/db/errors";
-import { AppError, notFound } from "@/lib/errors";
+import { AppError, notFound } from "@/utils/errors";
 import type { AccountsService } from "@/modules/accounts/accounts.service";
 import type { CategoriesService } from "@/modules/categories/categories.service";
 import type { SlipImages } from "@/modules/slips/slip-images.service";

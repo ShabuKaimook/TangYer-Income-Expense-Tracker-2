@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/lib/fake-auth";
-import { month, satang } from "@/lib/schema";
+import type { Auth } from "@/utils/fake-auth";
+import { month, satang } from "@/utils/schema";
 import type { BudgetsHandler } from "@/modules/budgets/budgets.handler";
 
 const params = t.Object({ month });

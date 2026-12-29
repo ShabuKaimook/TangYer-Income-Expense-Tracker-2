@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { useReducedMotion } from "motion/react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 const trackVariants = cva("overflow-hidden rounded-full", {
   variants: {

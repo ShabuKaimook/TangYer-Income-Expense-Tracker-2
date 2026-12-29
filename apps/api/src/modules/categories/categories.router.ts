@@ -1,8 +1,8 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/lib/fake-auth";
+import type { Auth } from "@/utils/fake-auth";
 import type { CategoriesHandler } from "@/modules/categories/categories.handler";
 
-/** Same keys as `lib/categories.ts` in the web app. Gray and the transfer icon belong to transfers. */
+/** Same keys as `utils/categories.ts` in the web app. Gray and the transfer icon belong to transfers. */
 const icons = [
   "utensils",
   "coffee",

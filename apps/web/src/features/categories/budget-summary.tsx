@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { SummaryCard } from "@/components/shared/summary-card";
 import { BudgetBar } from "@/components/shared/summary-bars";
 import { Button } from "@/components/ui/button";
-import { formatMonth } from "@/lib/date";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
+import { formatMonth } from "@/utils/date";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
 
 const t = text.categoriesPage;
 

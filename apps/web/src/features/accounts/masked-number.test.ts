@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { checkMaskedNumber, cleanMaskedNumber } from "@/features/accounts/masked-number";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.accounts;
 

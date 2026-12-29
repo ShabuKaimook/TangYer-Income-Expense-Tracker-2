@@ -1,4 +1,4 @@
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.accounts;
 

@@ -1,4 +1,4 @@
-import { notFound } from "@/lib/errors";
+import { notFound } from "@/utils/errors";
 import type { UsersRepository } from "@/modules/users/users.repository";
 
 export const createUsersService = (repo: UsersRepository) => {
