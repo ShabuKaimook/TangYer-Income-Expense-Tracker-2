@@ -1,6 +1,6 @@
 # Slip Tracker
 
-Private income and expense tracker that reads bank slips. The specs are in `context/`; start with `context/ai-workflow-rules.md`.
+Private income and expense tracker that reads bank slips.
 
 ## Run the web app
 
