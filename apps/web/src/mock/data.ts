@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import type { Account } from "@/features/accounts/types";
 import type { Budget } from "@/features/budgets/types";
 import type { Slip } from "@/features/slips/types";
@@ -88,7 +89,7 @@ export const createData = (now: Date) => {
     },
   ];
 
-  const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
+  const hoursAgo = (hours: number) => dayjs(now).subtract(hours, "hour").toISOString();
   const slips: Slip[] = [
     {
       id: "slip-1",

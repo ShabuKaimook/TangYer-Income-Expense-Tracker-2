@@ -2,7 +2,6 @@
 export const text = {
   today: "วันนี้",
   yesterday: "เมื่อวาน",
-  weekdays: ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."],
 
   income: "รายรับ",
   expense: "รายจ่าย",
