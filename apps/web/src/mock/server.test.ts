@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseTransactionSearch } from "@/features/transactions/filters";
-import { formatMonth, fromDateInputs, monthKey, shiftMonth, toDateInput, toTimeInput } from "@/lib/date";
+import { formatMonth, fromDateInputs, monthKey, shiftMonth, toDateInput, toTimeInput } from "@/utils/date";
 import { analytics, budgets, slips, transactions } from "@/mock/server";
 
 const month = monthKey(new Date());

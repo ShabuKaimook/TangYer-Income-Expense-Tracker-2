@@ -15,8 +15,8 @@ import { RowSkeleton } from "@/features/settings/row-skeleton";
 import { connectionDetail } from "@/features/tokens/last-use";
 import { useTokens } from "@/features/tokens/queries";
 import { useUser } from "@/features/user/queries";
-import type { Category } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { Category } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage;
 

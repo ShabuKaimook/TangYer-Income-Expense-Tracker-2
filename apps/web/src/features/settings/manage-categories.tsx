@@ -9,8 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCategories, useSaveCategory } from "@/features/categories/queries";
 import { LoadError } from "@/features/settings/messages";
 import { SettingsSubPage } from "@/features/settings/sub-page";
-import type { Category, CategoryKind } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/constants/category";
+import type { Category } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage;
 

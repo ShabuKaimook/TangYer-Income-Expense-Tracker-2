@@ -2,8 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 type MessageProps = {
   icon: LucideIcon;

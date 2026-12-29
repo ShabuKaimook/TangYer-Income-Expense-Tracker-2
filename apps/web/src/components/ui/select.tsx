@@ -4,8 +4,8 @@ import { motion } from "motion/react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { controlClass } from "@/components/ui/input";
-import { quick } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { quick } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 const Select = (props: ComponentProps<typeof SelectPrimitive.Root>) => {
   return <SelectPrimitive.Root data-slot="select" {...props} />;

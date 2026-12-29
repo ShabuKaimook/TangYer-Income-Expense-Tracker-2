@@ -2,7 +2,7 @@ import { type RefObject, useEffect } from "react";
 import { Sheet } from "@/components/shared/sheet";
 import { Button } from "@/components/ui/button";
 import { SaveError } from "@/features/settings/messages";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 /** The button that opened the sheet is gone after a delete, so focus would be lost without this. */
 const FocusWhenClosed = ({ target }: { target: RefObject<HTMLElement | null> }) => {

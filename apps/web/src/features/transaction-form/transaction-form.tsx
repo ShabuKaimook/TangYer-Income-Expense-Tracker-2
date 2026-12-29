@@ -12,11 +12,12 @@ import { CASH, changeType, type Draft, type FieldName, fieldOrder, readDraft } f
 import type { Payee } from "@/features/payees/types";
 import { SlipImage } from "@/features/transaction-form/slip-image";
 import { TypeField } from "@/features/transaction-form/type-field";
-import type { Category } from "@/lib/categories";
-import { dayKey } from "@/lib/date";
-import { useCollapse } from "@/lib/motion";
-import { text } from "@/lib/text";
-import type { TransactionInput, TransactionType } from "@/lib/transactions";
+import type { Category } from "@/utils/categories";
+import { dayKey } from "@/utils/date";
+import { useCollapse } from "@/utils/motion";
+import { text } from "@/utils/text";
+import type { TransactionType } from "@/constants/transaction";
+import type { TransactionInput } from "@/utils/transactions";
 
 const t = text.transactionForm;
 

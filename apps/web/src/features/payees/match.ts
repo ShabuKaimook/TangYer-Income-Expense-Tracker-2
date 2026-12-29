@@ -1,5 +1,5 @@
 import type { Payee } from "@/features/payees/types";
-import type { CategoryKind } from "@/lib/categories";
+import type { CategoryKind } from "@/constants/category";
 
 /**
  * Ignores capitals, spaces, punctuation and Thai marks, so แมคโคร also finds แม็คโคร.

@@ -3,8 +3,8 @@ import { ChevronDownIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, use, useState } from "react";
-import { useCollapse } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { useCollapse } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 const OpenItemContext = createContext("");
 const ItemContext = createContext("");

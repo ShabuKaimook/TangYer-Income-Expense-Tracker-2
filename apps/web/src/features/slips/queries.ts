@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { refreshMoney } from "@/lib/query";
-import type { TransactionInput } from "@/lib/transactions";
+import { refreshMoney } from "@/utils/query";
+import type { TransactionInput } from "@/utils/transactions";
 import { slips as api } from "@/mock/server";
 
 /** Oldest first. Its length is the number on the "needs review" badge. */

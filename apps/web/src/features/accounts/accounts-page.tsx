@@ -11,7 +11,7 @@ import { ConfirmSheet } from "@/features/settings/confirm-sheet";
 import { LoadError } from "@/features/settings/messages";
 import { RowSkeleton } from "@/features/settings/row-skeleton";
 import { SettingsSubPage } from "@/features/settings/sub-page";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.accounts;
 

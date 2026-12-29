@@ -1,4 +1,4 @@
-import type { TransactionInput } from "@/lib/transactions";
+import type { TransactionInput } from "@/utils/transactions";
 
 /** A slip that waits for the user. No transaction exists until it is confirmed. */
 export type Slip = {

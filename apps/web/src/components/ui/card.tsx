@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 export const Card = ({ className, ...props }: ComponentProps<"div">) => {
   return <div className={cn("rounded-2xl bg-card text-card-foreground shadow-card", className)} {...props} />;

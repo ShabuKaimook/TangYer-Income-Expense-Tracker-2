@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
-import { ME, OTHER, createTestApp } from "../../../test/app";
-import { createAnalyticsRepository } from "@/modules/analytics/analytics.repository";
+import { asUser, ME, OTHER, createTestApp } from "../../../test/app";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
+import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
+import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
 
 const { database, call } = await createTestApp();
 const all = (await call("GET", "/categories")).body as { id: string; kind: string }[];
@@ -31,7 +32,11 @@ await add("2025-12-01T00:00:00+07:00", 3);
 await add("2025-11-30T23:59:00+07:00", 1);
 
 const analytics = createAnalyticsService(
-  createAnalyticsRepository(database),
+  {
+    dayTotalRepository: createDayTotalRepository(database),
+    categoryTotalRepository: createCategoryTotalRepository(database),
+    categoryService: { moveRemoved: async () => {} },
+  },
   () => new Date("2026-11-10T13:00:00+07:00"),
 );
 
@@ -56,14 +61,14 @@ test("a month's totals: transfers do not count, fees always do", async () => {
 });
 
 test("7 days: one bar per day, ending today", async () => {
-  const { bars, expenseSatang } = await analytics.period(ME, "7d");
+  const { bars, expenseSatang } = await asUser(ME, () => analytics.period("7d"));
   expect(bars.map(({ key }) => key)).toEqual(["04", "05", "06", "07", "08", "09", "10"].map((day) => `2026-11-${day}`));
   expect(bars.at(-1)).toEqual({ key: "2026-11-10", incomeSatang: 9000, expenseSatang: 2030 });
   expect(expenseSatang).toBe(3040);
 });
 
 test("1 month: one bar per week", async () => {
-  const { bars } = await analytics.period(ME, "1m");
+  const { bars } = await asUser(ME, () => analytics.period("1m"));
   expect(bars.map(({ key, expenseSatang }) => [key.slice(-2), expenseSatang])).toEqual([
     ["01", 100],
     ["08", 3040],
@@ -74,17 +79,24 @@ test("1 month: one bar per week", async () => {
 });
 
 test("6 and 12 months: one bar per Bangkok month, and the bars add up to the totals", async () => {
-  const half = await analytics.period(ME, "6m");
+  const half = await asUser(ME, () => analytics.period("6m"));
   expect(half.bars.map(({ key }) => key)).toEqual(["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]);
   expect(half.bars.at(-2)!.expenseSatang).toBe(7);
-  const year = await analytics.period(ME, "12m");
+  const year = await asUser(ME, () => analytics.period("12m"));
   expect(year.bars[0]).toEqual({ key: "2025-12", incomeSatang: 0, expenseSatang: 3 });
   expect(year.bars.reduce((total, bar) => total + bar.expenseSatang, 0)).toBe(year.expenseSatang);
 });
 
 test("a shorter February has 4 weeks", async () => {
-  const february = createAnalyticsService(createAnalyticsRepository(database), () => new Date("2027-02-10T00:00:00Z"));
-  expect((await february.period(ME, "1m")).bars).toHaveLength(4);
+  const february = createAnalyticsService(
+    {
+      dayTotalRepository: createDayTotalRepository(database),
+      categoryTotalRepository: createCategoryTotalRepository(database),
+      categoryService: { moveRemoved: async () => {} },
+    },
+    () => new Date("2027-02-10T00:00:00Z"),
+  );
+  expect((await asUser(ME, () => february.period("1m"))).bars).toHaveLength(4);
 });
 
 test("another user sees nothing, and bad periods are refused", async () => {

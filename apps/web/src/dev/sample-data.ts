@@ -1,6 +1,6 @@
 import type { ChartBar } from "@/components/shared/income-expense-chart";
-import type { Category } from "@/lib/categories";
-import type { Transaction } from "@/lib/transactions";
+import type { Category } from "@/utils/categories";
+import type { Transaction } from "@/utils/transactions";
 
 /** Made-up data for the /dev page and the sample server. */
 const slip = `data:image/svg+xml,${encodeURIComponent(

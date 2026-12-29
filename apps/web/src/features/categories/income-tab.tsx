@@ -4,9 +4,9 @@ import { CategoryList } from "@/features/categories/category-list";
 import { useCategories } from "@/features/categories/queries";
 import { categoryRows } from "@/features/categories/rows";
 import { TabFallback, TabLayout } from "@/features/categories/tab-layout";
-import { formatMonth } from "@/lib/date";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
+import { formatMonth } from "@/utils/date";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
 
 const t = text.categoriesPage;
 

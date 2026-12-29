@@ -3,9 +3,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AddCategory } from "@/features/categories/add-category";
 import { ExpenseTab } from "@/features/categories/expense-tab";
 import { IncomeTab } from "@/features/categories/income-tab";
-import type { CategoryKind } from "@/lib/categories";
-import { monthKey } from "@/lib/date";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/constants/category";
+import { monthKey } from "@/utils/date";
+import { text } from "@/utils/text";
 
 type CategoriesPageProps = { kind: CategoryKind; onKindChange: (kind: CategoryKind) => void };
 

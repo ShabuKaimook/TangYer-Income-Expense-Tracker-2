@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
@@ -10,6 +11,10 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+// Relative, because drizzle-kit reads this file too and does not know `@/`.
+import { CATEGORY_KINDS } from "../../constants/category";
+import { SLIP_STATUSES } from "../../constants/slip";
+import { TRANSACTION_TYPES } from "../../constants/transaction";
 
 const id = () =>
   text()
@@ -52,10 +57,14 @@ export const categories = pgTable(
   {
     id: id(),
     userId: userId(),
-    kind: text({ enum: ["expense", "income"] }).notNull(),
+    kind: text({ enum: CATEGORY_KINDS }).notNull(),
     name: text().notNull(),
     icon: text().notNull(),
     color: text().notNull(),
+    /** Every user starts with these. They can be edited but not removed. */
+    isDefault: boolean().notNull().default(false),
+    /** Set on a remove. The row goes away once its transactions moved to a default category. */
+    deletedAt: time(),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("categories_user_kind_name").on(table.userId, table.kind, sql`lower(${table.name})`)],
@@ -70,7 +79,7 @@ export const slips = pgTable(
     imageKey: text().notNull(),
     imageType: text().notNull(),
     imageHash: text().notNull(),
-    status: text({ enum: ["needs_review", "done"] }).notNull(),
+    status: text({ enum: SLIP_STATUSES }).notNull(),
     createdAt: createdAt(),
   },
   (table) => [
@@ -84,7 +93,7 @@ export const transactions = pgTable(
   {
     id: id(),
     userId: userId(),
-    type: text({ enum: ["expense", "income", "transfer"] }).notNull(),
+    type: text({ enum: TRANSACTION_TYPES }).notNull(),
     /** Always positive. The type decides the sign. */
     amountSatang: satang().notNull(),
     feeSatang: satang().notNull().default(0),
@@ -151,7 +160,7 @@ export const payees = pgTable(
       .notNull()
       .references(() => categories.id),
     /** Same as the category's, which never changes. One person can be both income and expense. */
-    kind: text({ enum: ["expense", "income"] }).notNull(),
+    kind: text({ enum: CATEGORY_KINDS }).notNull(),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("payees_user_kind_name").on(table.userId, table.kind, sql`lower(${table.name})`)],

@@ -3,8 +3,8 @@ import { motion } from "motion/react";
 import { ToggleGroup } from "radix-ui";
 import { useId } from "react";
 import type { Option } from "@/components/shared/option-select";
-import { quick } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { quick } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 const chip =
   "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";

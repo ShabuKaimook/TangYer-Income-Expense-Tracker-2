@@ -6,20 +6,20 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/shared/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { CategoryKind } from "@/constants/category";
 import {
   type Category,
   type CategoryColorKey,
   categoryColors,
   type CategoryIconKey,
   categoryIcons,
-  type CategoryKind,
   checkCategoryName,
   cleanCategoryName,
   pickableColors,
   pickableIcons,
-} from "@/lib/categories";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+} from "@/utils/categories";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 export type CategoryValues = Omit<Category, "id">;
 

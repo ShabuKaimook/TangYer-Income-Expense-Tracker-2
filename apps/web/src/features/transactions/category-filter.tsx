@@ -2,11 +2,12 @@ import { useState } from "react";
 import { FilterButton, MultiChips } from "@/components/shared/chips";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CATEGORY_KINDS } from "@/constants/category";
 import { useCategories } from "@/features/categories/queries";
 import { FilterSheet } from "@/features/transactions/filter-sheet";
 import type { FilterProps } from "@/features/transactions/month-filter";
-import type { Category } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { Category } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 const labelFor = (ids: string[], categories: Category[] = []) => {
   if (ids.length === 0) return text.transactionsPage.category;
@@ -38,7 +39,7 @@ const CategoryChoices = ({ value, onValueChange }: { value: string[]; onValueCha
   // An income and an expense category can share a name, so each type has its own heading.
   return (
     <div className="flex flex-col gap-4">
-      {(["expense", "income"] as const).map((kind) => (
+      {CATEGORY_KINDS.map((kind) => (
         <div key={kind} className="flex flex-col gap-2">
           <p aria-hidden className="text-sm font-medium text-muted-foreground">
             {text[kind]}

@@ -5,8 +5,8 @@ import { StateMessage } from "@/components/shared/states";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { PeriodTotals } from "@/features/analytics/types";
-import type { CategoryKind } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/constants/category";
+import { text } from "@/utils/text";
 
 const words = text.summaryPage;
 

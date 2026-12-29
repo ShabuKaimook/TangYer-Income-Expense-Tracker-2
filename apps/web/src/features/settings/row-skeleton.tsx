@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 /** Same shape as SettingsRow, or taller rows with a third line. */
 export const RowSkeleton = ({ rows = 2, lines = 2 }: { rows?: number; lines?: 2 | 3 }) => {

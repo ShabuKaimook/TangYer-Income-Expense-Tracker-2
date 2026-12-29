@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChartColumn, LayoutGrid, List, Plus, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const links = [
   { to: "/", label: text.nav.transactions, icon: List },

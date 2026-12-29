@@ -8,9 +8,9 @@ import { MonthSummary } from "@/features/transactions/month-summary";
 import { ReviewBadge } from "@/features/transactions/review-badge";
 import { SlipSheet } from "@/features/transactions/slip-sheet";
 import { TransactionFeed } from "@/features/transactions/transaction-feed";
-import { monthKey } from "@/lib/date";
-import { text } from "@/lib/text";
-import type { Transaction } from "@/lib/transactions";
+import { monthKey } from "@/utils/date";
+import { text } from "@/utils/text";
+import type { Transaction } from "@/utils/transactions";
 
 export const TransactionsPage = ({ search }: { search: TransactionSearch }) => {
   const navigate = useNavigate();

@@ -3,9 +3,9 @@ import { Sheet } from "@/components/shared/sheet";
 import { Button } from "@/components/ui/button";
 import { AfterClose } from "@/features/transactions/after-close";
 import { useDeleteTransaction } from "@/features/transactions/queries";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
-import { signedAmount, type Transaction } from "@/lib/transactions";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
+import { signedAmount, type Transaction } from "@/utils/transactions";
 
 const describe = (transaction: Transaction) => {
   const { type, name, amountSatang, slipImageUrl } = transaction;

@@ -1,7 +1,7 @@
 import { AmountFilter } from "@/features/transactions/amount-filter";
 import { CategoryFilter } from "@/features/transactions/category-filter";
 import { type FilterProps, MonthFilter } from "@/features/transactions/month-filter";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 export const FilterBar = (props: FilterProps) => {
   return (

@@ -1,16 +1,15 @@
-import type { Period } from "@/features/analytics/types";
-import type { CategoryKind } from "@/lib/categories";
-import { DAY_MS, dayKey, monthKey, shiftMonth } from "@/lib/date";
-import { text } from "@/lib/text";
+import { ANALYTICS_PERIODS, type AnalyticsPeriod } from "@/constants/analytics";
+import type { CategoryKind } from "@/constants/category";
+import { dayKey, daysBefore, monthKey, shiftMonth } from "@/utils/date";
+import { text } from "@/utils/text";
 
-const periods: readonly Period[] = ["7d", "1m", "6m", "12m"];
-export const periodOptions = periods.map((value) => ({ value, label: text.summaryPage.periods[value] }));
+export const periodOptions = ANALYTICS_PERIODS.map((value) => ({ value, label: text.summaryPage.periods[value] }));
 
-const defaultPeriod: Period = "6m";
+const defaultPeriod: AnalyticsPeriod = "6m";
 const defaultType: CategoryKind = "expense";
 
 /** What the URL holds. Defaults and anything invalid are left out. */
-export type SummarySearch = { period?: Period; type?: CategoryKind };
+export type SummarySearch = { period?: AnalyticsPeriod; type?: CategoryKind };
 
 export const parseSummarySearch = ({ period, type }: Record<string, unknown>): SummarySearch => ({
   ...((period === "7d" || period === "1m" || period === "12m") && { period }),
@@ -22,10 +21,10 @@ export const readSummarySearch = ({ period = defaultPeriod, type = defaultType }
 const monthCounts = { "1m": 1, "6m": 6, "12m": 12 } as const;
 
 /** First and last day in Bangkok, both included. Months are calendar months, and the newest one ends today. */
-export const periodDays = (period: Period, now: Date) => ({
+export const periodDays = (period: AnalyticsPeriod, now: Date) => ({
   from:
     period === "7d"
-      ? dayKey(new Date(now.getTime() - 6 * DAY_MS))
+      ? daysBefore(now, 6)
       : `${shiftMonth(monthKey(now), 1 - monthCounts[period])}-01`,
   to: dayKey(now),
 });

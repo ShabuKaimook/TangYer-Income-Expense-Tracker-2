@@ -1,11 +1,10 @@
-import type { WithUser } from "@/lib/http";
-import type { AnalyticsService, Period } from "@/modules/analytics/analytics.service";
+import type { AnalyticsPeriod } from "@/constants/analytics";
+import type { AnalyticsService } from "@/modules/analytics/analytics.service";
 
-export const createAnalyticsHandler = (analytics: AnalyticsService) => {
-  const period = ({ userId, query }: WithUser & { query: { period: Period } }) =>
-    analytics.period(userId, query.period);
+export const createAnalyticsHandler = (analyticsService: AnalyticsService) => {
+  const period = ({ query }: { query: { period: AnalyticsPeriod } }) => analyticsService.period(query.period);
 
-  const month = ({ userId, params }: WithUser & { params: { month: string } }) => analytics.month(userId, params.month);
+  const month = ({ params }: { params: { month: string } }) => analyticsService.month(params.month);
 
   return { period, month };
 };

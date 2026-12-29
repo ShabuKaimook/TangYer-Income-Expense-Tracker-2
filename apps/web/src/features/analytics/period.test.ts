@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { parseSummarySearch, periodDays, readSummarySearch, visibleBar } from "@/features/analytics/period";
-import { weeksOfMonth } from "@/lib/date";
+import { weeksOfMonth } from "@/utils/date";
 
 test("the URL leaves out defaults and invalid values", () => {
   expect(parseSummarySearch({ period: "6m", type: "expense" })).toEqual({});

@@ -11,8 +11,8 @@ import { draftFromSlip } from "@/features/transaction-form/draft";
 import { FormPage, FormSkeleton, LoadFailed } from "@/features/transaction-form/form-page";
 import { TransactionForm } from "@/features/transaction-form/transaction-form";
 import { useFormOptions } from "@/features/transaction-form/use-form-options";
-import { quick } from "@/lib/motion";
-import { text } from "@/lib/text";
+import { quick } from "@/utils/motion";
+import { text } from "@/utils/text";
 
 const t = text.transactionForm;
 

@@ -9,8 +9,9 @@ import { checkMaskedNumber, cleanMaskedNumber } from "@/features/accounts/masked
 import { normalizeName } from "@/features/payees/match";
 import type { Payee, PayeeInput } from "@/features/payees/types";
 import { SaveError } from "@/features/settings/messages";
-import type { Category, CategoryKind } from "@/lib/categories";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/constants/category";
+import type { Category } from "@/utils/categories";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.payees;
 

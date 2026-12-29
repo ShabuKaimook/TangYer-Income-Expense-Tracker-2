@@ -1,7 +1,7 @@
 // Based on shadcn/ui drawer (new-york-v4), bottom only. Vaul slides it up and down and lets a person drag it closed.
 import type { ComponentProps } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 const Drawer = (props: ComponentProps<typeof DrawerPrimitive.Root>) => {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
