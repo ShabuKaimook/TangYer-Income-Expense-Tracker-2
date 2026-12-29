@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { ME, OTHER, createTestApp } from "../../../test/app";
-import { createAnalyticsRepository } from "@/modules/analytics/analytics.repository";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
+import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
+import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
 
 const { database, call } = await createTestApp();
 const all = (await call("GET", "/categories")).body as { id: string; kind: string }[];
@@ -31,7 +32,10 @@ await add("2025-12-01T00:00:00+07:00", 3);
 await add("2025-11-30T23:59:00+07:00", 1);
 
 const analytics = createAnalyticsService(
-  createAnalyticsRepository(database),
+  {
+    dayTotalRepository: createDayTotalRepository(database),
+    categoryTotalRepository: createCategoryTotalRepository(database),
+  },
   () => new Date("2026-11-10T13:00:00+07:00"),
 );
 
@@ -83,7 +87,13 @@ test("6 and 12 months: one bar per Bangkok month, and the bars add up to the tot
 });
 
 test("a shorter February has 4 weeks", async () => {
-  const february = createAnalyticsService(createAnalyticsRepository(database), () => new Date("2027-02-10T00:00:00Z"));
+  const february = createAnalyticsService(
+    {
+      dayTotalRepository: createDayTotalRepository(database),
+      categoryTotalRepository: createCategoryTotalRepository(database),
+    },
+    () => new Date("2027-02-10T00:00:00Z"),
+  );
   expect((await february.period(ME, "1m")).bars).toHaveLength(4);
 });
 

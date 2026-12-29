@@ -1,8 +1,7 @@
 import { AppError, notFound } from "@/utils/errors";
 import type { SlipImages } from "@/modules/slips/slip-images.service";
-import type { SlipsRepository } from "@/modules/slips/slips.repository";
-import type { TransactionValues } from "@/modules/transactions/transactions.repository";
-import type { TransactionsService } from "@/modules/transactions/transactions.service";
+import type { TransactionsService, TransactionValues } from "@/modules/transactions/transactions.service";
+import type { SlipRepository } from "@/repositories/table/slip.repository";
 
 /** No AI reads slips yet, so everything is missing. It must never guess. */
 const unread = {
@@ -11,14 +10,18 @@ const unread = {
 } as const;
 
 type Needs = {
-  slips: SlipsRepository;
+  slipRepository: SlipRepository;
   images: SlipImages;
   transactions: Pick<TransactionsService, "create">;
 };
 
-export const createSlipsService = ({ slips, images, transactions }: Needs) => {
+export const createSlipsService = ({ slipRepository, images, transactions }: Needs) => {
   const listToReview = async (userId: string) =>
-    (await slips.listToReview(userId)).map((slip) => ({ ...slip, ...unread }));
+    (await slipRepository.listByStatus(userId, "needs_review")).map(({ id, createdAt }) => ({
+      id,
+      createdAt,
+      ...unread,
+    }));
 
   const upload = async (userId: string, image: Blob) => ({
     status: "needs_review" as const,
@@ -29,7 +32,7 @@ export const createSlipsService = ({ slips, images, transactions }: Needs) => {
 
   /** The user's values become a transaction. Until then the slip counts nowhere. */
   const confirm = async (userId: string, id: string, values: TransactionValues) => {
-    const slip = await slips.find(userId, id);
+    const slip = await slipRepository.find(userId, id);
     if (!slip) throw notFound("Slip");
     if (slip.status !== "needs_review") throw new AppError("conflict", "This slip was already confirmed");
     return transactions.create(userId, values, id);
