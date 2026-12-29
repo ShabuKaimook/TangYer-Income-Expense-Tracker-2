@@ -1,5 +1,5 @@
 import type { Token, TokenScope } from "@/features/tokens/types";
-import { DAY_MS, dayKey, formatDate, toTimeInput } from "@/utils/date";
+import { dayKey, daysBefore, formatDate, toTimeInput } from "@/utils/date";
 import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
@@ -7,9 +7,9 @@ const t = text.settingsPage.tokens;
 /** The time matters for today and yesterday. After that the date is enough. */
 export const lastUseLabel = (iso: string | null, now: Date) => {
   if (!iso) return t.neverUsed;
-  const day = dayKey(new Date(iso));
+  const day = dayKey(iso);
   if (day === dayKey(now)) return t.lastUsed(`${text.today} ${toTimeInput(iso)}`);
-  if (day === dayKey(new Date(now.getTime() - DAY_MS))) return t.lastUsed(`${text.yesterday} ${toTimeInput(iso)}`);
+  if (day === daysBefore(now, 1)) return t.lastUsed(`${text.yesterday} ${toTimeInput(iso)}`);
   return t.lastUsedOn(formatDate(iso));
 };
 

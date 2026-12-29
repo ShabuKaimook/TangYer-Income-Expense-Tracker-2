@@ -39,7 +39,7 @@ export type TransactionDay = { key: string; date: string; items: Transaction[] }
 export const groupByDay = (transactions: Transaction[]): TransactionDay[] => {
   const days = new Map<string, TransactionDay>();
   for (const item of transactions) {
-    const key = dayKey(new Date(item.slipDate));
+    const key = dayKey(item.slipDate);
     const day = days.get(key) ?? { key, date: item.slipDate, items: [] };
     day.items.push(item);
     days.set(key, day);

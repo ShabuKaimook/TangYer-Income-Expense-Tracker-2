@@ -1,77 +1,75 @@
+import dayjs from "dayjs";
+import "dayjs/locale/th";
+import buddhistEra from "dayjs/plugin/buddhistEra";
+import utc from "dayjs/plugin/utc";
 import { text } from "@/utils/text";
 
-const TIME_ZONE = "Asia/Bangkok";
+dayjs.extend(utc);
+dayjs.extend(buddhistEra);
 
-/** th-TH shows Buddhist years (2569). Stored dates stay Gregorian. */
-const thai = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("th-TH", { timeZone: TIME_ZONE, ...options });
+/** `2026-12-29` */
+const DAY = "YYYY-MM-DD";
+/** `2026-12` */
+const MONTH = "YYYY-MM";
 
-const dateFormat = thai({ day: "numeric", month: "short", year: "numeric" });
-const dayFormat = thai({ day: "numeric", month: "short" });
-const timeFormat = thai({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const keyFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+/** Hours ahead of UTC. Thailand has no daylight saving time, so this never changes. */
+const BANGKOK_OFFSET = 7;
 
-export const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * The clock in Bangkok, for `format` and for counting days. Do not turn it back into a `Date`.
+ * It is a UTC time moved 7 hours, because `utcOffset()` is an hour wrong on devices with daylight saving time.
+ * `BBBB` shows the Buddhist year. Stored dates stay Gregorian.
+ */
+const inBangkok = (date: Date | string) => dayjs.utc(date).add(BANGKOK_OFFSET, "hour").locale("th");
+
+/** A day or month without a time. */
+const calendar = (dayOrMonth: string) => dayjs.utc(dayOrMonth).locale("th");
 
 /** `2026-12-29`, for the day in Bangkok. */
-export const dayKey = (date: Date) => keyFormat.format(date);
-
-export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
-
-export const formatDateTime = (iso: string) => `${formatDate(iso)} ${timeFormat.format(new Date(iso))}`;
-
-/** `วันนี้ 29 ธ.ค.`, `เมื่อวาน 28 ธ.ค.` or `อา. 27 ธ.ค.` */
-export const formatDayLabel = (iso: string, now: Date) => {
-  const date = new Date(iso);
-  const key = dayKey(date);
-  const day = dayFormat.format(date);
-  if (key === dayKey(now)) return `${text.today} ${day}`;
-  if (key === dayKey(new Date(now.getTime() - DAY_MS))) return `${text.yesterday} ${day}`;
-  // Browsers disagree on Thai short weekdays, so the names are ours.
-  return `${formatWeekday(key)} ${day}`;
-};
-
+export const dayKey = (date: Date | string) => inBangkok(date).format(DAY);
 /** `2026-12`, for the month in Bangkok. */
-export const monthKey = (date: Date) => dayKey(date).slice(0, 7);
+export const monthKey = (date: Date | string) => inBangkok(date).format(MONTH);
 
-export const shiftMonth = (month: string, by: number) => {
-  const [year = 0, index = 1] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, index - 1 + by, 1)).toISOString().slice(0, 7);
-};
+/** `2026-12-28` for one day before the 29th. */
+export const daysBefore = (now: Date, days: number) => inBangkok(now).subtract(days, "day").format(DAY);
+
+export const shiftMonth = (month: string, by: number) => calendar(month).add(by, "month").format(MONTH);
 
 /** Newest first, starting with the current month. */
 export const recentMonths = (now: Date, count: number) =>
   Array.from({ length: count }, (_, index) => shiftMonth(monthKey(now), -index));
 
-const noon = (month: string) => new Date(`${month}-15T12:00:00+07:00`);
-const monthFormat = thai({ month: "short", year: "numeric" });
-const monthNameFormat = thai({ month: "short" });
+/** `29 ธ.ค. 2569` */
+export const formatDate = (iso: string) => inBangkok(iso).format("D MMM BBBB");
+/** `29 ธ.ค. 2569 08:12` */
+export const formatDateTime = (iso: string) => inBangkok(iso).format("D MMM BBBB HH:mm");
+
+/** `วันนี้ 29 ธ.ค.`, `เมื่อวาน 28 ธ.ค.` or `อา. 27 ธ.ค.` */
+export const formatDayLabel = (iso: string, now: Date) => {
+  const date = inBangkok(iso);
+  if (dayKey(iso) === dayKey(now)) return `${text.today} ${date.format("D MMM")}`;
+  if (dayKey(iso) === daysBefore(now, 1)) return `${text.yesterday} ${date.format("D MMM")}`;
+  return date.format("dd D MMM");
+};
 
 /** `ธ.ค. 2569` */
-export const formatMonth = (month: string) => monthFormat.format(noon(month));
+export const formatMonth = (month: string) => calendar(month).format("MMM BBBB");
 /** `ธ.ค.` */
-export const formatMonthName = (month: string) => monthNameFormat.format(noon(month));
+export const formatMonthName = (month: string) => calendar(month).format("MMM");
+/** `อ.` */
+export const formatWeekday = (day: string) => calendar(day).format("dd");
+/** `2569` for 2026. */
+export const toBuddhistYear = (year: number) => calendar(`${year}-01`).format("BBBB");
 
 /** Values for date and time inputs, in Bangkok time. */
-export const toDateInput = (iso: string) => dayKey(new Date(iso));
-export const toTimeInput = (iso: string) => timeFormat.format(new Date(iso));
+export const toDateInput = dayKey;
+export const toTimeInput = (iso: string) => inBangkok(iso).format("HH:mm");
 export const fromDateInputs = (date: string, time: string) => `${date}T${time}:00+07:00`;
 
 /** Days 1-7, 8-14, 15-21, 22-28, and 29 to the end when the month is longer. */
 export const weeksOfMonth = (month: string) => {
-  const last = new Date(noon(shiftMonth(month, 1)).getTime() - 15 * DAY_MS).getUTCDate();
+  const last = calendar(month).daysInMonth();
   return [1, 8, 15, 22, 29]
     .filter((from) => from <= last)
-    .map((from) => ({ from, to: Math.min(from + 6, last), key: `${month}-${String(from).padStart(2, "0")}` }));
+    .map((from) => ({ from, to: Math.min(from + 6, last), key: calendar(month).date(from).format(DAY) }));
 };
-
-/** `อ.` */
-export const formatWeekday = (day: string) => text.weekdays[new Date(day).getUTCDay()] ?? "";
-
-/** `2569` for 2026. */
-export const toBuddhistYear = (year: number) => year + 543;

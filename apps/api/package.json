@@ -9,12 +9,13 @@
     "db:generate": "DATABASE_URL=file:./data/dev.db bun --bun drizzle-kit generate && DATABASE_URL=postgres://localhost/dev bun --bun drizzle-kit generate",
     "db:migrate": "bun run src/db/migrate.ts",
     "db:seed": "bun run src/db/seed.ts",
-    "test:sqlite": "bun test",
-    "test:postgres": "TEST_DATABASE=postgres bun test",
+    "test:sqlite": "TZ=America/New_York bun test",
+    "test:postgres": "TZ=America/New_York TEST_DATABASE=postgres bun test",
     "db:studio": "bun --bun drizzle-kit studio"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "dayjs": "^1.11.23",
     "drizzle-orm": "^0.45.4",
     "elysia": "^1.4.34",
     "postgres": "^4.4.0"

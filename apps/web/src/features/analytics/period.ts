@@ -1,6 +1,6 @@
 import type { Period } from "@/features/analytics/types";
 import type { CategoryKind } from "@/utils/categories";
-import { DAY_MS, dayKey, monthKey, shiftMonth } from "@/utils/date";
+import { dayKey, daysBefore, monthKey, shiftMonth } from "@/utils/date";
 import { text } from "@/utils/text";
 
 const periods: readonly Period[] = ["7d", "1m", "6m", "12m"];
@@ -25,7 +25,7 @@ const monthCounts = { "1m": 1, "6m": 6, "12m": 12 } as const;
 export const periodDays = (period: Period, now: Date) => ({
   from:
     period === "7d"
-      ? dayKey(new Date(now.getTime() - 6 * DAY_MS))
+      ? daysBefore(now, 6)
       : `${shiftMonth(monthKey(now), 1 - monthCounts[period])}-01`,
   to: dayKey(now),
 });
