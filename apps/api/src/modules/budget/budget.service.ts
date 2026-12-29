@@ -1,3 +1,4 @@
+import { authContext } from "@/utils/auth-context";
 import { AppError } from "@/utils/errors";
 import type { CategoryService } from "@/modules/category/category.service";
 import type { SaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
@@ -25,7 +26,8 @@ export const createBudgetService = ({
   categoryService,
 }: Needs) => {
   /** null when no budget was ever set. */
-  const get = async (userId: string, month: string): Promise<MonthBudget | null> => {
+  const get = async (month: string): Promise<MonthBudget | null> => {
+    const { userId } = authContext;
     const budget = await budgetRepository.findInUse(userId, month);
     if (!budget) return null;
     const rows = await categoryBudgetRepository.listByMonth(userId, budget.month);
@@ -36,16 +38,15 @@ export const createBudgetService = ({
     };
   };
 
-  const save = async (userId: string, budget: MonthBudget): Promise<MonthBudget> => {
+  const save = async (budget: MonthBudget): Promise<MonthBudget> => {
+    const { userId } = authContext;
     // 0 is the same as no budget for that category.
     const assigned = budget.categories.filter(({ amountSatang }) => amountSatang > 0);
     if (assigned.reduce((sum, { amountSatang }) => sum + amountSatang, 0) > budget.amountSatang)
       throw new AppError("invalid", "The categories add up to more than the month's budget");
     if (new Set(assigned.map(({ categoryId }) => categoryId)).size !== assigned.length)
       throw new AppError("invalid", "A category can be used once");
-    const own = new Set(
-      (await categoryService.list(userId)).filter(({ kind }) => kind === "expense").map(({ id }) => id),
-    );
+    const own = new Set((await categoryService.list()).filter(({ kind }) => kind === "expense").map(({ id }) => id));
     if (!assigned.every(({ categoryId }) => own.has(categoryId)))
       throw new AppError("invalid", "Unknown expense category");
     const { month, amountSatang } = budget;
