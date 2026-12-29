@@ -1,3 +1,5 @@
+import { DEFAULT_AI_MODEL } from "./constants/ai";
+
 /** The only file that reads `process.env`. Everything else imports `env`. */
 const loadEnv = () => {
   const read = (name: string, fallback: string) => process.env[name] || fallback;
@@ -24,6 +26,9 @@ const loadEnv = () => {
     databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
     imageDir: read("IMAGE_DIR", "./data/slips"),
     port: readPort(),
+    /** Reads the slips. Without a key, every slip waits for the user to fill it in. */
+    aiApiKey: process.env.AI_API_KEY || undefined,
+    aiModel: read("AI_MODEL", DEFAULT_AI_MODEL),
     isProduction: process.env.NODE_ENV === "production",
   };
 };
