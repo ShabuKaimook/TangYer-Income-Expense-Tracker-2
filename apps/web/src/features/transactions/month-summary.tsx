@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMonthTotals } from "@/features/analytics/queries";
-import { formatMonth } from "@/lib/date";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
+import { formatMonth } from "@/utils/date";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
 
 /** Always the whole month. The category and amount filters only change the list. */
 export const MonthSummary = ({ month }: { month: string }) => {

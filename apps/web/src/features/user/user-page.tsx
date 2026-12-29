@@ -5,7 +5,7 @@ import { SettingsSubPage } from "@/features/settings/sub-page";
 import { EmailForm } from "@/features/user/email-form";
 import { PasswordForm } from "@/features/user/password-form";
 import { useUser } from "@/features/user/queries";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const FormSkeleton = ({ fields }: { fields: number }) => {
   return (

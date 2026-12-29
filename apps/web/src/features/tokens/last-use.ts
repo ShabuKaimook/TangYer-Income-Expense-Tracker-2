@@ -1,6 +1,6 @@
 import type { Token, TokenScope } from "@/features/tokens/types";
-import { DAY_MS, dayKey, formatDate, toTimeInput } from "@/lib/date";
-import { text } from "@/lib/text";
+import { DAY_MS, dayKey, formatDate, toTimeInput } from "@/utils/date";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 

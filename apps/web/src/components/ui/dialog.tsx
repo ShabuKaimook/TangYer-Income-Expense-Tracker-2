@@ -2,8 +2,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, use } from "react";
-import { quick } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { quick } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 const OpenContext = createContext(false);
 

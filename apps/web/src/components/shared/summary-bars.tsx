@@ -1,6 +1,6 @@
 import { Progress } from "@/components/ui/progress";
-import { formatBaht, percentOf } from "@/lib/money";
-import { text } from "@/lib/text";
+import { formatBaht, percentOf } from "@/utils/money";
+import { text } from "@/utils/text";
 
 type BudgetBarProps = { usedSatang: number; totalSatang: number; startLabel: string; endLabel: string };
 

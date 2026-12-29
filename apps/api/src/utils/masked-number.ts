@@ -1,4 +1,4 @@
-import { AppError } from "@/lib/errors";
+import { AppError } from "@/utils/errors";
 
 const MIN_DIGITS = 3;
 const MAX_DIGITS = 7;

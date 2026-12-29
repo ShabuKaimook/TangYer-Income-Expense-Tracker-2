@@ -1,8 +1,8 @@
 import { Elysia } from "elysia";
 import type { Database } from "@/db/database";
-import { AppError, statusOf } from "@/lib/errors";
-import { createFakeAuth } from "@/lib/fake-auth";
-import type { ImageStorage } from "@/lib/image-storage";
+import { AppError, statusOf } from "@/utils/errors";
+import { createFakeAuth } from "@/utils/fake-auth";
+import type { ImageStorage } from "@/utils/image-storage";
 import { createAccountsHandler } from "@/modules/accounts/accounts.handler";
 import { createAccountsRepository } from "@/modules/accounts/accounts.repository";
 import { createAccountsRouter } from "@/modules/accounts/accounts.router";

@@ -5,7 +5,7 @@ import { Field } from "@/components/ui/field";
 import { FilterSheet } from "@/features/transactions/filter-sheet";
 import { amountLabel, isRangeValid } from "@/features/transactions/filters";
 import type { FilterProps } from "@/features/transactions/month-filter";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 export const AmountFilter = ({ search, onChange }: FilterProps) => {
   const [open, setOpen] = useState(false);

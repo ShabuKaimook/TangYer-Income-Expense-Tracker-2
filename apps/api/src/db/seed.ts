@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "@/db/database";
 import { openDatabase } from "@/db/open";
 import { env } from "@/env";
-import { FAKE_USER_ID } from "@/lib/fake-auth";
+import { FAKE_USER_ID } from "@/utils/fake-auth";
 import { defaultCategories } from "@/modules/categories/default-categories";
 
 /** Safe to run again: it only adds what is missing. */

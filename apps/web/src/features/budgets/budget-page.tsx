@@ -10,8 +10,8 @@ import { useMonthTotals } from "@/features/analytics/queries";
 import { BudgetForm, budgetLayout, budgetListArea } from "@/features/budgets/budget-form";
 import { useBudget } from "@/features/budgets/queries";
 import { useCategories } from "@/features/categories/queries";
-import { formatMonth, monthKey } from "@/lib/date";
-import { text } from "@/lib/text";
+import { formatMonth, monthKey } from "@/utils/date";
+import { text } from "@/utils/text";
 
 const copy = text.budgetPage;
 

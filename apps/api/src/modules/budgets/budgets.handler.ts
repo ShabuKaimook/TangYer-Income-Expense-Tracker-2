@@ -1,4 +1,4 @@
-import type { WithUser } from "@/lib/http";
+import type { WithUser } from "@/utils/http";
 import type { Budget } from "@/modules/budgets/budgets.repository";
 import type { BudgetsService } from "@/modules/budgets/budgets.service";
 

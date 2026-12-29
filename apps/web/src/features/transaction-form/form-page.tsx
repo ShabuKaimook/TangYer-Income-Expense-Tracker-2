@@ -6,7 +6,7 @@ import { StateMessage } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.transactionForm;
 

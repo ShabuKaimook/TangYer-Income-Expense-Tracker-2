@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { afterAll } from "bun:test";
 import { createApp } from "@/app";
 import { seedDatabase } from "@/db/seed";
-import { createDiskStorage } from "@/lib/image-storage";
-import { FAKE_USER_ID } from "@/lib/fake-auth";
+import { createDiskStorage } from "@/utils/image-storage";
+import { FAKE_USER_ID } from "@/utils/fake-auth";
 import { openTestDatabase } from "./database";
 
 export const ME = FAKE_USER_ID;

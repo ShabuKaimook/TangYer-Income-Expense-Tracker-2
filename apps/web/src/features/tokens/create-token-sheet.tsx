@@ -8,7 +8,7 @@ import { useForget } from "@/features/settings/use-forget";
 import { useCreateToken } from "@/features/tokens/queries";
 import { SecretView } from "@/features/tokens/secret-view";
 import type { TokenScope } from "@/features/tokens/types";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 

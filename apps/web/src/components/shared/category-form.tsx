@@ -17,9 +17,9 @@ import {
   cleanCategoryName,
   pickableColors,
   pickableIcons,
-} from "@/lib/categories";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+} from "@/utils/categories";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 export type CategoryValues = Omit<Category, "id">;
 

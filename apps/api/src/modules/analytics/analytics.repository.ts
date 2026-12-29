@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { Database } from "@/db/database";
-import { startOfDay } from "@/lib/date";
+import { startOfDay } from "@/utils/date";
 
 /** `from` is included, `to` is not. Both are Bangkok days. */
 export type DayRange = { from: string; to: string };

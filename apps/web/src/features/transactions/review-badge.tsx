@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { useSlipsToReview } from "@/features/slips/queries";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 /** Hidden when nothing waits. */
 export const ReviewBadge = () => {

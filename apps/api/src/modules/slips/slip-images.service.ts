@@ -1,7 +1,7 @@
 import { isUniqueError } from "@/db/errors";
-import { AppError, notFound } from "@/lib/errors";
-import type { ImageStorage } from "@/lib/image-storage";
-import { imageTypeOf } from "@/lib/image-type";
+import { AppError, notFound } from "@/utils/errors";
+import type { ImageStorage } from "@/utils/image-storage";
+import { imageTypeOf } from "@/utils/image-type";
 import type { SlipsRepository } from "@/modules/slips/slips.repository";
 
 const duplicate = () => new AppError("conflict", "This image was already uploaded");

@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { first } from "@/db/first";
 import type { Database, Db } from "@/db/database";
-import { dayKey, shiftDay, shiftMonth, startOfDay, startOfMonth } from "@/lib/date";
+import { dayKey, shiftDay, shiftMonth, startOfDay, startOfMonth } from "@/utils/date";
 
 export type TransactionType = "expense" | "income" | "transfer";
 

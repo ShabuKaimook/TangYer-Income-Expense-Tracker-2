@@ -6,7 +6,7 @@ import { StateMessage } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { useUploadSlip } from "@/features/slips/queries";
 import { AfterClose } from "@/features/transactions/after-close";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 type AddSheetProps = { open: boolean; onOpenChange: (open: boolean) => void };
 

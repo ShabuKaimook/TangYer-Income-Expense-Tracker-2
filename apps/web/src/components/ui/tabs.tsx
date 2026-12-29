@@ -2,8 +2,8 @@
 import { motion } from "motion/react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, use, useId, useRef, useState } from "react";
-import { quick } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { quick } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 type TabsState = { value: string; pillId: string; direction: -1 | 0 | 1 };
 const TabsContext = createContext<TabsState | null>(null);

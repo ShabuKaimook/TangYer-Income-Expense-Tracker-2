@@ -4,8 +4,8 @@ import { MonthPicker } from "@/components/shared/month-picker";
 import { Sheet } from "@/components/shared/sheet";
 import { Button } from "@/components/ui/button";
 import type { TransactionSearch } from "@/features/transactions/filters";
-import { formatMonth } from "@/lib/date";
-import { text } from "@/lib/text";
+import { formatMonth } from "@/utils/date";
+import { text } from "@/utils/text";
 
 export type FilterProps = {
   search: TransactionSearch;

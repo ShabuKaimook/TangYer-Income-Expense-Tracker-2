@@ -3,8 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { AnimatePresence, motion } from "motion/react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { type ComponentProps, createContext, use, useState } from "react";
-import { quick } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { quick } from "@/utils/motion";
+import { cn } from "@/utils/cn";
 
 const OpenContext = createContext(false);
 

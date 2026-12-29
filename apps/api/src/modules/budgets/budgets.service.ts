@@ -1,4 +1,4 @@
-import { AppError } from "@/lib/errors";
+import { AppError } from "@/utils/errors";
 import type { Budget, BudgetsRepository } from "@/modules/budgets/budgets.repository";
 import type { CategoriesService } from "@/modules/categories/categories.service";
 

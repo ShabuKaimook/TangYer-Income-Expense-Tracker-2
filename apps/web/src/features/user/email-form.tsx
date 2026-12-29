@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { SaveError, SaveSuccess } from "@/features/settings/messages";
 import { checkEmail } from "@/features/user/check";
 import { useUpdateEmail } from "@/features/user/queries";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.user;
 

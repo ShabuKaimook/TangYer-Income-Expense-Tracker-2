@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { findPayee } from "@/features/payees/match";
 import type { Payee } from "@/features/payees/types";
-import type { CategoryKind } from "@/lib/categories";
+import type { CategoryKind } from "@/utils/categories";
 
 const make = (name: string, kind: CategoryKind = "expense"): Payee => ({
   id: name,

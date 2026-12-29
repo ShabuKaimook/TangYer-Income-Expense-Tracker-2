@@ -1,5 +1,5 @@
 import { t } from "elysia";
-import { month, satang } from "@/lib/schema";
+import { month, satang } from "@/utils/schema";
 
 export const transactionBody = t.Object({
   type: t.UnionEnum(["expense", "income", "transfer"]),

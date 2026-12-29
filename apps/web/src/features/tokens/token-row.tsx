@@ -2,8 +2,8 @@ import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { lastUseLabel } from "@/features/tokens/last-use";
 import type { Token } from "@/features/tokens/types";
-import { formatDate } from "@/lib/date";
-import { text } from "@/lib/text";
+import { formatDate } from "@/utils/date";
+import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 

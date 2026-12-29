@@ -7,9 +7,9 @@ import { SectionLabel } from "@/components/shared/page";
 import { StateMessage } from "@/components/shared/states";
 import { Card } from "@/components/ui/card";
 import type { CategoryTotal } from "@/features/categories/rows";
-import type { CategoryKind } from "@/lib/categories";
-import { useCollapse } from "@/lib/motion";
-import { text } from "@/lib/text";
+import type { CategoryKind } from "@/utils/categories";
+import { useCollapse } from "@/utils/motion";
+import { text } from "@/utils/text";
 
 const t = text.categoriesPage;
 

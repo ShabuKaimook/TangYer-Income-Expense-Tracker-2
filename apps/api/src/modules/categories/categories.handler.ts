@@ -1,4 +1,4 @@
-import type { WithId, WithUser } from "@/lib/http";
+import type { WithId, WithUser } from "@/utils/http";
 import type { CategoryValues } from "@/modules/categories/categories.repository";
 import type { CategoriesService } from "@/modules/categories/categories.service";
 

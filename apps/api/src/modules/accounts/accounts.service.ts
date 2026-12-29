@@ -1,5 +1,5 @@
-import { AppError, notFound } from "@/lib/errors";
-import { cleanMaskedNumber } from "@/lib/masked-number";
+import { AppError, notFound } from "@/utils/errors";
+import { cleanMaskedNumber } from "@/utils/masked-number";
 import type { AccountsRepository, AccountValues } from "@/modules/accounts/accounts.repository";
 
 const clean = (values: AccountValues): AccountValues => {

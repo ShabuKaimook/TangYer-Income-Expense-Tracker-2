@@ -1,4 +1,4 @@
-import { AppError } from "@/lib/errors";
+import { AppError } from "@/utils/errors";
 import type { Position } from "@/modules/transactions/transactions.repository";
 
 export const encodeCursor = ({ slipDate, id }: Position) =>

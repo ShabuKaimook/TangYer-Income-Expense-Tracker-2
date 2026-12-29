@@ -9,9 +9,9 @@ import { Card } from "@/components/ui/card";
 import { type BudgetCheck, checkBudget, toBudget, toDraft } from "@/features/budgets/draft";
 import { useSaveBudget } from "@/features/budgets/queries";
 import type { Budget } from "@/features/budgets/types";
-import type { Category } from "@/lib/categories";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
+import type { Category } from "@/utils/categories";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
 
 const copy = text.budgetPage;
 

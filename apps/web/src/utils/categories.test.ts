@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type Category, checkCategoryName, cleanCategoryName, pickableColors, pickableIcons } from "@/lib/categories";
+import { type Category, checkCategoryName, cleanCategoryName, pickableColors, pickableIcons } from "@/utils/categories";
 
 const food: Category = { id: "1", kind: "expense", name: "Food", icon: "utensils", color: "orange" };
 

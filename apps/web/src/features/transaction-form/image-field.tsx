@@ -2,7 +2,7 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SlipImage } from "@/features/transaction-form/slip-image";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 const t = text.transactionForm;
 

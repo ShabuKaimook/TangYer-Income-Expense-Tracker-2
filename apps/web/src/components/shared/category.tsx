@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { Progress } from "@/components/ui/progress";
-import type { CategoryLook } from "@/lib/categories";
-import { formatBaht, percentOf } from "@/lib/money";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import type { CategoryLook } from "@/utils/categories";
+import { formatBaht, percentOf } from "@/utils/money";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 type CategoryRowProps = {
   category: CategoryLook;

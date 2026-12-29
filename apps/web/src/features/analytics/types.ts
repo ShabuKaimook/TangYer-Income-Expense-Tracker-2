@@ -1,5 +1,5 @@
 import type { ChartBar } from "@/components/shared/income-expense-chart";
-import type { Category } from "@/lib/categories";
+import type { Category } from "@/utils/categories";
 
 export type Period = "7d" | "1m" | "6m" | "12m";
 

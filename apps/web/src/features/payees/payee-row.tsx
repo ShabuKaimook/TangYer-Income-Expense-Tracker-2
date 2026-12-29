@@ -1,7 +1,7 @@
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { RowMenu } from "@/components/shared/row-menu";
 import type { Payee } from "@/features/payees/types";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 type PayeeRowProps = { payee: Payee; onEdit: () => void; onDelete: () => void };
 

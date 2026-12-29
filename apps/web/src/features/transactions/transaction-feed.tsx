@@ -9,8 +9,8 @@ import { ListEnd, RetryRow } from "@/features/transactions/list-end";
 import { useTransactions } from "@/features/transactions/queries";
 import { useStillAppend } from "@/features/transactions/use-still-append";
 import type { TransactionFilters } from "@/features/transactions/types";
-import { text } from "@/lib/text";
-import type { Transaction } from "@/lib/transactions";
+import { text } from "@/utils/text";
+import type { Transaction } from "@/utils/transactions";
 
 type TransactionFeedProps = {
   filters: TransactionFilters;

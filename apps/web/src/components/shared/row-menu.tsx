@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 type RowMenuProps = {
   /** What the row is about, for screen readers. */

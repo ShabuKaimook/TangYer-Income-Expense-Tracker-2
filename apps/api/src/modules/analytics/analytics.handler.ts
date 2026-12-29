@@ -1,4 +1,4 @@
-import type { WithUser } from "@/lib/http";
+import type { WithUser } from "@/utils/http";
 import type { AnalyticsService, Period } from "@/modules/analytics/analytics.service";
 
 export const createAnalyticsHandler = (analytics: AnalyticsService) => {

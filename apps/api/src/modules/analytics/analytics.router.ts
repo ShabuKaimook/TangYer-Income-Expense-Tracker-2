@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/lib/fake-auth";
-import { month } from "@/lib/schema";
+import type { Auth } from "@/utils/fake-auth";
+import { month } from "@/utils/schema";
 import type { AnalyticsHandler } from "@/modules/analytics/analytics.handler";
 
 export const createAnalyticsRouter = (auth: Auth, handler: AnalyticsHandler) =>

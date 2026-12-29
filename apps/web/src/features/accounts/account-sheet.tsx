@@ -8,7 +8,7 @@ import { bankOptions } from "@/features/accounts/banks";
 import { checkMaskedNumber, cleanMaskedNumber } from "@/features/accounts/masked-number";
 import type { Account } from "@/features/accounts/types";
 import { SaveError } from "@/features/settings/messages";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 type AccountValues = Omit<Account, "id">;
 

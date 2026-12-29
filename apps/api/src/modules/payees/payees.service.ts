@@ -1,6 +1,6 @@
 import { isUniqueError } from "@/db/errors";
-import { AppError, notFound } from "@/lib/errors";
-import { cleanMaskedNumber } from "@/lib/masked-number";
+import { AppError, notFound } from "@/utils/errors";
+import { cleanMaskedNumber } from "@/utils/masked-number";
 import type { CategoriesService } from "@/modules/categories/categories.service";
 import type { PayeesRepository, PayeeValues } from "@/modules/payees/payees.repository";
 

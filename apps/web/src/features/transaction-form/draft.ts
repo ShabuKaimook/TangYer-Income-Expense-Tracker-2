@@ -1,9 +1,9 @@
 import type { Account } from "@/features/accounts/types";
 import type { Slip } from "@/features/slips/types";
-import type { Category } from "@/lib/categories";
-import { dayKey, fromDateInputs, toDateInput, toTimeInput } from "@/lib/date";
-import { text } from "@/lib/text";
-import type { Transaction, TransactionInput, TransactionType } from "@/lib/transactions";
+import type { Category } from "@/utils/categories";
+import { dayKey, fromDateInputs, toDateInput, toTimeInput } from "@/utils/date";
+import { text } from "@/utils/text";
+import type { Transaction, TransactionInput, TransactionType } from "@/utils/transactions";
 
 const t = text.transactionForm;
 

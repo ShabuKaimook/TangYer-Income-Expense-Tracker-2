@@ -3,9 +3,9 @@ import type { Budget } from "@/features/budgets/types";
 import type { Slip } from "@/features/slips/types";
 import type { Token } from "@/features/tokens/types";
 import { sampleCategories, slipImage } from "@/dev/sample-data";
-import type { Category } from "@/lib/categories";
-import { dayKey, monthKey, recentMonths, shiftMonth } from "@/lib/date";
-import type { Transaction } from "@/lib/transactions";
+import type { Category } from "@/utils/categories";
+import { dayKey, monthKey, recentMonths, shiftMonth } from "@/utils/date";
+import type { Transaction } from "@/utils/transactions";
 
 /** Same numbers on every load, so screenshots and tests do not change. */
 const seeded = (seed: number) => () => {

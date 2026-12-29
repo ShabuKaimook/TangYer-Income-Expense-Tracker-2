@@ -1,7 +1,7 @@
 import { Info } from "lucide-react";
 import { SectionLabel } from "@/components/shared/page";
 import { Card } from "@/components/ui/card";
-import { text } from "@/lib/text";
+import { text } from "@/utils/text";
 
 export const SetupSteps = ({ steps, notReady }: { steps: readonly string[]; notReady: string }) => {
   return (

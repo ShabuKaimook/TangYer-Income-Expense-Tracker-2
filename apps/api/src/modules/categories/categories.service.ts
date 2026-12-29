@@ -1,5 +1,5 @@
 import { isUniqueError } from "@/db/errors";
-import { AppError, notFound } from "@/lib/errors";
+import { AppError, notFound } from "@/utils/errors";
 import type { CategoriesRepository, CategoryKind, CategoryValues } from "@/modules/categories/categories.repository";
 
 const NAME_MAX = 30;

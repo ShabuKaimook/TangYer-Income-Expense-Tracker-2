@@ -1,4 +1,4 @@
-import type { WithId, WithImage, WithUser } from "@/lib/http";
+import type { WithId, WithImage, WithUser } from "@/utils/http";
 import type { SlipsService } from "@/modules/slips/slips.service";
 import { toResponse, toValues } from "@/modules/transactions/transactions.handler";
 import type { transactionBody } from "@/modules/transactions/transactions.schema";

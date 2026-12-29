@@ -1,4 +1,4 @@
-import { dayKey, monthKey, shiftDay, shiftMonth, weekStarts } from "@/lib/date";
+import { dayKey, monthKey, shiftDay, shiftMonth, weekStarts } from "@/utils/date";
 import type { AnalyticsRepository, DayRange } from "@/modules/analytics/analytics.repository";
 
 export type Period = "7d" | "1m" | "6m" | "12m";

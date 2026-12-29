@@ -1,7 +1,7 @@
 import { Bar, BarChart, ResponsiveContainer, YAxis } from "recharts";
-import { formatBaht } from "@/lib/money";
-import { text } from "@/lib/text";
-import { cn } from "@/lib/utils";
+import { formatBaht } from "@/utils/money";
+import { text } from "@/utils/text";
+import { cn } from "@/utils/cn";
 
 export type ChartBar = {
   /** First day or month it covers: `2026-12-29` or `2026-12`. */
