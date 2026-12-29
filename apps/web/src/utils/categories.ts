@@ -26,6 +26,7 @@ import {
   Utensils,
   Zap,
 } from "lucide-react";
+import { CATEGORY_NAME_MAX, type CategoryKind } from "@/constants/category";
 import { text } from "@/utils/text";
 
 /** What a person can choose. The database stores the key. */
@@ -72,7 +73,6 @@ export const categoryColors = {
 
 export type CategoryIconKey = keyof typeof categoryIcons;
 export type CategoryColorKey = keyof typeof categoryColors;
-export type CategoryKind = "expense" | "income";
 
 export type Category = {
   id: string;
@@ -96,8 +96,6 @@ export const pickableIcons = Object.keys(categoryIcons).filter(
 export const pickableColors = Object.keys(categoryColors).filter(
   (key): key is CategoryColorKey => isKey(categoryColors, key) && key !== "gray",
 );
-
-export const CATEGORY_NAME_MAX = 30;
 
 export const cleanCategoryName = (name: string) => name.trim().replace(/\s+/g, " ");
 

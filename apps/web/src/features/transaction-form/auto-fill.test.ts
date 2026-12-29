@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Payee } from "@/features/payees/types";
 import { autoFill, type Filled } from "@/features/transaction-form/auto-fill";
 import { emptyDraft } from "@/features/transaction-form/draft";
-import type { CategoryKind } from "@/utils/categories";
+import type { CategoryKind } from "@/constants/category";
 
 const make = (name: string, id: string, kind: CategoryKind): Payee => ({
   id: name + kind,

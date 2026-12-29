@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { text } from "@/utils/text";
-import type { TransactionType } from "@/utils/transactions";
+import type { TransactionType } from "@/constants/transaction";
 import { cn } from "@/utils/cn";
 
 type TypeFieldProps = {

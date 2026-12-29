@@ -1,8 +1,9 @@
 import { t } from "elysia";
+import { TRANSACTIONS_PER_PAGE_MAX, TRANSACTION_TYPES } from "@/constants/transaction";
 import { month, satang } from "@/utils/schema";
 
 export const transactionBody = t.Object({
-  type: t.UnionEnum(["expense", "income", "transfer"]),
+  type: t.UnionEnum(TRANSACTION_TYPES),
   amountSatang: satang({ minimum: 1 }),
   /** Left out on an edit: the fee stays as it was. */
   feeSatang: t.Optional(satang({ minimum: 0 })),
@@ -20,6 +21,6 @@ export const listQuery = t.Object({
   categoryIds: t.Optional(t.String()),
   minSatang: t.Optional(satang({ minimum: 0 })),
   maxSatang: t.Optional(satang({ minimum: 0 })),
-  limit: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
+  limit: t.Optional(t.Integer({ minimum: 1, maximum: TRANSACTIONS_PER_PAGE_MAX })),
   cursor: t.Optional(t.String({ maxLength: 200 })),
 });

@@ -1,12 +1,12 @@
+import { CATEGORY_NAME_MAX, type CategoryKind } from "@/constants/category";
 import { isUniqueError } from "@/db/errors";
 import { AppError, notFound } from "@/utils/errors";
-import type { CategoriesRepository, CategoryKind, CategoryValues } from "@/modules/categories/categories.repository";
-
-const NAME_MAX = 30;
+import type { CategoriesRepository, CategoryValues } from "@/modules/categories/categories.repository";
 
 const clean = (values: CategoryValues): CategoryValues => {
   const name = values.name.trim().replace(/\s+/g, " ");
-  if (!name || [...name].length > NAME_MAX) throw new AppError("invalid", `The name needs 1 to ${NAME_MAX} characters`);
+  if (!name || [...name].length > CATEGORY_NAME_MAX)
+    throw new AppError("invalid", `The name needs 1 to ${CATEGORY_NAME_MAX} characters`);
   return { ...values, name };
 };
 

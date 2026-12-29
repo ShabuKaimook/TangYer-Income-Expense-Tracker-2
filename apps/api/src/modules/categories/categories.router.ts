@@ -1,41 +1,13 @@
 import { Elysia, t } from "elysia";
+import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_KINDS } from "@/constants/category";
 import type { Auth } from "@/utils/fake-auth";
 import type { CategoriesHandler } from "@/modules/categories/categories.handler";
 
-/** Same keys as `utils/categories.ts` in the web app. Gray and the transfer icon belong to transfers. */
-const icons = [
-  "utensils",
-  "coffee",
-  "bag",
-  "cart",
-  "shirt",
-  "gift",
-  "house",
-  "zap",
-  "phone",
-  "car",
-  "bus",
-  "fuel",
-  "plane",
-  "ticket",
-  "game",
-  "heart",
-  "pill",
-  "gym",
-  "school",
-  "book",
-  "pet",
-  "cash",
-  "work",
-  "savings",
-] as const;
-const colors = ["orange", "blue", "pink", "indigo", "purple", "teal", "green", "lime"] as const;
-
 const body = t.Object({
-  kind: t.UnionEnum(["expense", "income"]),
+  kind: t.UnionEnum(CATEGORY_KINDS),
   name: t.String({ minLength: 1, maxLength: 200 }),
-  icon: t.UnionEnum(icons),
-  color: t.UnionEnum(colors),
+  icon: t.UnionEnum(CATEGORY_ICONS),
+  color: t.UnionEnum(CATEGORY_COLORS),
 });
 
 export const createCategoriesRouter = (auth: Auth, handler: CategoriesHandler) =>

@@ -3,7 +3,7 @@ import type { Database } from "@/db/database";
 import { openDatabase } from "@/db/open";
 import { env } from "@/env";
 import { FAKE_USER_ID } from "@/utils/fake-auth";
-import { defaultCategories } from "@/modules/categories/default-categories";
+import { DEFAULT_CATEGORIES } from "@/constants/category";
 
 /** Safe to run again: it only adds what is missing. */
 export const seedDatabase = async ({ db, tables }: Database) => {
@@ -11,9 +11,9 @@ export const seedDatabase = async ({ db, tables }: Database) => {
   await db.insert(users).values({ id: FAKE_USER_ID, name: "Dev", email: "dev@example.com" }).onConflictDoNothing();
   if ((await db.$count(categories, eq(categories.userId, FAKE_USER_ID))) > 0) return;
   // One millisecond apart and all in the past, so they stay in this order and before anything added later.
-  const start = Date.now() - defaultCategories.length;
+  const start = Date.now() - DEFAULT_CATEGORIES.length;
   await db.insert(categories).values(
-    defaultCategories.map((category, index) => ({
+    DEFAULT_CATEGORIES.map((category, index) => ({
       ...category,
       userId: FAKE_USER_ID,
       createdAt: new Date(start + index),

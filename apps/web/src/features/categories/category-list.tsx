@@ -7,7 +7,7 @@ import { SectionLabel } from "@/components/shared/page";
 import { StateMessage } from "@/components/shared/states";
 import { Card } from "@/components/ui/card";
 import type { CategoryTotal } from "@/features/categories/rows";
-import type { CategoryKind } from "@/utils/categories";
+import type { CategoryKind } from "@/constants/category";
 import { useCollapse } from "@/utils/motion";
 import { text } from "@/utils/text";
 

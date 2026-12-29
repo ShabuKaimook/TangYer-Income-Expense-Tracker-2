@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { usePeriodTotals } from "@/features/analytics/queries";
-import type { Period } from "@/features/analytics/types";
+import type { AnalyticsPeriod } from "@/constants/analytics";
 
 /** Keeps the last loaded period on screen while the next one loads, so the page does not flash. */
-export const useLatestTotals = (period: Period) => {
+export const useLatestTotals = (period: AnalyticsPeriod) => {
   const query = usePeriodTotals(period);
   const [latest, setLatest] = useState(query.data);
   if (query.data && query.data !== latest) setLatest(query.data);

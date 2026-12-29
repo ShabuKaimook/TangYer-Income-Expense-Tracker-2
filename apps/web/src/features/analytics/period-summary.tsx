@@ -3,17 +3,18 @@ import { SummaryCard } from "@/components/shared/summary-card";
 import { IncomeExpenseBars } from "@/components/shared/summary-bars";
 import { Card, CardTitle } from "@/components/ui/card";
 import { periodDays, visibleBar } from "@/features/analytics/period";
-import type { Period, PeriodTotals } from "@/features/analytics/types";
+import type { AnalyticsPeriod } from "@/constants/analytics";
+import type { PeriodTotals } from "@/features/analytics/types";
 import { formatDate, formatMonth, monthKey } from "@/utils/date";
 import { formatBaht } from "@/utils/money";
 import { text } from "@/utils/text";
 
 const words = text.summaryPage;
 
-const netLabel = (period: Period, now: Date) =>
+const netLabel = (period: AnalyticsPeriod, now: Date) =>
   period === "1m" ? words.netOfMonth(formatMonth(monthKey(now))) : words.netOfLatest(words.periods[period]);
 
-const datesOf = (period: Period, now: Date) => {
+const datesOf = (period: AnalyticsPeriod, now: Date) => {
   const { from, to } = periodDays(period, now);
   return from === to ? formatDate(to) : words.dateRange(formatDate(from), formatDate(to));
 };
