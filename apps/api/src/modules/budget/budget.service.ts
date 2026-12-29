@@ -1,5 +1,5 @@
 import { AppError } from "@/utils/errors";
-import type { CategoriesService } from "@/modules/categories/categories.service";
+import type { CategoryService } from "@/modules/category/category.service";
 import type { SaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
 import type { BudgetRepository } from "@/repositories/table/budget.repository";
 import type { CategoryBudgetRepository } from "@/repositories/table/category-budget.repository";
@@ -15,14 +15,14 @@ type Needs = {
   budgetRepository: BudgetRepository;
   categoryBudgetRepository: CategoryBudgetRepository;
   saveBudgetRepository: SaveBudgetRepository;
-  categories: Pick<CategoriesService, "list">;
+  categoryService: Pick<CategoryService, "list">;
 };
 
-export const createBudgetsService = ({
+export const createBudgetService = ({
   budgetRepository,
   categoryBudgetRepository,
   saveBudgetRepository,
-  categories,
+  categoryService,
 }: Needs) => {
   /** null when no budget was ever set. */
   const get = async (userId: string, month: string): Promise<MonthBudget | null> => {
@@ -43,7 +43,9 @@ export const createBudgetsService = ({
       throw new AppError("invalid", "The categories add up to more than the month's budget");
     if (new Set(assigned.map(({ categoryId }) => categoryId)).size !== assigned.length)
       throw new AppError("invalid", "A category can be used once");
-    const own = new Set((await categories.list(userId)).filter(({ kind }) => kind === "expense").map(({ id }) => id));
+    const own = new Set(
+      (await categoryService.list(userId)).filter(({ kind }) => kind === "expense").map(({ id }) => id),
+    );
     if (!assigned.every(({ categoryId }) => own.has(categoryId)))
       throw new AppError("invalid", "Unknown expense category");
     const { month, amountSatang } = budget;
@@ -54,4 +56,4 @@ export const createBudgetsService = ({
   return { get, save };
 };
 
-export type BudgetsService = ReturnType<typeof createBudgetsService>;
+export type BudgetService = ReturnType<typeof createBudgetService>;

@@ -1,10 +1,10 @@
 import type { TransactionType } from "@/constants/transaction";
 import { isUniqueError } from "@/db/errors";
 import { AppError, notFound } from "@/utils/errors";
-import type { AccountsService } from "@/modules/accounts/accounts.service";
-import type { CategoriesService } from "@/modules/categories/categories.service";
-import type { SlipImages } from "@/modules/slips/slip-images.service";
-import { decodeCursor, encodeCursor } from "@/modules/transactions/cursor";
+import type { AccountService } from "@/modules/account/account.service";
+import type { CategoryService } from "@/modules/category/category.service";
+import type { SlipImageService } from "@/modules/slip/slip-image.service";
+import { decodeCursor, encodeCursor } from "@/modules/transaction/cursor";
 import type { AttachSlipRepository } from "@/repositories/custom/attach-slip.repository";
 import type { ConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
 import type { TransactionCountRepository } from "@/repositories/custom/transaction-count.repository";
@@ -36,12 +36,12 @@ type Needs = {
   transactionDayNetRepository: TransactionDayNetRepository;
   confirmSlipRepository: ConfirmSlipRepository;
   attachSlipRepository: AttachSlipRepository;
-  accounts: Pick<AccountsService, "requireOwn">;
-  categories: Pick<CategoriesService, "requireOwn">;
-  images: Pick<SlipImages, "add" | "remove">;
+  accountService: Pick<AccountService, "requireOwn">;
+  categoryService: Pick<CategoryService, "requireOwn">;
+  slipImageService: Pick<SlipImageService, "add" | "remove">;
 };
 
-export const createTransactionsService = ({
+export const createTransactionService = ({
   transactionRepository,
   transactionDetailRepository,
   transactionPageRepository,
@@ -49,9 +49,9 @@ export const createTransactionsService = ({
   transactionDayNetRepository,
   confirmSlipRepository,
   attachSlipRepository,
-  accounts,
-  categories,
-  images,
+  accountService,
+  categoryService,
+  slipImageService,
 }: Needs) => {
   const get = async (userId: string, id: string) => {
     const transaction = await transactionDetailRepository.find(userId, id);
@@ -72,10 +72,10 @@ export const createTransactionsService = ({
       if (values.categoryId !== null) throw new AppError("invalid", "A transfer has no category");
     } else {
       if (values.categoryId === null) throw new AppError("invalid", "The category is required");
-      await categories.requireOwn(userId, values.categoryId, values.type);
+      await categoryService.requireOwn(userId, values.categoryId, values.type);
     }
     if (values.accountId !== null && values.accountId !== keptAccountId)
-      await accounts.requireOwn(userId, values.accountId);
+      await accountService.requireOwn(userId, values.accountId);
     const { type, amountSatang, feeSatang, categoryId, accountId, slipDate } = values;
     const memo = values.note?.trim() || null;
     return { type, amountSatang, feeSatang, categoryId, accountId, slipDate, counterparty: name, memo };
@@ -113,9 +113,9 @@ export const createTransactionsService = ({
   /** Adds an image of a slip or receipt, or replaces the one it has. */
   const setImage = async (userId: string, id: string, image: Blob) => {
     const { slipId: old } = await get(userId, id);
-    const slipId = await images.add(userId, image);
+    const slipId = await slipImageService.add(userId, image);
     await attachSlipRepository.attach(userId, id, slipId);
-    if (old !== null) await images.remove(userId, old);
+    if (old !== null) await slipImageService.remove(userId, old);
     return get(userId, id);
   };
 
@@ -129,10 +129,10 @@ export const createTransactionsService = ({
   const remove = async (userId: string, id: string) => {
     const removed = await transactionRepository.remove(userId, id);
     if (!removed) throw notFound("Transaction");
-    if (removed.slipId !== null) await images.remove(userId, removed.slipId);
+    if (removed.slipId !== null) await slipImageService.remove(userId, removed.slipId);
   };
 
   return { list, get, create, setImage, update, remove };
 };
 
-export type TransactionsService = ReturnType<typeof createTransactionsService>;
+export type TransactionService = ReturnType<typeof createTransactionService>;

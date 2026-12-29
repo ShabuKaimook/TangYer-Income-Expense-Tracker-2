@@ -3,31 +3,31 @@ import type { Database } from "@/db/database";
 import { AppError, statusOf } from "@/utils/errors";
 import { createFakeAuth } from "@/utils/fake-auth";
 import type { ImageStorage } from "@/utils/image-storage";
-import { createAccountsHandler } from "@/modules/accounts/accounts.handler";
-import { createAccountsRouter } from "@/modules/accounts/accounts.router";
-import { createAccountsService } from "@/modules/accounts/accounts.service";
+import { createAccountHandler } from "@/modules/account/account.handler";
+import { createAccountRouter } from "@/modules/account/account.router";
+import { createAccountService } from "@/modules/account/account.service";
 import { createAnalyticsHandler } from "@/modules/analytics/analytics.handler";
 import { createAnalyticsRouter } from "@/modules/analytics/analytics.router";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
-import { createBudgetsHandler } from "@/modules/budgets/budgets.handler";
-import { createBudgetsRouter } from "@/modules/budgets/budgets.router";
-import { createBudgetsService } from "@/modules/budgets/budgets.service";
-import { createCategoriesHandler } from "@/modules/categories/categories.handler";
-import { createCategoriesRouter } from "@/modules/categories/categories.router";
-import { createCategoriesService } from "@/modules/categories/categories.service";
-import { createPayeesHandler } from "@/modules/payees/payees.handler";
-import { createPayeesRouter } from "@/modules/payees/payees.router";
-import { createPayeesService } from "@/modules/payees/payees.service";
-import { createSlipImages } from "@/modules/slips/slip-images.service";
-import { createSlipsHandler } from "@/modules/slips/slips.handler";
-import { createSlipsRouter } from "@/modules/slips/slips.router";
-import { createSlipsService } from "@/modules/slips/slips.service";
-import { createTransactionsHandler } from "@/modules/transactions/transactions.handler";
-import { createTransactionsRouter } from "@/modules/transactions/transactions.router";
-import { createTransactionsService } from "@/modules/transactions/transactions.service";
-import { createUsersHandler } from "@/modules/users/users.handler";
-import { createUsersRouter } from "@/modules/users/users.router";
-import { createUsersService } from "@/modules/users/users.service";
+import { createBudgetHandler } from "@/modules/budget/budget.handler";
+import { createBudgetRouter } from "@/modules/budget/budget.router";
+import { createBudgetService } from "@/modules/budget/budget.service";
+import { createCategoryHandler } from "@/modules/category/category.handler";
+import { createCategoryRouter } from "@/modules/category/category.router";
+import { createCategoryService } from "@/modules/category/category.service";
+import { createPayeeHandler } from "@/modules/payee/payee.handler";
+import { createPayeeRouter } from "@/modules/payee/payee.router";
+import { createPayeeService } from "@/modules/payee/payee.service";
+import { createSlipImageService } from "@/modules/slip/slip-image.service";
+import { createSlipHandler } from "@/modules/slip/slip.handler";
+import { createSlipRouter } from "@/modules/slip/slip.router";
+import { createSlipService } from "@/modules/slip/slip.service";
+import { createTransactionHandler } from "@/modules/transaction/transaction.handler";
+import { createTransactionRouter } from "@/modules/transaction/transaction.router";
+import { createTransactionService } from "@/modules/transaction/transaction.service";
+import { createUserHandler } from "@/modules/user/user.handler";
+import { createUserRouter } from "@/modules/user/user.router";
+import { createUserService } from "@/modules/user/user.service";
 import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.repository";
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
@@ -50,14 +50,14 @@ import { createUserRepository } from "@/repositories/table/user.repository";
 const errorBody = (code: string, message: string) => ({ error: { code, message } });
 
 /** Builds every module: repository, then service, then handler, then router. */
-export const createApp = (database: Database, storage: ImageStorage) => {
+export const createApp = (database: Database, imageStorage: ImageStorage) => {
   const slipRepository = createSlipRepository(database);
 
-  const users = createUsersService(createUserRepository(database));
-  const accounts = createAccountsService(createAccountRepository(database));
-  const categories = createCategoriesService(createCategoryRepository(database));
-  const images = createSlipImages(slipRepository, storage);
-  const transactions = createTransactionsService({
+  const userService = createUserService(createUserRepository(database));
+  const accountService = createAccountService(createAccountRepository(database));
+  const categoryService = createCategoryService(createCategoryRepository(database));
+  const slipImageService = createSlipImageService(slipRepository, imageStorage);
+  const transactionService = createTransactionService({
     transactionRepository: createTransactionRepository(database),
     transactionDetailRepository: createTransactionDetailRepository(database),
     transactionPageRepository: createTransactionPageRepository(database),
@@ -65,27 +65,27 @@ export const createApp = (database: Database, storage: ImageStorage) => {
     transactionDayNetRepository: createTransactionDayNetRepository(database),
     confirmSlipRepository: createConfirmSlipRepository(database),
     attachSlipRepository: createAttachSlipRepository(database),
-    accounts,
-    categories,
-    images,
+    accountService,
+    categoryService,
+    slipImageService,
   });
-  const slips = createSlipsService({ slipRepository, images, transactions });
-  const budgets = createBudgetsService({
+  const slipService = createSlipService({ slipRepository, slipImageService, transactionService });
+  const budgetService = createBudgetService({
     budgetRepository: createBudgetRepository(database),
     categoryBudgetRepository: createCategoryBudgetRepository(database),
     saveBudgetRepository: createSaveBudgetRepository(database),
-    categories,
+    categoryService,
   });
-  const payees = createPayeesService({
+  const payeeService = createPayeeService({
     payeeRepository: createPayeeRepository(database),
     payeeWithCategoryRepository: createPayeeWithCategoryRepository(database),
-    categories,
+    categoryService,
   });
-  const analytics = createAnalyticsService({
+  const analyticsService = createAnalyticsService({
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
   });
-  const auth = createFakeAuth(users.exists);
+  const auth = createFakeAuth(userService.exists);
 
   return new Elysia({ prefix: "/api" })
     .onError(({ code, error, status }) => {
@@ -98,14 +98,14 @@ export const createApp = (database: Database, storage: ImageStorage) => {
       return status(500, errorBody("failed", "Something went wrong"));
     })
     .get("/health", () => ({ ok: true }))
-    .use(createUsersRouter(auth, createUsersHandler(users)))
-    .use(createAccountsRouter(auth, createAccountsHandler(accounts)))
-    .use(createCategoriesRouter(auth, createCategoriesHandler(categories)))
-    .use(createTransactionsRouter(auth, createTransactionsHandler(transactions)))
-    .use(createBudgetsRouter(auth, createBudgetsHandler(budgets)))
-    .use(createAnalyticsRouter(auth, createAnalyticsHandler(analytics)))
-    .use(createSlipsRouter(auth, createSlipsHandler(slips)))
-    .use(createPayeesRouter(auth, createPayeesHandler(payees)));
+    .use(createUserRouter(auth, createUserHandler(userService)))
+    .use(createAccountRouter(auth, createAccountHandler(accountService)))
+    .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))
+    .use(createTransactionRouter(auth, createTransactionHandler(transactionService)))
+    .use(createBudgetRouter(auth, createBudgetHandler(budgetService)))
+    .use(createAnalyticsRouter(auth, createAnalyticsHandler(analyticsService)))
+    .use(createSlipRouter(auth, createSlipHandler(slipService)))
+    .use(createPayeeRouter(auth, createPayeeHandler(payeeService)));
 };
 
 export type App = ReturnType<typeof createApp>;

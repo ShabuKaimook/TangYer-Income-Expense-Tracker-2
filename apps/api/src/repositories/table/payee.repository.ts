@@ -10,10 +10,10 @@ export type PayeeUpdate = Pick<PayeeInsert, "name" | "accountMasked" | "category
 export const createPayeeRepository = ({ db, tables }: Database) => {
   const { payees } = tables;
 
-  const mine = (userId: string, id: string) => and(eq(payees.userId, userId), eq(payees.id, id));
+  const isOwnPayee = (userId: string, id: string) => and(eq(payees.userId, userId), eq(payees.id, id));
 
   const find = (userId: string, id: string): Promise<Payee | undefined> =>
-    first(db.select().from(payees).where(mine(userId, id)));
+    first(db.select().from(payees).where(isOwnPayee(userId, id)));
 
   const create = async (values: PayeeInsert): Promise<Payee> =>
     one(
@@ -24,10 +24,10 @@ export const createPayeeRepository = ({ db, tables }: Database) => {
     );
 
   const update = (userId: string, id: string, values: PayeeUpdate): Promise<Payee | undefined> =>
-    first(db.update(payees).set(values).where(mine(userId, id)).returning());
+    first(db.update(payees).set(values).where(isOwnPayee(userId, id)).returning());
 
   const remove = (userId: string, id: string): Promise<Payee | undefined> =>
-    first(db.delete(payees).where(mine(userId, id)).returning());
+    first(db.delete(payees).where(isOwnPayee(userId, id)).returning());
 
   return { find, create, update, remove };
 };

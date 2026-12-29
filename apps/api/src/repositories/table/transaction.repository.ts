@@ -10,7 +10,8 @@ export type TransactionUpdate = Omit<TransactionInsert, "id" | "userId" | "slipI
 export const createTransactionRepository = ({ db, tables }: Database) => {
   const { transactions } = tables;
 
-  const mine = (userId: string, id: string) => and(eq(transactions.userId, userId), eq(transactions.id, id));
+  const isOwnTransaction = (userId: string, id: string) =>
+    and(eq(transactions.userId, userId), eq(transactions.id, id));
 
   const create = async (values: TransactionInsert): Promise<Transaction> => {
     const now = new Date();
@@ -27,12 +28,12 @@ export const createTransactionRepository = ({ db, tables }: Database) => {
       db
         .update(transactions)
         .set({ ...values, updatedAt: new Date() })
-        .where(mine(userId, id))
+        .where(isOwnTransaction(userId, id))
         .returning(),
     );
 
   const remove = (userId: string, id: string): Promise<Transaction | undefined> =>
-    first(db.delete(transactions).where(mine(userId, id)).returning());
+    first(db.delete(transactions).where(isOwnTransaction(userId, id)).returning());
 
   return { create, update, remove };
 };
