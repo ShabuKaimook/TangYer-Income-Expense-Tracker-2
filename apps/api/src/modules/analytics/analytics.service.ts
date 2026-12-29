@@ -1,6 +1,8 @@
 import type { AnalyticsPeriod } from "@/constants/analytics";
 import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
-import type { AnalyticsRepository, DayRange } from "@/modules/analytics/analytics.repository";
+import type { CategoryTotalRepository } from "@/repositories/custom/category-total.repository";
+import type { DayRange } from "@/repositories/custom/day-range";
+import type { DayTotalRepository } from "@/repositories/custom/day-total.repository";
 
 const monthCounts = { "1m": 1, "6m": 6, "12m": 12 } as const;
 
@@ -20,11 +22,16 @@ const afterMonth = (month: string) => calendar(month).add(1, "month").format(DAY
 const sum = <Key extends string>(rows: Record<Key, number>[], key: Key) =>
   rows.reduce((total, row) => total + row[key], 0);
 
-export const createAnalyticsService = (repo: AnalyticsRepository, now = () => new Date()) => {
+type Needs = { dayTotalRepository: DayTotalRepository; categoryTotalRepository: CategoryTotalRepository };
+
+export const createAnalyticsService = (
+  { dayTotalRepository, categoryTotalRepository }: Needs,
+  now = () => new Date(),
+) => {
   const load = async (userId: string, range: DayRange) => {
     const [days, categories] = await Promise.all([
-      repo.totalsByDay(userId, range),
-      repo.totalsByCategory(userId, range),
+      dayTotalRepository.list(userId, range),
+      categoryTotalRepository.list(userId, range),
     ]);
     const incomeSatang = sum(days, "incomeSatang");
     const expenseSatang = sum(days, "expenseSatang");

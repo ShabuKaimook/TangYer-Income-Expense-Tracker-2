@@ -1,5 +1,5 @@
 import { AppError } from "@/utils/errors";
-import type { Position } from "@/modules/transactions/transactions.repository";
+import type { Position } from "@/repositories/custom/transaction-page.repository";
 
 export const encodeCursor = ({ slipDate, id }: Position) =>
   Buffer.from(`${slipDate.getTime()}.${id}`).toString("base64url");

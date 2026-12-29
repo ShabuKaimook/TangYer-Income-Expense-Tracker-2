@@ -1,14 +1,17 @@
 import type { WithId, WithUser } from "@/utils/http";
-import type { AccountValues } from "@/modules/accounts/accounts.repository";
 import type { AccountsService } from "@/modules/accounts/accounts.service";
+import type { Account, AccountUpdate } from "@/repositories/table/account.repository";
+
+const toResponse = ({ id, bank, accountMasked, accountName }: Account) => ({ id, bank, accountMasked, accountName });
 
 export const createAccountsHandler = (accounts: AccountsService) => {
-  const list = ({ userId }: WithUser) => accounts.list(userId);
+  const list = async ({ userId }: WithUser) => (await accounts.list(userId)).map(toResponse);
 
-  const create = ({ userId, body }: WithUser & { body: AccountValues }) => accounts.create(userId, body);
+  const create = async ({ userId, body }: WithUser & { body: AccountUpdate }) =>
+    toResponse(await accounts.create(userId, body));
 
-  const update = ({ userId, params, body }: WithId & { body: AccountValues }) =>
-    accounts.update(userId, params.id, body);
+  const update = async ({ userId, params, body }: WithId & { body: AccountUpdate }) =>
+    toResponse(await accounts.update(userId, params.id, body));
 
   const remove = async ({ userId, params }: WithId) => {
     await accounts.remove(userId, params.id);

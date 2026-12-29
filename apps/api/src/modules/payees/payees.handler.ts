@@ -1,6 +1,5 @@
 import type { WithId, WithUser } from "@/utils/http";
-import type { PayeeValues } from "@/modules/payees/payees.repository";
-import type { PayeesService } from "@/modules/payees/payees.service";
+import type { PayeesService, PayeeValues } from "@/modules/payees/payees.service";
 
 type WithBody = { body: PayeeValues };
 
