@@ -1,9 +1,8 @@
 import { and, desc, eq, gte, inArray, lt, lte, or, type SQL, sql } from "drizzle-orm";
+import type { TransactionType } from "@/constants/transaction";
 import { first } from "@/db/first";
 import type { Database, Db } from "@/db/database";
 import { calendar, DAY, inBangkok, startInBangkok } from "@/utils/date";
-
-export type TransactionType = "expense" | "income" | "transfer";
 
 export type TransactionFilters = {
   /** `2026-12` */

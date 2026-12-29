@@ -1,6 +1,7 @@
 import type { MonthTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
-import type { Category, CategoryKind } from "@/utils/categories";
+import type { CategoryKind } from "@/constants/category";
+import type { Category } from "@/utils/categories";
 
 export type CategoryTotal = {
   category: Category;

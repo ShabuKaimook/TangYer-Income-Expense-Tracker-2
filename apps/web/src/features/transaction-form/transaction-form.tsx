@@ -16,7 +16,8 @@ import type { Category } from "@/utils/categories";
 import { dayKey } from "@/utils/date";
 import { useCollapse } from "@/utils/motion";
 import { text } from "@/utils/text";
-import type { TransactionInput, TransactionType } from "@/utils/transactions";
+import type { TransactionType } from "@/constants/transaction";
+import type { TransactionInput } from "@/utils/transactions";
 
 const t = text.transactionForm;
 
