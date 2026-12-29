@@ -15,6 +15,7 @@ export const seedDatabase = async ({ db, tables }: Database) => {
   await db.insert(categories).values(
     DEFAULT_CATEGORIES.map((category, index) => ({
       ...category,
+      isDefault: true,
       userId: FAKE_USER_ID,
       createdAt: new Date(start + index),
     })),

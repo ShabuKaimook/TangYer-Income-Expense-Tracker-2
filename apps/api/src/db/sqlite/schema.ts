@@ -52,6 +52,10 @@ export const categories = sqliteTable(
     name: text().notNull(),
     icon: text().notNull(),
     color: text().notNull(),
+    /** Every user starts with these. They can be edited but not removed. */
+    isDefault: integer({ mode: "boolean" }).notNull().default(false),
+    /** Set on a remove. The row goes away once its transactions moved to a default category. */
+    deletedAt: time(),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("categories_user_kind_name").on(table.userId, table.kind, sql`lower(${table.name})`)],

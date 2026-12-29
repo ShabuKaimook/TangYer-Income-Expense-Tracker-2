@@ -35,6 +35,7 @@ const analytics = createAnalyticsService(
   {
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
+    categoryService: { moveRemoved: async () => {} },
   },
   () => new Date("2026-11-10T13:00:00+07:00"),
 );
@@ -91,6 +92,7 @@ test("a shorter February has 4 weeks", async () => {
     {
       dayTotalRepository: createDayTotalRepository(database),
       categoryTotalRepository: createCategoryTotalRepository(database),
+      categoryService: { moveRemoved: async () => {} },
     },
     () => new Date("2027-02-10T00:00:00Z"),
   );

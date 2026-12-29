@@ -38,7 +38,7 @@ type Needs = {
   confirmSlipRepository: ConfirmSlipRepository;
   attachSlipRepository: AttachSlipRepository;
   accountService: Pick<AccountService, "requireOwn">;
-  categoryService: Pick<CategoryService, "requireOwn">;
+  categoryService: Pick<CategoryService, "requireOwn" | "moveRemoved">;
   slipImageService: Pick<SlipImageService, "add" | "remove">;
 };
 
@@ -56,6 +56,7 @@ export const createTransactionService = ({
 }: Needs) => {
   const get = async (id: string) => {
     const { userId } = authContext;
+    await categoryService.moveRemoved();
     const transaction = await transactionDetailRepository.find(userId, id);
     if (!transaction) throw notFound("Transaction");
     return transaction;
@@ -86,6 +87,7 @@ export const createTransactionService = ({
   const list = async (filters: TransactionFilters, cursor: string | undefined, limit: number) => {
     const { userId } = authContext;
     const after = cursor === undefined ? null : decodeCursor(cursor);
+    await categoryService.moveRemoved();
     // One more than asked, to know if there is a next page.
     const [rows, total] = await Promise.all([
       transactionPageRepository.list(userId, filters, after, limit + 1),

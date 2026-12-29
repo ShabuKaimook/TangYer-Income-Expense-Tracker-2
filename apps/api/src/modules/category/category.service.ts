@@ -2,6 +2,7 @@ import { CATEGORY_NAME_MAX, type CategoryKind } from "@/constants/category";
 import { isUniqueError } from "@/db/errors";
 import { authContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
+import type { MoveCategoryRepository } from "@/repositories/custom/move-category.repository";
 import type { CategoryRepository, CategoryUpdate } from "@/repositories/table/category.repository";
 
 export type CategoryValues = CategoryUpdate & { kind: CategoryKind };
@@ -18,7 +19,21 @@ const nameTaken = (error: unknown): never => {
   throw error;
 };
 
-export const createCategoryService = (categoryRepository: CategoryRepository) => {
+type Needs = { categoryRepository: CategoryRepository; moveCategoryRepository: MoveCategoryRepository };
+
+export const createCategoryService = ({ categoryRepository, moveCategoryRepository }: Needs) => {
+  /**
+   * A remove only marks the category. The first request that shows its data moves everything
+   * to the first default category of the same type, so totals and filters are always right.
+   */
+  const moveRemoved = async () => {
+    const { userId } = authContext;
+    for (const { id, kind } of await categoryRepository.listRemoved(userId)) {
+      const target = await categoryRepository.findFirstDefault(userId, kind);
+      if (target) await moveCategoryRepository.move(userId, id, target.id);
+    }
+  };
+
   const get = async (id: string) => {
     const { userId } = authContext;
     const category = await categoryRepository.find(userId, id);
@@ -35,8 +50,13 @@ export const createCategoryService = (categoryRepository: CategoryRepository) =>
       throw new AppError("invalid", `Unknown ${kind} category`);
   };
 
-  const create = (values: CategoryValues) =>
-    categoryRepository.create({ ...clean(values), userId: authContext.userId }).catch(nameTaken);
+  const create = async (values: CategoryValues) => {
+    const { userId } = authContext;
+    const cleaned = clean(values);
+    // A removed category still holds its name until it is moved.
+    await moveRemoved();
+    return categoryRepository.create({ ...cleaned, userId }).catch(nameTaken);
+  };
 
   const update = async (id: string, values: CategoryValues) => {
     const { userId } = authContext;
@@ -44,10 +64,20 @@ export const createCategoryService = (categoryRepository: CategoryRepository) =>
     const current = await get(id);
     // Its old transactions would move between income and expense.
     if (current.kind !== kind) throw new AppError("invalid", "The type of a category cannot change");
+    await moveRemoved();
     return (await categoryRepository.update(userId, id, rest).catch(nameTaken)) ?? current;
   };
 
-  return { list, get, requireOwn, create, update };
+  const remove = async (id: string) => {
+    const { userId } = authContext;
+    const { isDefault, kind } = await get(id);
+    if (isDefault) throw new AppError("conflict", "A default category cannot be removed");
+    if (!(await categoryRepository.findFirstDefault(userId, kind)))
+      throw new AppError("conflict", "There is no default category to move its transactions to");
+    await categoryRepository.remove(userId, id);
+  };
+
+  return { list, get, requireOwn, moveRemoved, create, update, remove };
 };
 
 export type CategoryService = ReturnType<typeof createCategoryService>;
