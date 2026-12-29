@@ -15,4 +15,5 @@ export const createCategoryRouter = (auth: Auth, categoryHandler: CategoryHandle
     .use(auth)
     .get("/", categoryHandler.list)
     .post("/", categoryHandler.create, { body })
-    .patch("/:id", categoryHandler.update, { body });
+    .patch("/:id", categoryHandler.update, { body })
+    .delete("/:id", categoryHandler.remove);

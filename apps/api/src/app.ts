@@ -32,6 +32,7 @@ import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.re
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
 import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
+import { createMoveCategoryRepository } from "@/repositories/custom/move-category.repository";
 import { createPayeeWithCategoryRepository } from "@/repositories/custom/payee-with-category.repository";
 import { createSaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
 import { createTransactionCountRepository } from "@/repositories/custom/transaction-count.repository";
@@ -55,7 +56,10 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
 
   const userService = createUserService(createUserRepository(database));
   const accountService = createAccountService(createAccountRepository(database));
-  const categoryService = createCategoryService(createCategoryRepository(database));
+  const categoryService = createCategoryService({
+    categoryRepository: createCategoryRepository(database),
+    moveCategoryRepository: createMoveCategoryRepository(database),
+  });
   const slipImageService = createSlipImageService(slipRepository, imageStorage);
   const transactionService = createTransactionService({
     transactionRepository: createTransactionRepository(database),
@@ -84,6 +88,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
   const analyticsService = createAnalyticsService({
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
+    categoryService,
   });
   const auth = createFakeAuth(userService.find);
 

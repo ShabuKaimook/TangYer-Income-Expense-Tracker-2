@@ -12,7 +12,7 @@ export type PayeeValues = { name: string; accountMasked: string | null; category
 type Needs = {
   payeeRepository: PayeeRepository;
   payeeWithCategoryRepository: PayeeWithCategoryRepository;
-  categoryService: Pick<CategoryService, "list">;
+  categoryService: Pick<CategoryService, "list" | "moveRemoved">;
 };
 
 /** The same shape as one row of the list. */
@@ -27,7 +27,10 @@ const withCategory = (
 });
 
 export const createPayeeService = ({ payeeRepository, payeeWithCategoryRepository, categoryService }: Needs) => {
-  const list = ({ userId }: AuthContext) => payeeWithCategoryRepository.list(userId);
+  const list = async (authContext: AuthContext) => {
+    await categoryService.moveRemoved(authContext);
+    return payeeWithCategoryRepository.list(authContext.userId);
+  };
 
   /** The category decides if it is income or expense. */
   const check = async (authContext: AuthContext, values: PayeeValues) => {

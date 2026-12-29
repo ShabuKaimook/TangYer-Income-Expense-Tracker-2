@@ -1,6 +1,7 @@
 import type { AnalyticsPeriod } from "@/constants/analytics";
 import type { AuthContext } from "@/utils/auth-context";
 import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
+import type { CategoryService } from "@/modules/category/category.service";
 import type { CategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import type { DayRange } from "@/repositories/custom/day-range";
 import type { DayTotalRepository } from "@/repositories/custom/day-total.repository";
@@ -23,14 +24,19 @@ const afterMonth = (month: string) => calendar(month).add(1, "month").format(DAY
 const sum = <Key extends string>(rows: Record<Key, number>[], key: Key) =>
   rows.reduce((total, row) => total + row[key], 0);
 
-type Needs = { dayTotalRepository: DayTotalRepository; categoryTotalRepository: CategoryTotalRepository };
+type Needs = {
+  dayTotalRepository: DayTotalRepository;
+  categoryTotalRepository: CategoryTotalRepository;
+  categoryService: Pick<CategoryService, "moveRemoved">;
+};
 
 export const createAnalyticsService = (
-  { dayTotalRepository, categoryTotalRepository }: Needs,
+  { dayTotalRepository, categoryTotalRepository, categoryService }: Needs,
   now = () => new Date(),
 ) => {
   const load = async (authContext: AuthContext, range: DayRange) => {
     const { userId } = authContext;
+    await categoryService.moveRemoved(authContext);
     const [days, categories] = await Promise.all([
       dayTotalRepository.list(userId, range),
       categoryTotalRepository.list(userId, range),
