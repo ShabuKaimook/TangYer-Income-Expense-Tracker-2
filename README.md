@@ -39,6 +39,10 @@ Set `DATABASE_URL` in `apps/api/.env`, then run `bun run db:migrate`. Nothing el
 
 Changing the URL later starts with an empty database. It does not move your data.
 
+### Choose an AI model
+
+Set `AI_MODEL` and `AI_API_KEY` in `apps/api/.env`. An empty `AI_MODEL` uses the default in `apps/api/src/constants/ai.ts`. Nothing reads slips yet, so these settings do nothing until that is built.
+
 ## Check everything
 
 ```bash
