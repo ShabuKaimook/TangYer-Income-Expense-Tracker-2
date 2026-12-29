@@ -1,16 +1,10 @@
-import { notFound } from "@/utils/errors";
 import type { UserRepository } from "@/repositories/table/user.repository";
 
 export const createUserService = (userRepository: UserRepository) => {
-  const exists = async (id: string) => (await userRepository.find(id)) !== undefined;
+  /** For auth, before there is an `authContext`. */
+  const find = userRepository.find;
 
-  const get = async (id: string) => {
-    const user = await userRepository.find(id);
-    if (!user) throw notFound("User");
-    return { name: user.name, email: user.email };
-  };
-
-  return { exists, get };
+  return { find };
 };
 
 export type UserService = ReturnType<typeof createUserService>;

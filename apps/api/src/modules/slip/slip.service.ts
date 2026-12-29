@@ -1,3 +1,4 @@
+import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import type { SlipImageService } from "@/modules/slip/slip-image.service";
 import type { TransactionService, TransactionValues } from "@/modules/transaction/transaction.service";
@@ -16,26 +17,27 @@ type Needs = {
 };
 
 export const createSlipService = ({ slipRepository, slipImageService, transactionService }: Needs) => {
-  const listToReview = async (userId: string) =>
+  const listToReview = async ({ userId }: AuthContext) =>
     (await slipRepository.listByStatus(userId, "needs_review")).map(({ id, createdAt }) => ({
       id,
       createdAt,
       ...unread,
     }));
 
-  const upload = async (userId: string, image: Blob) => ({
+  const upload = async (authContext: AuthContext, image: Blob) => ({
     status: "needs_review" as const,
-    slipId: await slipImageService.add(userId, image),
+    slipId: await slipImageService.add(authContext, image),
   });
 
   const readImage = slipImageService.read;
 
   /** The user's values become a transaction. Until then the slip counts nowhere. */
-  const confirm = async (userId: string, id: string, values: TransactionValues) => {
+  const confirm = async (authContext: AuthContext, id: string, values: TransactionValues) => {
+    const { userId } = authContext;
     const slip = await slipRepository.find(userId, id);
     if (!slip) throw notFound("Slip");
     if (slip.status !== "needs_review") throw new AppError("conflict", "This slip was already confirmed");
-    return transactionService.create(userId, values, id);
+    return transactionService.create(authContext, values, id);
   };
 
   return { listToReview, upload, readImage, confirm };

@@ -1,4 +1,5 @@
 import { isUniqueError } from "@/db/errors";
+import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import { cleanMaskedNumber } from "@/utils/masked-number";
 import type { CategoryService } from "@/modules/category/category.service";
@@ -26,13 +27,13 @@ const withCategory = (
 });
 
 export const createPayeeService = ({ payeeRepository, payeeWithCategoryRepository, categoryService }: Needs) => {
-  const list = payeeWithCategoryRepository.list;
+  const list = ({ userId }: AuthContext) => payeeWithCategoryRepository.list(userId);
 
   /** The category decides if it is income or expense. */
-  const check = async (userId: string, values: PayeeValues) => {
+  const check = async (authContext: AuthContext, values: PayeeValues) => {
     const name = values.name.trim().replace(/\s+/g, " ");
     if (!name) throw new AppError("invalid", "The name is required");
-    const category = (await categoryService.list(userId)).find(({ id }) => id === values.categoryId);
+    const category = (await categoryService.list(authContext)).find(({ id }) => id === values.categoryId);
     if (!category) throw new AppError("invalid", "Unknown category");
     const accountMasked = values.accountMasked?.trim() ? cleanMaskedNumber(values.accountMasked) : null;
     return { category, row: { name, accountMasked, categoryId: category.id, kind: category.kind } };
@@ -43,21 +44,24 @@ export const createPayeeService = ({ payeeRepository, payeeWithCategoryRepositor
     throw error;
   };
 
-  const create = async (userId: string, values: PayeeValues) => {
-    const { category, row } = await check(userId, values);
+  const create = async (authContext: AuthContext, values: PayeeValues) => {
+    const { userId } = authContext;
+    const { category, row } = await check(authContext, values);
     return withCategory(await payeeRepository.create({ ...row, userId }).catch(nameTaken), category);
   };
 
-  const update = async (userId: string, id: string, values: PayeeValues) => {
+  const update = async (authContext: AuthContext, id: string, values: PayeeValues) => {
+    const { userId } = authContext;
     if (!(await payeeRepository.find(userId, id))) throw notFound("Payee");
-    const { category, row } = await check(userId, values);
+    const { category, row } = await check(authContext, values);
     const payee = await payeeRepository.update(userId, id, row).catch(nameTaken);
     if (!payee) throw notFound("Payee");
     return withCategory(payee, category);
   };
 
   /** Transactions keep their category. */
-  const remove = async (userId: string, id: string) => {
+  const remove = async (authContext: AuthContext, id: string) => {
+    const { userId } = authContext;
     if (!(await payeeRepository.remove(userId, id))) throw notFound("Payee");
   };
 

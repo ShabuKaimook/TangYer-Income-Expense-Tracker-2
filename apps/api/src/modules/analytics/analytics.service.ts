@@ -1,4 +1,5 @@
 import type { AnalyticsPeriod } from "@/constants/analytics";
+import type { AuthContext } from "@/utils/auth-context";
 import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
 import type { CategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import type { DayRange } from "@/repositories/custom/day-range";
@@ -28,7 +29,8 @@ export const createAnalyticsService = (
   { dayTotalRepository, categoryTotalRepository }: Needs,
   now = () => new Date(),
 ) => {
-  const load = async (userId: string, range: DayRange) => {
+  const load = async (authContext: AuthContext, range: DayRange) => {
+    const { userId } = authContext;
     const [days, categories] = await Promise.all([
       dayTotalRepository.list(userId, range),
       categoryTotalRepository.list(userId, range),
@@ -52,17 +54,17 @@ export const createAnalyticsService = (
     };
   };
 
-  const month = async (userId: string, month: string) => {
-    const { totals } = await load(userId, { from: `${month}-01`, to: afterMonth(month) });
+  const month = async (authContext: AuthContext, month: string) => {
+    const { totals } = await load(authContext, { from: `${month}-01`, to: afterMonth(month) });
     return { month, ...totals };
   };
 
-  const period = async (userId: string, period: AnalyticsPeriod) => {
+  const period = async (authContext: AuthContext, period: AnalyticsPeriod) => {
     const today = now();
     const starts = barStarts(period, today);
     const end =
       period === "7d" ? inBangkok(today).add(1, "day").format(DAY) : afterMonth(inBangkok(today).format(MONTH));
-    const { days, totals } = await load(userId, { from: starts[0] ?? end, to: end });
+    const { days, totals } = await load(authContext, { from: starts[0] ?? end, to: end });
     const bars = starts.map((start, index) => {
       const next = starts[index + 1] ?? end;
       const inside = days.filter(({ day }) => day >= start && day < next);

@@ -85,7 +85,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
   });
-  const auth = createFakeAuth(userService.exists);
+  const auth = createFakeAuth(userService.find);
 
   return new Elysia({ prefix: "/api" })
     .onError(({ code, error, status }) => {
@@ -98,7 +98,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
       return status(500, errorBody("failed", "Something went wrong"));
     })
     .get("/health", () => ({ ok: true }))
-    .use(createUserRouter(auth, createUserHandler(userService)))
+    .use(createUserRouter(auth, createUserHandler()))
     .use(createAccountRouter(auth, createAccountHandler(accountService)))
     .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))
     .use(createTransactionRouter(auth, createTransactionHandler(transactionService)))
