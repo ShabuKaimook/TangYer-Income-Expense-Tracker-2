@@ -1,3 +1,4 @@
+import { TRANSACTIONS_PER_PAGE } from "@/constants/transaction";
 import { AppError } from "@/utils/errors";
 import type { WithId, WithImage, WithUser } from "@/utils/http";
 import type { listQuery, transactionBody } from "@/modules/transactions/transactions.schema";
@@ -20,7 +21,7 @@ export const toResponse = <Row extends { slipId: string | null }>({ slipId, ...r
 
 export const createTransactionsHandler = (transactions: TransactionsService) => {
   const list = async ({ userId, query }: WithUser & { query: typeof listQuery.static }) => {
-    const { cursor, limit = 30, categoryIds, ...filters } = query;
+    const { cursor, limit = TRANSACTIONS_PER_PAGE, categoryIds, ...filters } = query;
     const ids = categoryIds?.split(",").filter(Boolean);
     const page = await transactions.list(userId, { ...filters, categoryIds: ids }, cursor, limit);
     return { ...page, items: page.items.map(toResponse) };

@@ -3,7 +3,8 @@ import type { Slip } from "@/features/slips/types";
 import type { Category } from "@/utils/categories";
 import { dayKey, fromDateInputs, toDateInput, toTimeInput } from "@/utils/date";
 import { text } from "@/utils/text";
-import type { Transaction, TransactionInput, TransactionType } from "@/utils/transactions";
+import type { TransactionType } from "@/constants/transaction";
+import type { Transaction, TransactionInput } from "@/utils/transactions";
 
 const t = text.transactionForm;
 

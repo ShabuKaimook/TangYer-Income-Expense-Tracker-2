@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AddCategory } from "@/features/categories/add-category";
 import { ExpenseTab } from "@/features/categories/expense-tab";
 import { IncomeTab } from "@/features/categories/income-tab";
-import type { CategoryKind } from "@/utils/categories";
+import type { CategoryKind } from "@/constants/category";
 import { monthKey } from "@/utils/date";
 import { text } from "@/utils/text";
 

@@ -1,4 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
+import type { CategoryKind } from "@/constants/category";
 import { first } from "@/db/first";
 import type { Database } from "@/db/database";
 
@@ -8,7 +9,7 @@ export type PayeeValues = {
   categoryId: string;
 };
 
-type PayeeRow = PayeeValues & { kind: "expense" | "income" };
+type PayeeRow = PayeeValues & { kind: CategoryKind };
 
 export const createPayeesRepository = ({ db, tables }: Database) => {
   const { categories, payees } = tables;

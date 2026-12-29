@@ -1,7 +1,6 @@
+import type { TransactionType } from "@/constants/transaction";
 import { type Category, type CategoryLook, transferLook } from "@/utils/categories";
 import { dayKey } from "@/utils/date";
-
-export type TransactionType = "income" | "expense" | "transfer";
 
 export type Transaction = {
   id: string;

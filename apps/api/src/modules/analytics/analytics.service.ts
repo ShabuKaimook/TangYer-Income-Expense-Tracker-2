@@ -1,12 +1,11 @@
+import type { AnalyticsPeriod } from "@/constants/analytics";
 import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
 import type { AnalyticsRepository, DayRange } from "@/modules/analytics/analytics.repository";
-
-export type Period = "7d" | "1m" | "6m" | "12m";
 
 const monthCounts = { "1m": 1, "6m": 6, "12m": 12 } as const;
 
 /** Where each bar starts, oldest first: days, weeks or months. */
-const barStarts = (period: Period, now: Date) => {
+const barStarts = (period: AnalyticsPeriod, now: Date) => {
   const today = inBangkok(now);
   if (period === "7d") return Array.from({ length: 7 }, (_, index) => today.add(index - 6, "day").format(DAY));
   if (period === "1m") return weekStarts(today.format(MONTH));
@@ -51,7 +50,7 @@ export const createAnalyticsService = (repo: AnalyticsRepository, now = () => ne
     return { month, ...totals };
   };
 
-  const period = async (userId: string, period: Period) => {
+  const period = async (userId: string, period: AnalyticsPeriod) => {
     const today = now();
     const starts = barStarts(period, today);
     const end =

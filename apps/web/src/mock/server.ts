@@ -1,5 +1,6 @@
 import type { Account } from "@/features/accounts/types";
-import type { MonthTotals, Period, PeriodTotals } from "@/features/analytics/types";
+import type { AnalyticsPeriod } from "@/constants/analytics";
+import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
 import type { Payee, PayeeInput } from "@/features/payees/types";
 import type { Slip } from "@/features/slips/types";
@@ -8,7 +9,8 @@ import type { TransactionFilters, TransactionPage } from "@/features/transaction
 import type { User } from "@/features/user/types";
 import { env } from "@/env";
 import { slipImage } from "@/dev/sample-data";
-import { type Category, type CategoryKind, checkCategoryName } from "@/utils/categories";
+import type { CategoryKind } from "@/constants/category";
+import { type Category, checkCategoryName } from "@/utils/categories";
 import { dayKey, daysBefore, formatDayLabel, formatMonth, formatMonthName, formatWeekday, fromDateInputs, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
 import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
 import { createData } from "@/mock/data";
@@ -187,7 +189,7 @@ const monthCounts = { "6m": 6, "12m": 12 } as const;
 
 export const analytics = {
   month: (month: string) => answer("analytics.month", (): MonthTotals => ({ month, ...totalsOf(inMonth(month)) })),
-  period: (period: Period) =>
+  period: (period: AnalyticsPeriod) =>
     answer("analytics.period", (): PeriodTotals => {
       const now = new Date();
       const bar = (key: string, label: string, name: string, items: Transaction[]) => ({
