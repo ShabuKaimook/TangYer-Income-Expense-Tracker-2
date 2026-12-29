@@ -62,6 +62,7 @@ export const createCategoryService = ({ categoryRepository, moveCategoryReposito
     const { userId } = authContext;
     const { kind, ...rest } = clean(values);
     const current = await get(authContext, id);
+    if (current.isDefault) throw new AppError("conflict", "A default category cannot be edited");
     // Its old transactions would move between income and expense.
     if (current.kind !== kind) throw new AppError("invalid", "The type of a category cannot change");
     await moveRemoved(authContext);

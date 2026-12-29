@@ -50,15 +50,19 @@ test("refuses bad values and a change of type", async () => {
     { kind: "transfer" },
   ])
     expect((await call("POST", "/categories", { ...pets, ...bad })).status).toBe(422);
-  const { id, ...food } = (await call("GET", "/categories")).body[0];
-  expect((await call("PATCH", `/categories/${id}`, { ...food, kind: "income" })).status).toBe(422);
+  const { id } = (await call("POST", "/categories", { ...pets, name: "ชนิด" })).body;
+  expect((await call("PATCH", `/categories/${id}`, { ...pets, kind: "income" })).status).toBe(422);
 });
 
-test("a default category cannot be removed, also after an edit", async () => {
-  const { id, isDefault, ...food } = (await call("GET", "/categories")).body[0];
-  await call("PATCH", `/categories/${id}`, { ...food, name: "ของกิน" });
-  expect((await call("DELETE", `/categories/${id}`)).status).toBe(409);
-  await call("PATCH", `/categories/${id}`, food);
+test("a default category cannot be edited or removed", async () => {
+  const before = (await call("GET", "/categories")).body;
+  for (const { id, isDefault, ...values } of before.slice(0, 8)) {
+    expect(isDefault).toBe(true);
+    for (const change of [{ name: "ใหม่" }, { icon: "gym" }, { color: "teal" }])
+      expect((await call("PATCH", `/categories/${id}`, { ...values, ...change })).status).toBe(409);
+    expect((await call("DELETE", `/categories/${id}`)).status).toBe(409);
+  }
+  expect((await call("GET", "/categories")).body).toEqual(before);
 });
 
 const removeUsed = async (kind: "expense" | "income") => {

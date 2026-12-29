@@ -52,7 +52,7 @@ export const categories = sqliteTable(
     name: text().notNull(),
     icon: text().notNull(),
     color: text().notNull(),
-    /** Every user starts with these. They can be edited but not removed. */
+    /** Every user starts with these. They cannot be edited or removed. */
     isDefault: integer({ mode: "boolean" }).notNull().default(false),
     /** Set on a remove. The row goes away once its transactions moved to a default category. */
     deletedAt: time(),
