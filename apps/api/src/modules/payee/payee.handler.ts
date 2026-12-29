@@ -1,17 +1,17 @@
-import type { WithId, WithUser } from "@/utils/http";
+import type { WithId } from "@/utils/http";
 import type { PayeeService, PayeeValues } from "@/modules/payee/payee.service";
 
 type WithBody = { body: PayeeValues };
 
 export const createPayeeHandler = (payeeService: PayeeService) => {
-  const list = ({ userId }: WithUser) => payeeService.list(userId);
+  const list = () => payeeService.list();
 
-  const create = ({ userId, body }: WithUser & WithBody) => payeeService.create(userId, body);
+  const create = ({ body }: WithBody) => payeeService.create(body);
 
-  const update = ({ userId, params, body }: WithId & WithBody) => payeeService.update(userId, params.id, body);
+  const update = ({ params, body }: WithId & WithBody) => payeeService.update(params.id, body);
 
-  const remove = async ({ userId, params }: WithId) => {
-    await payeeService.remove(userId, params.id);
+  const remove = async ({ params }: WithId) => {
+    await payeeService.remove(params.id);
     return new Response(null, { status: 204 });
   };
 
