@@ -1,14 +1,42 @@
 import { AppError } from "@/utils/errors";
-import type { Budget, BudgetsRepository } from "@/modules/budgets/budgets.repository";
 import type { CategoriesService } from "@/modules/categories/categories.service";
+import type { SaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
+import type { BudgetRepository } from "@/repositories/table/budget.repository";
+import type { CategoryBudgetRepository } from "@/repositories/table/category-budget.repository";
 
-type Needs = { budgets: BudgetsRepository; categories: Pick<CategoriesService, "list"> };
+export type MonthBudget = {
+  /** `2026-12`. The month it was set in. */
+  month: string;
+  amountSatang: number;
+  categories: { categoryId: string; amountSatang: number }[];
+};
 
-export const createBudgetsService = ({ budgets, categories }: Needs) => {
+type Needs = {
+  budgetRepository: BudgetRepository;
+  categoryBudgetRepository: CategoryBudgetRepository;
+  saveBudgetRepository: SaveBudgetRepository;
+  categories: Pick<CategoriesService, "list">;
+};
+
+export const createBudgetsService = ({
+  budgetRepository,
+  categoryBudgetRepository,
+  saveBudgetRepository,
+  categories,
+}: Needs) => {
   /** null when no budget was ever set. */
-  const get = budgets.findInUse;
+  const get = async (userId: string, month: string): Promise<MonthBudget | null> => {
+    const budget = await budgetRepository.findInUse(userId, month);
+    if (!budget) return null;
+    const rows = await categoryBudgetRepository.listByMonth(userId, budget.month);
+    return {
+      month: budget.month,
+      amountSatang: budget.amountSatang,
+      categories: rows.map(({ categoryId, amountSatang }) => ({ categoryId, amountSatang })),
+    };
+  };
 
-  const save = async (userId: string, budget: Budget): Promise<Budget> => {
+  const save = async (userId: string, budget: MonthBudget): Promise<MonthBudget> => {
     // 0 is the same as no budget for that category.
     const assigned = budget.categories.filter(({ amountSatang }) => amountSatang > 0);
     if (assigned.reduce((sum, { amountSatang }) => sum + amountSatang, 0) > budget.amountSatang)
@@ -18,9 +46,9 @@ export const createBudgetsService = ({ budgets, categories }: Needs) => {
     const own = new Set((await categories.list(userId)).filter(({ kind }) => kind === "expense").map(({ id }) => id));
     if (!assigned.every(({ categoryId }) => own.has(categoryId)))
       throw new AppError("invalid", "Unknown expense category");
-    const saved = { ...budget, categories: assigned };
-    await budgets.save(userId, saved);
-    return saved;
+    const { month, amountSatang } = budget;
+    await saveBudgetRepository.save({ userId, month, amountSatang }, assigned);
+    return { ...budget, categories: assigned };
   };
 
   return { get, save };
