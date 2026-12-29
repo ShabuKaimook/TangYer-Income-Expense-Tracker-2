@@ -9,7 +9,7 @@ import type { User } from "@/features/user/types";
 import { env } from "@/env";
 import { slipImage } from "@/dev/sample-data";
 import { type Category, type CategoryKind, checkCategoryName } from "@/utils/categories";
-import { dayKey, formatDayLabel, formatMonth, formatMonthName, formatWeekday, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
+import { dayKey, daysBefore, formatDayLabel, formatMonth, formatMonthName, formatWeekday, fromDateInputs, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
 import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
 import { createData } from "@/mock/data";
 
@@ -60,12 +60,12 @@ const removeFrom = <T extends { id: string }>(items: T[], id: string) => {
 // Transactions
 
 type Position = Pick<Transaction, "slipDate" | "id">;
-const dayOf = ({ slipDate }: Position) => dayKey(new Date(slipDate));
+const dayOf = ({ slipDate }: Position) => dayKey(slipDate);
 const newestFirst = (a: Position, b: Position) =>
   Date.parse(b.slipDate) - Date.parse(a.slipDate) || b.id.localeCompare(a.id);
 
 const matches = ({ month, categoryIds, minSatang, maxSatang }: TransactionFilters) => (item: Transaction) =>
-  (!month || monthKey(new Date(item.slipDate)) === month) &&
+  (!month || monthKey(item.slipDate) === month) &&
   (!categoryIds?.length || (item.category !== null && categoryIds.includes(item.category.id))) &&
   (minSatang === undefined || item.amountSatang >= minSatang) &&
   (maxSatang === undefined || item.amountSatang <= maxSatang);
@@ -176,11 +176,11 @@ const totalsOf = (items: Transaction[]) => {
   };
 };
 
-const inMonth = (month: string) => data.transactions.filter(({ slipDate }) => monthKey(new Date(slipDate)) === month);
+const inMonth = (month: string) => data.transactions.filter(({ slipDate }) => monthKey(slipDate) === month);
 /** Both days included. */
 const onDays = (from: string, to: string) =>
   data.transactions.filter(({ slipDate }) => {
-    const day = dayKey(new Date(slipDate));
+    const day = dayKey(slipDate);
     return day >= from && day <= to;
   });
 const monthCounts = { "6m": 6, "12m": 12 } as const;
@@ -197,9 +197,8 @@ export const analytics = {
       const groups =
         period === "7d"
           ? Array.from({ length: 7 }, (_, index) => {
-              const date = new Date(now.getTime() - (6 - index) * 86_400_000);
-              const key = dayKey(date);
-              return bar(key, formatWeekday(key), formatDayLabel(date.toISOString(), now), onDays(key, key));
+              const key = daysBefore(now, 6 - index);
+              return bar(key, formatWeekday(key), formatDayLabel(fromDateInputs(key, "12:00"), now), onDays(key, key));
             })
           : period === "1m"
             ? weeksOfMonth(monthKey(now)).map(({ key, from, to }) => {

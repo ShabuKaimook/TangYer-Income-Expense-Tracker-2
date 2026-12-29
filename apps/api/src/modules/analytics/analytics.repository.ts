@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { Database } from "@/db/database";
-import { startOfDay } from "@/utils/date";
+import { startInBangkok } from "@/utils/date";
 
 /** `from` is included, `to` is not. Both are Bangkok days. */
 export type DayRange = { from: string; to: string };
@@ -23,8 +23,8 @@ export const createAnalyticsRepository = ({ db, tables, dayOf }: Database) => {
   const inRange = (userId: string, { from, to }: DayRange) =>
     and(
       eq(transactions.userId, userId),
-      gte(transactions.slipDate, startOfDay(from)),
-      lt(transactions.slipDate, startOfDay(to)),
+      gte(transactions.slipDate, startInBangkok(from)),
+      lt(transactions.slipDate, startInBangkok(to)),
     );
 
   /** Days without transactions are left out. */

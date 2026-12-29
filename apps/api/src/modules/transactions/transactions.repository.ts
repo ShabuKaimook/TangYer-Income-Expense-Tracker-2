@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { first } from "@/db/first";
 import type { Database, Db } from "@/db/database";
-import { dayKey, shiftDay, shiftMonth, startOfDay, startOfMonth } from "@/utils/date";
+import { calendar, DAY, inBangkok, startInBangkok } from "@/utils/date";
 
 export type TransactionType = "expense" | "income" | "transfer";
 
@@ -71,8 +71,10 @@ export const createTransactionsRepository = ({ db, tables, runAll, dayOf }: Data
   const matches = (userId: string, { month, categoryIds, minSatang, maxSatang }: TransactionFilters) =>
     and(
       eq(transactions.userId, userId),
-      month === undefined ? undefined : gte(transactions.slipDate, startOfMonth(month)),
-      month === undefined ? undefined : lt(transactions.slipDate, startOfMonth(shiftMonth(month, 1))),
+      month === undefined ? undefined : gte(transactions.slipDate, startInBangkok(month)),
+      month === undefined
+        ? undefined
+        : lt(transactions.slipDate, startInBangkok(calendar(month).add(1, "month").format(DAY))),
       categoryIds?.length ? inArray(transactions.categoryId, categoryIds) : undefined,
       minSatang === undefined ? undefined : gte(transactions.amountSatang, minSatang),
       maxSatang === undefined ? undefined : lte(transactions.amountSatang, maxSatang),
@@ -113,8 +115,8 @@ export const createTransactionsRepository = ({ db, tables, runAll, dayOf }: Data
       .where(
         and(
           matches(userId, filters),
-          gte(transactions.slipDate, startOfDay(dayKey(from))),
-          lt(transactions.slipDate, startOfDay(shiftDay(dayKey(to), 1))),
+          gte(transactions.slipDate, startInBangkok(inBangkok(from).format(DAY))),
+          lt(transactions.slipDate, startInBangkok(inBangkok(to).add(1, "day").format(DAY))),
         ),
       )
       .groupBy(day);

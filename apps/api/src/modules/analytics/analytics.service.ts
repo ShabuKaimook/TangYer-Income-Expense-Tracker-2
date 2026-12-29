@@ -1,4 +1,4 @@
-import { dayKey, monthKey, shiftDay, shiftMonth, weekStarts } from "@/utils/date";
+import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
 import type { AnalyticsRepository, DayRange } from "@/modules/analytics/analytics.repository";
 
 export type Period = "7d" | "1m" | "6m" | "12m";
@@ -7,12 +7,16 @@ const monthCounts = { "1m": 1, "6m": 6, "12m": 12 } as const;
 
 /** Where each bar starts, oldest first: days, weeks or months. */
 const barStarts = (period: Period, now: Date) => {
-  if (period === "7d") return Array.from({ length: 7 }, (_, index) => shiftDay(dayKey(now), index - 6));
-  const month = monthKey(now);
-  if (period === "1m") return weekStarts(month);
+  const today = inBangkok(now);
+  if (period === "7d") return Array.from({ length: 7 }, (_, index) => today.add(index - 6, "day").format(DAY));
+  if (period === "1m") return weekStarts(today.format(MONTH));
   const count = monthCounts[period];
-  return Array.from({ length: count }, (_, index) => `${shiftMonth(month, index + 1 - count)}-01`);
+  const month = calendar(today.format(MONTH));
+  return Array.from({ length: count }, (_, index) => month.add(index + 1 - count, "month").format(DAY));
 };
+
+/** The first day of the next month. */
+const afterMonth = (month: string) => calendar(month).add(1, "month").format(DAY);
 
 const sum = <Key extends string>(rows: Record<Key, number>[], key: Key) =>
   rows.reduce((total, row) => total + row[key], 0);
@@ -43,14 +47,15 @@ export const createAnalyticsService = (repo: AnalyticsRepository, now = () => ne
   };
 
   const month = async (userId: string, month: string) => {
-    const { totals } = await load(userId, { from: `${month}-01`, to: `${shiftMonth(month, 1)}-01` });
+    const { totals } = await load(userId, { from: `${month}-01`, to: afterMonth(month) });
     return { month, ...totals };
   };
 
   const period = async (userId: string, period: Period) => {
     const today = now();
     const starts = barStarts(period, today);
-    const end = period === "7d" ? shiftDay(dayKey(today), 1) : `${shiftMonth(monthKey(today), 1)}-01`;
+    const end =
+      period === "7d" ? inBangkok(today).add(1, "day").format(DAY) : afterMonth(inBangkok(today).format(MONTH));
     const { days, totals } = await load(userId, { from: starts[0] ?? end, to: end });
     const bars = starts.map((start, index) => {
       const next = starts[index + 1] ?? end;
