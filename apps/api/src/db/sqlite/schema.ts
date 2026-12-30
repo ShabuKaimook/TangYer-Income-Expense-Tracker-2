@@ -4,7 +4,7 @@ import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqu
 import { CATEGORY_KINDS } from "../../constants/category";
 import { SLIP_STATUSES } from "../../constants/slip";
 import { TRANSACTION_TYPES } from "../../constants/transaction";
-import type { SlipReading } from "../../modules/slip/slip-reader";
+import type { SlipReading } from "../../modules/slip/slip-reading";
 
 const id = () =>
   text()

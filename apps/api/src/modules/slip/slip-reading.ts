@@ -18,6 +18,3 @@ export type SlipReading = {
 };
 
 export type SlipImage = { bytes: Uint8Array; type: string };
-
-/** Reads one image. null when it is not a slip. Another way to read slips, such as OCR, only has to be one of these. */
-export type SlipReader = (image: SlipImage) => Promise<SlipReading | null>;

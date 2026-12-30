@@ -1,5 +1,5 @@
 import { isSameMaskedNumber } from "@/utils/masked-number";
-import type { SlipParty, SlipReading } from "@/modules/slip/slip-reader";
+import type { SlipParty, SlipReading } from "@/modules/slip/slip-reading";
 import type { Account } from "@/repositories/table/account.repository";
 
 const nobody: SlipParty = { name: null, bank: null, accountMasked: null };

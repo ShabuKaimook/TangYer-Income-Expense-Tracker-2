@@ -1,18 +1,18 @@
+import { env } from "@/env";
 import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import { imageTypeOf } from "@/utils/image-type";
 import type { AccountService } from "@/modules/account/account.service";
+import { readSlipWithAi } from "@/modules/slip/read-slip-with-ai";
 import { createDraft } from "@/modules/slip/slip-draft";
 import type { SlipImageService } from "@/modules/slip/slip-image.service";
-import type { SlipReader, SlipReading } from "@/modules/slip/slip-reader";
+import type { SlipReading } from "@/modules/slip/slip-reading";
 import type { TransactionService, TransactionValues } from "@/modules/transaction/transaction.service";
 import type { SlipRepository } from "@/repositories/table/slip.repository";
 
 type Needs = {
   slipRepository: SlipRepository;
   slipImageService: SlipImageService;
-  /** null when no AI is set up. Then the user fills in every slip. */
-  slipReader: SlipReader | null;
   accountService: Pick<AccountService, "list">;
   transactionService: Pick<TransactionService, "create">;
 };
@@ -37,13 +37,7 @@ const describeReading = (reading: SlipReading | null) => {
   return `read ${list(true)}. Not found: ${list(false)}`;
 };
 
-export const createSlipService = ({
-  slipRepository,
-  slipImageService,
-  slipReader,
-  accountService,
-  transactionService,
-}: Needs) => {
+export const createSlipService = ({ slipRepository, slipImageService, accountService, transactionService }: Needs) => {
   const listToReview = async (authContext: AuthContext) => {
     const { userId } = authContext;
     const [slips, accounts] = await Promise.all([
@@ -57,14 +51,14 @@ export const createSlipService = ({
   const readSlip = async (image: Blob) => {
     const bytes = await image.bytes();
     const type = imageTypeOf(bytes);
-    if (!slipReader || !type) {
+    if (!env.aiApiKey || !type) {
       console.log("Slip: not read, because AI_API_KEY is empty");
       return null;
     }
     const startedAt = Date.now();
     console.log(`Slip: reading ${type}, ${Math.round(bytes.length / 1024)} KB`);
     try {
-      const reading = await slipReader({ bytes, type });
+      const reading = await readSlipWithAi({ bytes, type });
       const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
       console.log(`Slip: ${describeReading(reading)} (${seconds}s)`);
       return reading;

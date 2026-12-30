@@ -3,7 +3,7 @@ import type { SlipStatus } from "@/constants/slip";
 import type { Database } from "@/db/database";
 import { first, one } from "@/db/first";
 import type { slips } from "@/db/sqlite/schema";
-import type { SlipReading } from "@/modules/slip/slip-reader";
+import type { SlipReading } from "@/modules/slip/slip-reading";
 
 export type Slip = typeof slips.$inferSelect;
 export type SlipInsert = typeof slips.$inferInsert;

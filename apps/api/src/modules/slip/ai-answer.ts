@@ -1,7 +1,7 @@
 import { BANKS } from "@/constants/bank";
 import { inBangkok, startInBangkok } from "@/utils/date";
 import { readMaskedNumber } from "@/utils/masked-number";
-import type { SlipParty, SlipReading } from "@/modules/slip/slip-reader";
+import type { SlipParty, SlipReading } from "@/modules/slip/slip-reading";
 
 /** Same limits as a transaction. */
 const MAX_NAME = 200;

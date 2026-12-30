@@ -21,7 +21,6 @@ import { createCategoryService } from "@/modules/category/category.service";
 import { createPayeeHandler } from "@/modules/payee/payee.handler";
 import { createPayeeRouter } from "@/modules/payee/payee.router";
 import { createPayeeService } from "@/modules/payee/payee.service";
-import { createSlipReader } from "@/modules/slip/create-slip-reader";
 import { createSlipImageService } from "@/modules/slip/slip-image.service";
 import { createSlipHandler } from "@/modules/slip/slip.handler";
 import { createSlipRouter } from "@/modules/slip/slip.router";
@@ -87,7 +86,6 @@ export const createApp = (
   const slipService = createSlipService({
     slipRepository,
     slipImageService,
-    slipReader: createSlipReader(),
     accountService,
     transactionService,
   });
