@@ -55,7 +55,7 @@ import { createUserRepository } from "@/repositories/table/user.repository";
 const errorBody = (code: string, message: string) => ({ error: { code, message } });
 
 /** Only tests change these. */
-type LoginOptions = Partial<Pick<AuthOptions, "sendPasswordLink" | "allowedEmails" | "limitRequests">>;
+type LoginOptions = Partial<Pick<AuthOptions, "google" | "sendPasswordLink" | "allowedEmails" | "limitRequests">>;
 
 /** Builds every module: repository, then service, then handler, then router. */
 export const createApp = (database: Database, imageStorage: ImageStorage, loginOptions: LoginOptions = {}) => {

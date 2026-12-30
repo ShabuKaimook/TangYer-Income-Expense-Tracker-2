@@ -41,11 +41,21 @@ const loadEnv = () => {
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean);
 
+  const readGoogle = () => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    if (clientId && clientSecret) return { clientId, clientSecret };
+    if (clientId || clientSecret) throw new Error("Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither");
+    return null;
+  };
+
   return {
     appUrl,
     authSecret: readAuthSecret(),
     /** Only these people can sign in. */
     allowedEmails: readEmails(),
+    /** When set, people sign in with Google. When null, with an email and password. */
+    google: readGoogle(),
     resendApiKey: process.env.RESEND_API_KEY || undefined,
     emailFrom: read("EMAIL_FROM", "Slip Tracker <onboarding@resend.dev>"),
     databaseUrl,

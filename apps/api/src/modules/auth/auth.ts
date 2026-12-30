@@ -14,18 +14,34 @@ export type AuthOptions = {
   database: Database;
   defaultCategoriesRepository: DefaultCategoriesRepository;
   sendPasswordLink: SendPasswordLink;
+  /** null for an email and password. */
+  google?: { clientId: string; clientSecret: string } | null;
   allowedEmails?: string[];
   limitRequests?: boolean;
 };
 
+const noGoogleKeys = { accessToken: null, refreshToken: null, idToken: null };
+
+/** Turned off while people sign in with Google. */
+const PASSWORD_PATHS = [
+  "/sign-in/email",
+  "/request-password-reset",
+  "/reset-password",
+  "/reset-password/:token",
+  "/change-password",
+  "/verify-password",
+];
+
 /**
- * Login with an email and password. There is no sign-up: a person in `ALLOWED_EMAILS` asks for a link
- * and sets a password with it. That proves the email is theirs. "Forgot password" is the same thing.
+ * Login with Google when it is set up, and else with an email and password. Never both.
+ * There is no sign-up. A person in `ALLOWED_EMAILS` uses their Google account, or asks for a link
+ * and sets a password with it. Both prove that the email is theirs. "Forgot password" is the same link.
  */
 export const createAuth = ({
   database,
   defaultCategoriesRepository,
   sendPasswordLink,
+  google = env.google,
   allowedEmails = env.allowedEmails,
   limitRequests = true,
 }: AuthOptions) => {
@@ -44,7 +60,7 @@ export const createAuth = ({
     }),
 
     emailAndPassword: {
-      enabled: true,
+      enabled: google === null,
       disableSignUp: true,
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
@@ -58,6 +74,23 @@ export const createAuth = ({
         await internalAdapter.updateUser(user.id, { emailVerified: true });
       },
     },
+    disabledPaths: google ? PASSWORD_PATHS : [],
+    socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
+    user: {
+      /** Runs before Google makes a user or signs one in. */
+      validateUserInfo: ({ user, source }) => {
+        if (!user.email || !isAllowed(user.email)) return { error: "EMAIL_NOT_ALLOWED" };
+        if (source.method === "oauth" && !user.emailVerified) return { error: "EMAIL_NOT_VERIFIED" };
+      },
+    },
+    account: {
+      accountLinking: {
+        // Someone who asked for a link but never used it has a user without a password, so nobody else can own it.
+        requireLocalEmailVerified: false,
+      },
+    },
+    // Where Google login ends when it fails, with `?error=`.
+    onAPIError: { errorURL: `${env.appUrl}/login` },
     session: { expiresIn: 30 * DAY, updateAge: DAY },
     verification: { storeIdentifier: "hashed" },
 
@@ -76,6 +109,11 @@ export const createAuth = ({
       }),
     },
     databaseHooks: {
+      // The app only needs to know who someone is, so it never keeps the keys to their Google account.
+      account: {
+        create: { before: async (account) => ({ data: { ...account, ...noGoogleKeys } }) },
+        update: { before: async (account) => ({ data: { ...account, ...noGoogleKeys } }) },
+      },
       session: {
         create: {
           before: async ({ userId }) => {
@@ -116,7 +154,10 @@ export const createAuth = ({
     return { user, cookies: answer.headers.getSetCookie() };
   };
 
-  return { handler: auth.handler, api: auth.api, findSession };
+  /** Which login the web app shows. */
+  const method = google ? ("google" as const) : ("password" as const);
+
+  return { method, handler: auth.handler, api: auth.api, findSession };
 };
 
 export type LoginAuth = ReturnType<typeof createAuth>;
