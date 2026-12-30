@@ -86,7 +86,12 @@ test("the accounts decide between income, transfer and not known", async () => {
   expect((await read()).draft).toMatchObject({ type: "income", name: "แม่", accountId: mine });
 
   answer = says(slip({ receiver: { name: "ฉัน", bank: "BBL", account: "xxx-xxx999-9" } }));
-  expect((await read()).draft).toMatchObject({ type: "transfer", accountId: mine });
+  expect((await read()).draft).toMatchObject({ type: "transfer", accountId: mine, name: "BBL" });
+
+  // GSB shows more digits than other banks.
+  const gsb = await account("GSB", "0203xxxx1045");
+  answer = says(slip({ sender: { name: "ฉัน", bank: "GSB", account: "0203xxxx1045" } }));
+  expect((await read()).draft).toMatchObject({ type: "expense", accountId: gsb });
 
   answer = says(slip({ sender: { ...me, bank: "SCB" } }));
   expect(await read()).toMatchObject({ missing: ["type"], draft: { type: null, accountId: null, name: "ร้านกาแฟ" } });

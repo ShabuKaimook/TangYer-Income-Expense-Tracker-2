@@ -5,7 +5,7 @@ import { text } from "@/utils/text";
 const t = text.settingsPage.accounts;
 
 test("accepts the forms printed on slips and the last digits alone", () => {
-  for (const value of ["xxx-x-x1234-x", "XXX-X-XX123-4", "123-4-xxx567", "1234", " ***1234 "]) {
+  for (const value of ["xxx-x-x1234-x", "XXX-X-XX123-4", "123-4-xxx567", "1234", " ***1234 ", "0203xxxx1045"]) {
     expect(checkMaskedNumber(value)).toBeNull();
   }
 });

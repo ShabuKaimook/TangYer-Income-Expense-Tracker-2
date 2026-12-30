@@ -1,7 +1,8 @@
 import { AppError } from "@/utils/errors";
 
 const MIN_DIGITS = 3;
-const MAX_DIGITS = 7;
+/** GSB shows 8 digits, such as `0203xxxx1045`. A full number has at least 10. */
+const MAX_DIGITS = 8;
 
 const digitsOf = (value: string) => value.replace(/\D/g, "");
 

@@ -38,7 +38,8 @@ export const createDraft = (reading: SlipReading | null, accounts: Account[]) =>
     draft: {
       type,
       amountSatang,
-      name: (type === "income" ? sender.name : receiver.name) ?? "",
+      // An AI can misspell a Thai name, but the name of the user's own account is known.
+      name: (type === "income" ? sender.name : (to?.accountName ?? receiver.name)) ?? "",
       note,
       accountId: (from ?? to)?.id ?? null,
       categoryId: null,
