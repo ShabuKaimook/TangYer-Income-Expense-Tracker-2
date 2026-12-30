@@ -4,7 +4,7 @@ import type { Budget } from "@/features/budgets/types";
 import type { Slip } from "@/features/slips/types";
 import type { Token } from "@/features/tokens/types";
 import { sampleCategories, slipImage } from "@/dev/sample-data";
-import type { Category } from "@/utils/categories";
+import type { Category, ListedCategory } from "@/utils/categories";
 import { dayKey, monthKey, recentMonths, shiftMonth } from "@/utils/date";
 import type { Transaction } from "@/utils/transactions";
 
@@ -113,7 +113,7 @@ export const createData = (now: Date) => {
 
   return {
     transactions,
-    categories: Object.values(sampleCategories),
+    categories: Object.values(sampleCategories).map((category): ListedCategory => ({ ...category, isDefault: true })),
     accounts,
     payees,
     budgets,

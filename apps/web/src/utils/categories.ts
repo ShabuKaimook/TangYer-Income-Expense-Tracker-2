@@ -82,6 +82,9 @@ export type Category = {
   color: CategoryColorKey;
 };
 
+/** A category in the list of the user. Default ones cannot be edited or removed. */
+export type ListedCategory = Category & { isDefault: boolean };
+
 export type CategoryLook = Pick<Category, "name" | "icon" | "color">;
 
 /** Transfers have no category, but the row still needs a name and an icon. */

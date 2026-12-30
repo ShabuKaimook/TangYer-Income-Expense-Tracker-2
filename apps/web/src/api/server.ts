@@ -9,7 +9,7 @@ import type { Slip } from "@/features/slips/types";
 import type { TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
 import type * as sample from "@/mock/server";
-import type { Category } from "@/utils/categories";
+import type { ListedCategory } from "@/utils/categories";
 import type { Transaction } from "@/utils/transactions";
 
 /** The real API. The types make sure it answers the same as the sample data. */
@@ -61,9 +61,12 @@ export const transactions: typeof sample.transactions = {
 };
 
 export const categories: typeof sample.categories = {
-  list: async () => (await api.get<Category[]>("/categories")).data,
-  create: async (input) => (await api.post<Category>("/categories", input)).data,
-  update: async (id, input) => (await api.patch<Category>(`/categories/${id}`, input)).data,
+  list: async () => (await api.get<ListedCategory[]>("/categories")).data,
+  create: async (input) => (await api.post<ListedCategory>("/categories", input)).data,
+  update: async (id, input) => (await api.patch<ListedCategory>(`/categories/${id}`, input)).data,
+  remove: async (id) => {
+    await api.delete(`/categories/${id}`);
+  },
 };
 
 export const budgets: typeof sample.budgets = {

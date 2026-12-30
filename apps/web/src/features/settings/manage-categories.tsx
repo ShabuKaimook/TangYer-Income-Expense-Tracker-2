@@ -1,66 +1,101 @@
-import { ChevronRight, Plus, Tag } from "lucide-react";
-import { useState } from "react";
-import { CategoryIcon } from "@/components/shared/category-icon";
+import { Plus, Tag } from "lucide-react";
+import { useRef, useState } from "react";
 import { CategorySheet, type CategoryValues } from "@/components/shared/category-form";
+import { CategoryIcon } from "@/components/shared/category-icon";
+import { SectionLabel } from "@/components/shared/page";
+import { RowMenu } from "@/components/shared/row-menu";
 import { ListSkeleton, StateMessage } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCategories, useSaveCategory } from "@/features/categories/queries";
+import type { CategoryKind } from "@/constants/category";
+import { useCategories, useDeleteCategory, useSaveCategory } from "@/features/categories/queries";
+import { ConfirmSheet } from "@/features/settings/confirm-sheet";
 import { LoadError } from "@/features/settings/messages";
 import { SettingsSubPage } from "@/features/settings/sub-page";
-import type { CategoryKind } from "@/constants/category";
-import type { Category } from "@/utils/categories";
+import type { ListedCategory } from "@/utils/categories";
 import { text } from "@/utils/text";
 
-const t = text.settingsPage;
+const t = text.settingsPage.categories;
 
-const CategoryList = ({ items, onEdit }: { items: Category[]; onEdit: (category: Category) => void }) => {
+type CategoryListProps = {
+  items: ListedCategory[];
+  onEdit: (category: ListedCategory) => void;
+  onDelete: (category: ListedCategory) => void;
+};
+
+/** The user's own categories come first. Default ones have no menu, because they cannot change. */
+const CategoryList = ({ items, onEdit, onDelete }: CategoryListProps) => {
   if (items.length === 0) {
     return (
       <Card>
-        <StateMessage icon={Tag} title={t.categories.empty} description={t.categories.emptyDescription} />
+        <StateMessage icon={Tag} title={t.empty} description={t.emptyDescription} />
       </Card>
     );
   }
+
+  const row = (category: ListedCategory) => (
+    <li key={category.id} className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-3">
+      <CategoryIcon look={category} />
+      <span className="min-w-0 flex-1 truncate">{category.name}</span>
+      {!category.isDefault && (
+        <RowMenu name={category.name} onEdit={() => onEdit(category)} onDelete={() => onDelete(category)} />
+      )}
+    </li>
+  );
+  const own = items.filter(({ isDefault }) => !isDefault);
+  const defaults = items.filter(({ isDefault }) => isDefault);
+
   return (
-    <Card className="divide-y overflow-hidden">
-      {items.map((category) => (
-        <button
-          key={category.id}
-          type="button"
-          onClick={() => onEdit(category)}
-          aria-haspopup="dialog"
-          className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors outline-none hover:bg-secondary focus-visible:bg-secondary"
-        >
-          <CategoryIcon look={category} />
-          <span className="min-w-0 flex-1 truncate">{category.name}</span>
-          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-        </button>
-      ))}
-    </Card>
+    <div className="flex flex-col gap-6">
+      {own.length > 0 && (
+        <section>
+          <SectionLabel>{t.own}</SectionLabel>
+          <Card>
+            <ul className="divide-y">{own.map(row)}</ul>
+          </Card>
+        </section>
+      )}
+      {defaults.length > 0 && (
+        <section>
+          <SectionLabel end={<span className="font-normal">{t.defaultsHint}</span>}>{t.defaults}</SectionLabel>
+          <Card>
+            <ul className="divide-y">{defaults.map(row)}</ul>
+          </Card>
+        </section>
+      )}
+    </div>
   );
 };
 
 export const ManageCategories = () => {
   const categories = useCategories();
   const save = useSaveCategory();
+  const remove = useDeleteCategory();
+  const addButton = useRef<HTMLButtonElement>(null);
   const [kind, setKind] = useState<CategoryKind>("expense");
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<Category>();
+  const [sheet, setSheet] = useState<"form" | "delete" | null>(null);
+  // Stays set while a sheet slides away, so its text does not change on the way out.
+  const [target, setTarget] = useState<ListedCategory>();
 
-  const show = (category?: Category) => {
+  const showForm = (category?: ListedCategory) => {
     save.reset();
-    setEditing(category);
-    setOpen(true);
+    setTarget(category);
+    setSheet("form");
   };
+  const askDelete = (category: ListedCategory) => {
+    remove.reset();
+    setTarget(category);
+    setSheet("delete");
+  };
+  const close = () => setSheet(null);
 
   const submit = (values: CategoryValues) => {
     save.mutate(
-      { id: editing?.id, values },
+      { id: target?.id, values },
       {
         onSuccess: () => {
-          setOpen(false);
+          close();
           setKind(values.kind);
         },
       },
@@ -68,10 +103,12 @@ export const ManageCategories = () => {
   };
 
   const items = categories.data;
+  /** Where the transactions of a removed category go. The API picks the same one. */
+  const firstDefault = items?.find((item) => item.isDefault && item.kind === target?.kind);
   const list = (value: CategoryKind) => (
     <TabsContent value={value}>
       {items ? (
-        <CategoryList items={items.filter((item) => item.kind === value)} onEdit={show} />
+        <CategoryList items={items.filter((item) => item.kind === value)} onEdit={showForm} onDelete={askDelete} />
       ) : categories.isError ? (
         <LoadError onRetry={() => void categories.refetch()} retrying={categories.isFetching} />
       ) : (
@@ -82,9 +119,9 @@ export const ManageCategories = () => {
 
   return (
     <SettingsSubPage
-      title={t.categories.title}
+      title={t.title}
       action={
-        <Button size="sm" onClick={() => show()} disabled={!items}>
+        <Button ref={addButton} size="sm" onClick={() => showForm()} disabled={!items}>
           <Plus />
           {text.categoryForm.open}
         </Button>
@@ -100,14 +137,25 @@ export const ManageCategories = () => {
       </Tabs>
 
       <CategorySheet
-        open={open}
-        onOpenChange={setOpen}
+        open={sheet === "form"}
+        onOpenChange={close}
         kind={kind}
-        category={editing}
+        category={target}
         existing={items ?? []}
         saving={save.isPending}
-        error={save.isError ? t.categories.saveFailed : undefined}
+        error={save.isError ? t.saveFailed : undefined}
         onSave={submit}
+      />
+      <ConfirmSheet
+        open={sheet === "delete"}
+        onOpenChange={close}
+        title={t.deleteTitle}
+        description={t.deleteDescription[target?.kind ?? "expense"](target?.name ?? "", firstDefault?.name ?? "")}
+        action={t.deleteAction}
+        pending={remove.isPending}
+        error={remove.isError ? t.deleteFailed : undefined}
+        focusAfter={addButton}
+        onConfirm={() => target && remove.mutate(target.id, { onSuccess: close })}
       />
     </SettingsSubPage>
   );

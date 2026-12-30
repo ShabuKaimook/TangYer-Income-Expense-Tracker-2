@@ -282,6 +282,16 @@ export const text = {
       empty: "ยังไม่มีหมวดหมู่",
       emptyDescription: "กดเพิ่มหมวดด้านบน เพื่อเริ่มจัดกลุ่มรายการ",
       saveFailed: "บันทึกหมวดหมู่ไม่สำเร็จ สิ่งที่กรอกไว้ยังอยู่ ลองอีกครั้ง",
+      own: "หมวดของฉัน",
+      defaults: "หมวดเริ่มต้น",
+      defaultsHint: "แก้ไขหรือลบไม่ได้",
+      deleteTitle: "ลบหมวดนี้ไหม",
+      deleteDescription: {
+        expense: (name: string, target: string) => `รายการเก่าใน ${name} จะย้ายไปอยู่ ${target} และงบของหมวดนี้จะถูกลบ`,
+        income: (name: string, target: string) => `รายการเก่าใน ${name} จะย้ายไปอยู่ ${target}`,
+      },
+      deleteAction: "ลบหมวด",
+      deleteFailed: "ลบไม่สำเร็จ ลองอีกครั้ง",
     },
 
     payees: {
