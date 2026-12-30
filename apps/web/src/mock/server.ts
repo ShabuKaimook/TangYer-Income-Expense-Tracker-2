@@ -1,6 +1,6 @@
 import type { Account } from "@/features/accounts/types";
 import type { AnalyticsPeriod } from "@/constants/analytics";
-import { ApiError } from "@/api/request";
+import { ApiError } from "@/api/errors";
 import { nameBar } from "@/features/analytics/bars";
 import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
