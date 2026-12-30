@@ -64,6 +64,13 @@
       "when": 1798626395658,
       "tag": "0008_login",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798659920556,
+      "tag": "0009_slip_reading",
+      "breakpoints": true
     }
   ]
 }

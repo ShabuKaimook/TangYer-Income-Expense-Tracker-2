@@ -1,0 +1,74 @@
+import { expect, test } from "bun:test";
+import { readAnswer } from "@/modules/slip/ai-answer";
+import { isSameMaskedNumber } from "@/utils/masked-number";
+
+const now = new Date("2026-12-31T03:00:00+07:00");
+const slip = {
+  is_slip: true,
+  amount: "1,250.50",
+  day: 30,
+  month: 12,
+  year: 69,
+  time: "00:15",
+  sender: { name: "นาย ทดสอบ  ก.", bank: "KBANK", account: "XXX-X-X1234-X" },
+  receiver: { name: "ร้านกาแฟ", bank: "scb", account: "•••-•••567-8" },
+  note: null,
+};
+const read = (changes: object) => readAnswer({ ...slip, ...changes }, now);
+
+test("turns what is printed into satang, Bangkok time and clean parts", () => {
+  expect(read({})).toEqual({
+    amountSatang: 125050,
+    slipDate: "2026-12-29T17:15:00.000Z",
+    sender: { name: "นาย ทดสอบ ก.", bank: "KBANK", accountMasked: "xxx-x-x1234-x" },
+    receiver: { name: "ร้านกาแฟ", bank: "SCB", accountMasked: "xxx-xxx567-8" },
+    note: null,
+  });
+});
+
+test.each([
+  ["70", 7000],
+  ["฿0.07", 7],
+  ["1.1 บาท", 110],
+  ["8.29", 829],
+  [55.5, 5550],
+  ["0.00", null],
+  ["-5", null],
+  ["1.234", null],
+  ["about 50", null],
+  [null, null],
+  [{}, null],
+])("reads the amount %p", (amount, satang) => expect(read({ amount })?.amountSatang).toBe(satang));
+
+test.each([69, 2569, 26, 2026, "2569"])("reads the year %p as 2026", (year) =>
+  expect(read({ year })?.slipDate).toBe("2026-12-29T17:15:00.000Z"),
+);
+
+test.each([
+  { day: 31, month: 2 },
+  { month: 13 },
+  { day: 31, time: "04:00" },
+  { time: null },
+  { time: "25:00" },
+  { day: null },
+  { year: "next" },
+])("leaves the date empty for %p", (changes) => expect(read(changes)?.slipDate).toBeNull());
+
+test("never keeps a full account number or an unknown bank", () => {
+  const sender = { name: 5, bank: "toString", account: "123-4-56789-0" };
+  expect(read({ sender })?.sender).toEqual({ name: null, bank: null, accountMasked: null });
+});
+
+test("anything that is not a slip is null", () => {
+  for (const answer of [null, [], "slip", {}, { ...slip, is_slip: false }]) expect(readAnswer(answer, now)).toBeNull();
+});
+
+test.each([
+  ["xxx-x-x1234-x", "x-1234", true],
+  ["xxx-x-x2345-x", "xxx-xxx345-6", true],
+  ["xxx-x-x2345-x", "xxx-xxx346-6", false],
+  ["xxx-x-x1234-x", "xxx-x-x5678-x", false],
+  ["xx1-x-x23xx-x", "xxx-x-xxx45-6", false],
+])("%p and %p are the same account: %p", (first, second, same) => {
+  expect(isSameMaskedNumber(first, second)).toBe(same);
+});
