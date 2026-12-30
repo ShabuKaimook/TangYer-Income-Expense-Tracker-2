@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PayeeInput } from "@/features/payees/types";
-import { payees as api } from "@/mock/server";
+import { payees as api } from "@/api";
 
 export const usePayees = () => useQuery({ queryKey: ["payees"], queryFn: api.list });
 

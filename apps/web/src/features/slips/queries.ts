@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshMoney } from "@/utils/query";
 import type { TransactionInput } from "@/utils/transactions";
-import { slips as api } from "@/mock/server";
+import { slips as api } from "@/api";
 
 /** Oldest first. Its length is the number on the "needs review" badge. */
 export const useSlipsToReview = () => useQuery({ queryKey: ["slips", "needs_review"], queryFn: api.needsReview });

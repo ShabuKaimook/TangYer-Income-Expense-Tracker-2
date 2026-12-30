@@ -6,8 +6,9 @@ const loadEnv = () => {
   };
 
   return {
-    /** Used once the pages are connected to the API. */
     apiUrl: readApiUrl(),
+    /** Runs the app without the API. Nothing is saved. */
+    useSampleData: import.meta.env.VITE_SAMPLE_DATA === "true",
     isDev: Boolean(import.meta.env.DEV),
   };
 };

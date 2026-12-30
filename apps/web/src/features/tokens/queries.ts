@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TokenScope } from "@/features/tokens/types";
-import { tokens as api } from "@/mock/server";
+import { tokens as api } from "@/api";
 
 export const useTokens = () => useQuery({ queryKey: ["tokens"], queryFn: api.list });
 
