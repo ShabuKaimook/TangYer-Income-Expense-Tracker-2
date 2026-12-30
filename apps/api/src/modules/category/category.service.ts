@@ -24,33 +24,31 @@ type Needs = { categoryRepository: CategoryRepository; removeCategoryRepository:
 
 /** A row that shows its category. */
 type WithCategory = { category: ShownCategory | null; categoryDeletedAt: Date | null };
-type SaveCategory<Row> = (rows: Row[], removedCategoryIds: string[], categoryId: string) => Promise<unknown>;
 
 export const createCategoryService = ({ categoryRepository, removeCategoryRepository }: Needs) => {
   /**
-   * A remove changes no transaction. Rows that are loaded later and still have a removed category
-   * get the first default one of the same type, and `save` updates only those rows.
+   * Rows of a removed category get the first default category of the same type.
+   * This saves nothing. `changes` tells the caller what to update.
    */
-  const replaceRemoved = async <Row extends WithCategory>(
-    { userId }: AuthContext,
-    rows: Row[],
-    save?: SaveCategory<Row>,
-  ) => {
+  const replaceRemoved = async <Row extends WithCategory>({ userId }: AuthContext, loaded: Row[]) => {
+    const changes: { removed: Row[]; removedCategoryIds: string[]; categoryId: string }[] = [];
     const replaced = new Map<Row, ShownCategory>();
-    if (rows.some(({ categoryDeletedAt }) => categoryDeletedAt !== null)) {
-      for (const kind of CATEGORY_KINDS) {
-        const removed = rows.filter((row) => row.categoryDeletedAt !== null && row.category?.kind === kind);
-        const target = removed.length > 0 && (await categoryRepository.findFirstDefault(userId, kind));
-        if (!target) continue;
-        const removedIds = new Set(removed.flatMap(({ category }) => category?.id ?? []));
-        await save?.(removed, [...removedIds], target.id);
-        for (const row of removed) replaced.set(row, toShownCategory(target));
-      }
+
+    for (const kind of CATEGORY_KINDS) {
+      const removed = loaded.filter((row) => row.categoryDeletedAt !== null && row.category?.kind === kind);
+      if (removed.length === 0) continue;
+      const target = await categoryRepository.findFirstDefault(userId, kind);
+      if (!target) continue;
+      const removedCategoryIds = [...new Set(removed.flatMap(({ category }) => category?.id ?? []))];
+      changes.push({ removed, removedCategoryIds, categoryId: target.id });
+      for (const row of removed) replaced.set(row, toShownCategory(target));
     }
-    return rows.map((row) => {
+
+    const rows = loaded.map((row) => {
       const { categoryDeletedAt, ...rest } = row;
       return { ...rest, category: replaced.get(row) ?? row.category };
     });
+    return { rows, changes };
   };
 
   /** A filter on a default category also finds transactions that still have to get it. */

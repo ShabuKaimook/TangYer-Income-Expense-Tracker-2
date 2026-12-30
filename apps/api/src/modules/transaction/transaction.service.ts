@@ -57,15 +57,18 @@ export const createTransactionService = ({
   slipImageService,
 }: Needs) => {
   /** Updates only the loaded transactions that still have a removed category. */
-  const replaceRemoved = (authContext: AuthContext, rows: TransactionRow[]) =>
-    categoryService.replaceRemoved(authContext, rows, (removed, removedCategoryIds, categoryId) =>
-      transactionRepository.replaceCategories(
-        authContext.userId,
+  const replaceRemoved = async (authContext: AuthContext, loaded: TransactionRow[]) => {
+    const { userId } = authContext;
+    const { rows, changes } = await categoryService.replaceRemoved(authContext, loaded);
+    for (const { removed, removedCategoryIds, categoryId } of changes)
+      await transactionRepository.replaceCategories(
+        userId,
         removed.map(({ id }) => id),
         removedCategoryIds,
         categoryId,
-      ),
-    );
+      );
+    return rows;
+  };
 
   const get = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;

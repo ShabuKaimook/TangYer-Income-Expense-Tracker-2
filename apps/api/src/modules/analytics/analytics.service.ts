@@ -52,7 +52,8 @@ export const createAnalyticsService = (
       categoryTotalRepository.list(userId, range),
     ]);
     // Only shown this way: the summary changes no transaction.
-    const categories = addSameCategories(await categoryService.replaceRemoved(authContext, categoryRows));
+    const { rows } = await categoryService.replaceRemoved(authContext, categoryRows);
+    const categories = addSameCategories(rows);
     const incomeSatang = sum(days, "incomeSatang");
     const expenseSatang = sum(days, "expenseSatang");
     const inCategories = sum(

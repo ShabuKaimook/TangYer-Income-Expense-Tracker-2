@@ -29,15 +29,16 @@ const withCategory = (
 export const createPayeeService = ({ payeeRepository, payeeWithCategoryRepository, categoryService }: Needs) => {
   const list = async (authContext: AuthContext) => {
     const { userId } = authContext;
-    const rows = await payeeWithCategoryRepository.list(userId);
-    return categoryService.replaceRemoved(authContext, rows, (removed, removedCategoryIds, categoryId) =>
-      payeeRepository.replaceCategories(
+    const loaded = await payeeWithCategoryRepository.list(userId);
+    const { rows, changes } = await categoryService.replaceRemoved(authContext, loaded);
+    for (const { removed, removedCategoryIds, categoryId } of changes)
+      await payeeRepository.replaceCategories(
         userId,
         removed.map(({ id }) => id),
         removedCategoryIds,
         categoryId,
-      ),
-    );
+      );
+    return rows;
   };
 
   /** The category decides if it is income or expense. */
