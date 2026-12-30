@@ -12,6 +12,7 @@ export const createPayeeWithCategoryRepository = ({ db, tables }: Database) => {
         name: payees.name,
         accountMasked: payees.accountMasked,
         category: categoryColumns(tables),
+        categoryDeletedAt: categories.deletedAt,
       })
       .from(payees)
       .innerJoin(categories, eq(categories.id, payees.categoryId))

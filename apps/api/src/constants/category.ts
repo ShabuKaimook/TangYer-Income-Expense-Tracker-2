@@ -38,7 +38,7 @@ export const CATEGORY_NAME_MAX = 30;
 
 type DefaultCategory = { kind: CategoryKind; name: string; icon: CategoryIcon; color: CategoryColor };
 
-/** Every new user gets their own copy, so they can edit them freely. */
+/** Every new user gets their own copy. They cannot be edited or removed. */
 export const DEFAULT_CATEGORIES: DefaultCategory[] = [
   { kind: "expense", name: "อาหาร", icon: "utensils", color: "orange" },
   { kind: "expense", name: "เดินทาง", icon: "car", color: "blue" },

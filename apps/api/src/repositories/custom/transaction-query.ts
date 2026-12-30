@@ -39,6 +39,7 @@ export const selectTransactions = ({ db, tables }: Database, where: SQL | undefi
       amountSatang: transactions.amountSatang,
       feeSatang: transactions.feeSatang,
       category: categoryColumns(tables),
+      categoryDeletedAt: categories.deletedAt,
       accountId: transactions.accountId,
       bank: accounts.bank,
       name: transactions.counterparty,

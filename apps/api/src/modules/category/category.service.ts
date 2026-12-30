@@ -1,7 +1,9 @@
-import { CATEGORY_NAME_MAX, type CategoryKind } from "@/constants/category";
+import { CATEGORY_KINDS, CATEGORY_NAME_MAX, type CategoryKind } from "@/constants/category";
 import { isUniqueError } from "@/db/errors";
 import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
+import { type ShownCategory, toShownCategory } from "@/repositories/custom/category-columns";
+import type { RemoveCategoryRepository } from "@/repositories/custom/remove-category.repository";
 import type { CategoryRepository, CategoryUpdate } from "@/repositories/table/category.repository";
 
 export type CategoryValues = CategoryUpdate & { kind: CategoryKind };
@@ -18,7 +20,49 @@ const nameTaken = (error: unknown): never => {
   throw error;
 };
 
-export const createCategoryService = (categoryRepository: CategoryRepository) => {
+type Needs = { categoryRepository: CategoryRepository; removeCategoryRepository: RemoveCategoryRepository };
+
+/** A row that shows its category. */
+type WithCategory = { category: ShownCategory | null; categoryDeletedAt: Date | null };
+
+export const createCategoryService = ({ categoryRepository, removeCategoryRepository }: Needs) => {
+  /**
+   * Rows of a removed category get the first default category of the same type.
+   * This saves nothing. `changes` tells the caller what to update.
+   */
+  const replaceRemoved = async <Row extends WithCategory>({ userId }: AuthContext, loaded: Row[]) => {
+    const changes: { removed: Row[]; removedCategoryIds: string[]; categoryId: string }[] = [];
+    const replaced = new Map<Row, ShownCategory>();
+
+    for (const kind of CATEGORY_KINDS) {
+      const removed = loaded.filter((row) => row.categoryDeletedAt !== null && row.category?.kind === kind);
+      if (removed.length === 0) continue;
+      const target = await categoryRepository.findFirstDefault(userId, kind);
+      if (!target) continue;
+      const removedCategoryIds = [...new Set(removed.flatMap(({ category }) => category?.id ?? []))];
+      changes.push({ removed, removedCategoryIds, categoryId: target.id });
+      for (const row of removed) replaced.set(row, toShownCategory(target));
+    }
+
+    const rows = loaded.map((row) => {
+      const { categoryDeletedAt, ...rest } = row;
+      return { ...rest, category: replaced.get(row) ?? row.category };
+    });
+    return { rows, changes };
+  };
+
+  /** A filter on a default category also finds transactions that still have to get it. */
+  const withRemoved = async ({ userId }: AuthContext, ids: string[]) => {
+    const removed = await categoryRepository.listRemoved(userId);
+    if (removed.length === 0) return ids;
+    const kinds = new Set<CategoryKind>();
+    for (const kind of CATEGORY_KINDS) {
+      const target = await categoryRepository.findFirstDefault(userId, kind);
+      if (target && ids.includes(target.id)) kinds.add(kind);
+    }
+    return [...ids, ...removed.filter(({ kind }) => kinds.has(kind)).map(({ id }) => id)];
+  };
+
   const get = async (authContext: AuthContext, id: string) => {
     const { userId } = authContext;
     const category = await categoryRepository.find(userId, id);
@@ -35,19 +79,29 @@ export const createCategoryService = (categoryRepository: CategoryRepository) =>
       throw new AppError("invalid", `Unknown ${kind} category`);
   };
 
-  const create = ({ userId }: AuthContext, values: CategoryValues) =>
+  const create = async ({ userId }: AuthContext, values: CategoryValues) =>
     categoryRepository.create({ ...clean(values), userId }).catch(nameTaken);
 
   const update = async (authContext: AuthContext, id: string, values: CategoryValues) => {
     const { userId } = authContext;
     const { kind, ...rest } = clean(values);
     const current = await get(authContext, id);
+    if (current.isDefault) throw new AppError("conflict", "A default category cannot be edited");
     // Its old transactions would move between income and expense.
     if (current.kind !== kind) throw new AppError("invalid", "The type of a category cannot change");
     return (await categoryRepository.update(userId, id, rest).catch(nameTaken)) ?? current;
   };
 
-  return { list, get, requireOwn, create, update };
+  const remove = async (authContext: AuthContext, id: string) => {
+    const { userId } = authContext;
+    const { isDefault, kind } = await get(authContext, id);
+    if (isDefault) throw new AppError("conflict", "A default category cannot be removed");
+    if (!(await categoryRepository.findFirstDefault(userId, kind)))
+      throw new AppError("conflict", "There is no default category for its transactions");
+    await removeCategoryRepository.remove(userId, id);
+  };
+
+  return { list, get, requireOwn, replaceRemoved, withRemoved, create, update, remove };
 };
 
 export type CategoryService = ReturnType<typeof createCategoryService>;

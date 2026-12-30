@@ -1,6 +1,8 @@
 import type { AnalyticsPeriod } from "@/constants/analytics";
 import type { AuthContext } from "@/utils/auth-context";
 import { calendar, DAY, inBangkok, MONTH, weekStarts } from "@/utils/date";
+import type { CategoryService } from "@/modules/category/category.service";
+import type { ShownCategory } from "@/repositories/custom/category-columns";
 import type { CategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import type { DayRange } from "@/repositories/custom/day-range";
 import type { DayTotalRepository } from "@/repositories/custom/day-total.repository";
@@ -23,18 +25,35 @@ const afterMonth = (month: string) => calendar(month).add(1, "month").format(DAY
 const sum = <Key extends string>(rows: Record<Key, number>[], key: Key) =>
   rows.reduce((total, row) => total + row[key], 0);
 
-type Needs = { dayTotalRepository: DayTotalRepository; categoryTotalRepository: CategoryTotalRepository };
+type CategoryAmount = { category: ShownCategory; amountSatang: number };
+
+/** One row for each category, highest first. A removed one counts in its default category. */
+const addSameCategories = (rows: CategoryAmount[]) => {
+  const byId = new Map<string, CategoryAmount>();
+  for (const { category, amountSatang } of rows)
+    byId.set(category.id, { category, amountSatang: amountSatang + (byId.get(category.id)?.amountSatang ?? 0) });
+  return [...byId.values()].sort((a, b) => b.amountSatang - a.amountSatang);
+};
+
+type Needs = {
+  dayTotalRepository: DayTotalRepository;
+  categoryTotalRepository: CategoryTotalRepository;
+  categoryService: Pick<CategoryService, "replaceRemoved">;
+};
 
 export const createAnalyticsService = (
-  { dayTotalRepository, categoryTotalRepository }: Needs,
+  { dayTotalRepository, categoryTotalRepository, categoryService }: Needs,
   now = () => new Date(),
 ) => {
   const load = async (authContext: AuthContext, range: DayRange) => {
     const { userId } = authContext;
-    const [days, categories] = await Promise.all([
+    const [days, categoryRows] = await Promise.all([
       dayTotalRepository.list(userId, range),
       categoryTotalRepository.list(userId, range),
     ]);
+    // Only shown this way: the summary changes no transaction.
+    const { rows } = await categoryService.replaceRemoved(authContext, categoryRows);
+    const categories = addSameCategories(rows);
     const incomeSatang = sum(days, "incomeSatang");
     const expenseSatang = sum(days, "expenseSatang");
     const inCategories = sum(

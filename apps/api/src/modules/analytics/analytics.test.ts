@@ -1,10 +1,17 @@
 import { expect, test } from "bun:test";
 import { ME, OTHER, createTestApp } from "../../../test/app";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
+import { createCategoryService } from "@/modules/category/category.service";
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
+import { createRemoveCategoryRepository } from "@/repositories/custom/remove-category.repository";
+import { createCategoryRepository } from "@/repositories/table/category.repository";
 
 const { database, call } = await createTestApp();
+const categoryService = createCategoryService({
+  categoryRepository: createCategoryRepository(database),
+  removeCategoryRepository: createRemoveCategoryRepository(database),
+});
 const me = { userId: ME, name: "Dev", email: "dev@example.com" };
 const all = (await call("GET", "/categories")).body as { id: string; kind: string }[];
 const [food, transport] = [all[0]!.id, all[1]!.id];
@@ -36,6 +43,7 @@ const analytics = createAnalyticsService(
   {
     dayTotalRepository: createDayTotalRepository(database),
     categoryTotalRepository: createCategoryTotalRepository(database),
+    categoryService,
   },
   () => new Date("2026-11-10T13:00:00+07:00"),
 );
@@ -92,6 +100,7 @@ test("a shorter February has 4 weeks", async () => {
     {
       dayTotalRepository: createDayTotalRepository(database),
       categoryTotalRepository: createCategoryTotalRepository(database),
+      categoryService,
     },
     () => new Date("2027-02-10T00:00:00Z"),
   );
