@@ -10,6 +10,13 @@ const failed = (reason: string) => new Error(`The AI could not read a slip: ${re
 /** 429 is too many requests for a free plan. 5xx is a problem on their side. Both can work a moment later. */
 const canTryAgain = (status: number) => status === 429 || status >= 500;
 
+/** Only the short code, such as `invalid_api_key`. The full error can hold what the AI wrote. */
+const errorCodeOf = async (response: Response) => {
+  const body = (await response.json().catch(() => null)) as { error?: { code?: unknown } } | null;
+  const code = body?.error?.code;
+  return typeof code === "string" && /^[a-z_]{1,50}$/.test(code) ? ` ${code}` : "";
+};
+
 const parseAnswer = (content: unknown) => {
   // Some models write ```json around it.
   const json = String(content ?? "").match(/\{[\s\S]*\}/)?.[0];
@@ -56,14 +63,14 @@ export const createAiSlipReader = ({ apiKey, baseUrl, model }: AiOptions): SlipR
       if (response.ok) return (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
       const waitMs = (Number(response.headers.get("retry-after")) || tries) * 1000;
       if (!canTryAgain(response.status) || tries === AI_MAX_TRIES || Date.now() + waitMs >= deadline)
-        throw failed(`status ${response.status}`);
+        throw failed(`status ${response.status}${await errorCodeOf(response)}`);
       await Bun.sleep(waitMs);
     }
   };
 
   return async (image) => {
     // AI services do not accept this iPhone photo format. Screenshots are PNG, so slips are rarely HEIC.
-    if (image.type === "image/heic") return null;
+    if (image.type === "image/heic") throw failed("HEIC photos are not supported");
     const answer = await ask(image);
     return readAnswer(parseAnswer(answer.choices?.[0]?.message?.content), new Date());
   };

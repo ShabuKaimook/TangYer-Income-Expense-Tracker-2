@@ -59,8 +59,22 @@ test("never keeps a full account number or an unknown bank", () => {
   expect(read({ sender })?.sender).toEqual({ name: null, bank: null, accountMasked: null });
 });
 
-test("anything that is not a slip is null", () => {
-  for (const answer of [null, [], "slip", {}, { ...slip, is_slip: false }]) expect(readAnswer(answer, now)).toBeNull();
+test("only a clear no means it is not a slip", () => {
+  for (const is_slip of [false, "false"]) expect(read({ is_slip })).toBeNull();
+  for (const is_slip of [true, "true", null, undefined]) expect(read({ is_slip })?.amountSatang).toBe(125050);
+  for (const answer of [null, [], "slip", {}]) expect(readAnswer(answer, now)?.amountSatang).toBeNull();
+});
+
+test("reads a QR payment to a shop, from MAKE by KBank", () => {
+  const reading = read({
+    amount: "100.00",
+    year: 2026,
+    time: "22:08",
+    sender: { name: "SOMCHAI J", bank: "KBANK", account: "xxx-x-x1234-x" },
+    receiver: { name: "COFFEE SHOP", bank: null, account: "xxx-x-xxxxxx5678-x" },
+  });
+  expect(reading).toMatchObject({ amountSatang: 10000, slipDate: "2026-12-30T15:08:00.000Z" });
+  expect(reading?.receiver).toEqual({ name: "COFFEE SHOP", bank: null, accountMasked: "xxx-x-xxxxxx5678-x" });
 });
 
 test.each([

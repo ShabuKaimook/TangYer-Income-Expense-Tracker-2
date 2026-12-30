@@ -4,7 +4,7 @@ import { imageTypeOf } from "@/utils/image-type";
 import type { AccountService } from "@/modules/account/account.service";
 import { createDraft } from "@/modules/slip/slip-draft";
 import type { SlipImageService } from "@/modules/slip/slip-image.service";
-import type { SlipReader } from "@/modules/slip/slip-reader";
+import type { SlipReader, SlipReading } from "@/modules/slip/slip-reader";
 import type { TransactionService, TransactionValues } from "@/modules/transaction/transaction.service";
 import type { SlipRepository } from "@/repositories/table/slip.repository";
 
@@ -15,6 +15,26 @@ type Needs = {
   slipReader: SlipReader | null;
   accountService: Pick<AccountService, "list">;
   transactionService: Pick<TransactionService, "create">;
+};
+
+/** For the logs: which parts were read, never what they say. */
+const describeReading = (reading: SlipReading | null) => {
+  if (!reading) return "the AI says this is not a slip";
+  const { amountSatang, slipDate, sender, receiver } = reading;
+  const parts = {
+    amount: amountSatang,
+    date: slipDate,
+    "sender name": sender.name,
+    "sender account": sender.accountMasked,
+    "receiver name": receiver.name,
+    "receiver account": receiver.accountMasked,
+  };
+  const list = (found: boolean) =>
+    Object.entries(parts)
+      .filter(([, value]) => (value !== null) === found)
+      .map(([name]) => name)
+      .join(", ") || "nothing";
+  return `read ${list(true)}. Not found: ${list(false)}`;
 };
 
 export const createSlipService = ({
@@ -37,9 +57,17 @@ export const createSlipService = ({
   const readSlip = async (image: Blob) => {
     const bytes = await image.bytes();
     const type = imageTypeOf(bytes);
-    if (!slipReader || !type) return null;
+    if (!slipReader || !type) {
+      console.log("Slip: not read, because AI_API_KEY is empty");
+      return null;
+    }
+    const startedAt = Date.now();
+    console.log(`Slip: reading ${type}, ${Math.round(bytes.length / 1024)} KB`);
     try {
-      return await slipReader({ bytes, type });
+      const reading = await slipReader({ bytes, type });
+      const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+      console.log(`Slip: ${describeReading(reading)} (${seconds}s)`);
+      return reading;
     } catch (error) {
       // The message only: what the slip says must never reach the logs.
       console.error(error instanceof Error ? error.message : "A slip could not be read");
