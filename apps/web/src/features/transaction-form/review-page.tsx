@@ -70,7 +70,6 @@ export const ReviewPage = () => {
             initial={draftFromSlip(slip, options.data.accounts, options.data.categories)}
             slipImageUrl={slip.imageUrl}
             unread={slip.missing}
-            typeIsDefault={slip.missing.includes("type")}
             saveLabel={t.saveSlip}
             saving={confirm.isPending}
             failed={confirm.isError}

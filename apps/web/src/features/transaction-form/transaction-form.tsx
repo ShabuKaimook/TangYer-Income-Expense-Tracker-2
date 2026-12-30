@@ -63,7 +63,9 @@ export const TransactionForm = ({
   onSave,
   children,
 }: TransactionFormProps) => {
-  const [typeLocked, setTypeLocked] = useState(initial.type !== null && !typeIsDefault);
+  // An unread type starts as an expense, so it is only a default too.
+  const typeUnread = unread.includes("type");
+  const [typeLocked, setTypeLocked] = useState(initial.type !== null && !typeIsDefault && !typeUnread);
   const [{ draft, filledBy }, setFilled] = useState<Filled>(() =>
     autoFill({ draft: initial, filledBy: null }, payees, typeLocked),
   );
@@ -112,7 +114,7 @@ export const TransactionForm = ({
       <TypeField
         value={type}
         onValueChange={pickType}
-        hint={unread.includes("type") && !typeLocked && !filledBy ? t.typeIsDefault : undefined}
+        hint={typeUnread && !typeLocked && !filledBy ? t.typeIsDefault : undefined}
         error={errors.type}
       />
 
