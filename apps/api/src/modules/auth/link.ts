@@ -9,6 +9,8 @@ const email = process.argv[2]?.toLowerCase();
 if (!email) throw new Error("Write the email after the command: bun run auth:link you@example.com");
 if (!env.allowedEmails.includes(email)) throw new Error("Add this email to ALLOWED_EMAILS in .env first");
 
+if (env.google) throw new Error("People sign in with Google now, so they need no password");
+
 const database = openDatabase();
 const defaultCategoriesRepository = createDefaultCategoriesRepository(database);
 const { api } = createAuth({ database, defaultCategoriesRepository, sendPasswordLink: printPasswordLink });

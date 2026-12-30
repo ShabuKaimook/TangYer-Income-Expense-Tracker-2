@@ -49,11 +49,22 @@ Nobody can sign up. In `apps/api/.env`, write who can use the app:
 ALLOWED_EMAILS=you@example.com,mom@example.com
 ```
 
-A person asks for a link with their email and sets a password with it. "Forgot password" works the same way.
+Then choose one:
+
+**With Google.** Make a "Web application" client in the [Google console](https://console.cloud.google.com/auth/clients) with this redirect URI:
+
+```text
+http://localhost:5173/api/auth/callback/google
+```
+
+Online, use your own `APP_URL` in place of `http://localhost:5173`. Then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+**With an email and password.** Leave both Google settings empty. A person asks for a link with their email and sets a password with it. "Forgot password" works the same way.
 
 - **Emails** are sent with [Resend](https://resend.com). Set `RESEND_API_KEY`. To write to anyone but yourself, you also need your own domain in `EMAIL_FROM`.
 - **Without Resend**, print a link and send it yourself: `bun run auth:link mom@example.com`
-- **Online**, also set `NODE_ENV=production`, `APP_URL` and `AUTH_SECRET`.
+
+Online, also set `NODE_ENV=production`, `APP_URL` and `AUTH_SECRET`.
 
 Removing an email from the list ends that person's access after a restart. Their data stays.
 

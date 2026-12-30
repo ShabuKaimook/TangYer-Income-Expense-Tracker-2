@@ -23,7 +23,7 @@ export const createTestApp = async () => {
   await database.migrate();
   await seedDatabase(database);
   await database.db.insert(database.tables.users).values({ id: OTHER, name: "Other", email: "other@example.com" });
-  const app = createApp(database, createDiskStorage(join(folder, "images")));
+  const app = createApp(database, createDiskStorage(join(folder, "images")), { google: null });
 
   const call = async (method: string, path: string, body?: unknown, userId = ME) => {
     const response = await app.handle(

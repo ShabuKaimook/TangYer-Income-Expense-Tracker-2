@@ -10,6 +10,7 @@ const links: PasswordLink[] = [];
 const allowedEmails = ["mom@example.com", "dad@example.com"];
 const openApp = (limitRequests = false) =>
   createApp(database, createDiskStorage("unused"), {
+    google: null,
     allowedEmails,
     limitRequests,
     sendPasswordLink: async (link) => void links.push(link),
