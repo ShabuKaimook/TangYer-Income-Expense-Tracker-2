@@ -4,6 +4,7 @@ import { ApiError } from "@/api/errors";
 import { nameBar } from "@/features/analytics/bars";
 import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
+import type { LoginMethod } from "@/features/login/types";
 import type { Payee, PayeeInput } from "@/features/payees/types";
 import type { Slip } from "@/features/slips/types";
 import type { NewToken, Token, TokenScope } from "@/features/tokens/types";
@@ -302,8 +303,25 @@ export const tokens = {
 
 // User
 
+/** Starts signed in, so the sample opens on the first page. Any password works after signing out. */
+let signedIn = true;
+
 export const user = {
-  get: () => answer("user.get", (): User => data.user),
-  updateEmail: (email: string) => answer("user.updateEmail", () => Object.assign(data.user, { email })),
-  updatePassword: (_current: string, _next: string) => answer("user.updatePassword", () => null),
+  get: () =>
+    answer("user.get", (): User => {
+      if (!signedIn) throw new ApiError("unauthorized");
+      return data.user;
+    }),
+  updatePassword: (_current: string, _next: string) => answer("user.updatePassword", (): void => {}),
+};
+
+export const login = {
+  method: () => answer("login.method", (): LoginMethod => "password"),
+  signIn: (_email: string, _password: string) => answer("login.signIn", (): void => void (signedIn = true)),
+  /** Where the browser goes to sign in. It comes back to `callbackURL`. */
+  googleUrl: (callbackURL: string) => answer("login.googleUrl", () => callbackURL),
+  /** For a first password and for a forgotten one. Only "create account" sends a name. */
+  requestLink: (_email: string, _name?: string) => answer("login.requestLink", (): void => {}),
+  setPassword: (_token: string, _password: string) => answer("login.setPassword", (): void => {}),
+  signOut: () => answer("login.signOut", (): void => void (signedIn = false)),
 };

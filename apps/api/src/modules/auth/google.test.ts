@@ -38,7 +38,7 @@ const send = (path: string, cookie = "", body?: unknown, target = app) =>
   target.handle(
     new Request(`${WEB}/api${path}`, {
       method: body ? "POST" : "GET",
-      headers: { "x-user-id": "none", origin: WEB, "content-type": "application/json", cookie },
+      headers: { origin: WEB, "content-type": "application/json", cookie },
       body: body ? JSON.stringify(body) : undefined,
     }),
   );

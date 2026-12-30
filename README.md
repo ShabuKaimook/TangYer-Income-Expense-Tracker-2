@@ -1,4 +1,4 @@
-# Slip Tracker
+# TangYer
 
 Private income and expense tracker that reads bank slips.
 
@@ -13,8 +13,9 @@ bun install
 cd apps/api
 cp .env.example .env
 bun run db:migrate
-bun run db:seed
 ```
+
+Write your email in `ALLOWED_EMAILS` in `apps/api/.env`. Only those people can sign in.
 
 Then start both from the main folder, each in its own terminal:
 
@@ -25,9 +26,10 @@ bun run dev
 
 - App: http://localhost:5173. It sends `/api` to the API on port 3000.
 - API: http://localhost:3000/api/health
+- First time: choose "สร้างบัญชี". Without Resend, the link to set your password is printed in the terminal of the API.
 - Components: http://localhost:5173/dev (only while developing)
 - To try the app without the API, set `VITE_SAMPLE_DATA=true` in `apps/web/.env`. Nothing is saved.
-- The web app has no login page yet. On your own computer you are the development user.
+- The iPhone connection pages still show sample data.
 
 ### Choose a database
 

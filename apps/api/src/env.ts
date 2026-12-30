@@ -25,7 +25,7 @@ const loadEnv = () => {
   /** Where people open the web app. Links in emails and the login cookie use it. */
   const appUrl = new URL(read("APP_URL", "http://localhost:5173")).origin;
   const isLocal = ["localhost", "127.0.0.1"].includes(new URL(appUrl).hostname);
-  /** Only on your own computer. It decides if the development user is allowed. */
+  /** Only on your own computer. It may run without `AUTH_SECRET`, and prints links when there is no Resend. */
   const isDevelopment = isLocal && !isProduction;
 
   const readAuthSecret = () => {
@@ -57,7 +57,7 @@ const loadEnv = () => {
     /** When set, people sign in with Google. When null, with an email and password. */
     google: readGoogle(),
     resendApiKey: process.env.RESEND_API_KEY || undefined,
-    emailFrom: read("EMAIL_FROM", "Slip Tracker <onboarding@resend.dev>"),
+    emailFrom: read("EMAIL_FROM", "TangYer <onboarding@resend.dev>"),
     databaseUrl,
     databaseDialect: readDialect(),
     databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,

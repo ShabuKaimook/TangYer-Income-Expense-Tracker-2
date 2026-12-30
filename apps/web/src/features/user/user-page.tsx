@@ -1,11 +1,13 @@
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLoginMethod } from "@/features/login/queries";
 import { LoadError } from "@/features/settings/messages";
 import { SettingsSubPage } from "@/features/settings/sub-page";
-import { EmailForm } from "@/features/user/email-form";
 import { PasswordForm } from "@/features/user/password-form";
 import { useUser } from "@/features/user/queries";
 import { text } from "@/utils/text";
+
+const t = text.settingsPage.user;
 
 const FormSkeleton = ({ fields }: { fields: number }) => {
   return (
@@ -24,18 +26,27 @@ const FormSkeleton = ({ fields }: { fields: number }) => {
 
 export const UserPage = () => {
   const user = useUser();
+  const method = useLoginMethod();
+  const queries = [user, method];
   return (
-    <SettingsSubPage title={text.settingsPage.user.title}>
-      {user.data ? (
+    <SettingsSubPage title={t.title}>
+      {user.data && method.data ? (
         <>
-          <EmailForm current={user.data.email} />
-          <PasswordForm email={user.data.email} />
+          <Card className="flex flex-col gap-1 p-4">
+            <p className="font-semibold break-words">{user.data.name}</p>
+            <p className="break-words text-muted-foreground">{user.data.email}</p>
+            {method.data === "google" && <p className="pt-2 text-sm text-muted-foreground">{t.google}</p>}
+          </Card>
+          {method.data === "password" && <PasswordForm email={user.data.email} />}
         </>
-      ) : user.isError ? (
-        <LoadError onRetry={() => void user.refetch()} retrying={user.isFetching} />
+      ) : queries.some(({ isError }) => isError) ? (
+        <LoadError
+          onRetry={() => queries.forEach(({ refetch }) => void refetch())}
+          retrying={queries.some(({ isFetching }) => isFetching)}
+        />
       ) : (
         <div role="status" aria-label={text.loading} className="flex flex-col gap-4">
-          <FormSkeleton fields={1} />
+          <FormSkeleton fields={0} />
           <FormSkeleton fields={3} />
         </div>
       )}
