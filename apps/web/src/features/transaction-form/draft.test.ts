@@ -113,12 +113,12 @@ describe("a transaction's account", () => {
   });
 });
 
-test("nothing the AI could not read is filled in", () => {
+test("what the AI could not read stays empty, and an unknown type starts as an expense", () => {
   const slip: Slip = {
     id: "s", imageUrl: "", createdAt: "", missing: ["amount", "date", "type"],
-    draft: { type: null, amountSatang: null, name: "", note: null, accountId: null, categoryId: "food", slipDate: null },
+    draft: { type: null, amountSatang: null, name: "", note: null, accountId: null, categoryId: "salary", slipDate: null },
   };
   expect(draftFromSlip(slip, accounts, categories)).toEqual({
-    type: null, amountSatang: null, name: "", categoryId: null, date: "", time: "", account: "", note: "",
+    type: "expense", amountSatang: null, name: "", categoryId: null, date: "", time: "", account: "", note: "",
   });
 });

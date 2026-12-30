@@ -112,7 +112,7 @@ export const TransactionForm = ({
       <TypeField
         value={type}
         onValueChange={pickType}
-        hint={missing("type") || undefined}
+        hint={unread.includes("type") && !typeLocked && !filledBy ? t.typeIsDefault : undefined}
         error={errors.type}
       />
 

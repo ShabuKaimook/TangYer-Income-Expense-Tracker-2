@@ -66,11 +66,15 @@ export const draftFromTransaction = (item: Transaction, accounts: Accounts): Dra
   note: item.note ?? "",
 });
 
-/** What the AI could not read stays empty. A slip is never cash, so an unknown account stays empty too. */
-export const draftFromSlip = ({ draft }: Slip, accounts: Accounts, categories: Categories): Draft =>
-  changeType(
+/**
+ * What the AI could not read stays empty. A slip is never cash, so an unknown account stays empty too.
+ * An unknown type starts as an expense, because most slips are. The form says so.
+ */
+export const draftFromSlip = ({ draft }: Slip, accounts: Accounts, categories: Categories): Draft => {
+  const type = draft.type ?? "expense";
+  return changeType(
     {
-      type: draft.type,
+      type,
       amountSatang: draft.amountSatang,
       name: draft.name,
       categoryId: draft.categoryId,
@@ -79,9 +83,10 @@ export const draftFromSlip = ({ draft }: Slip, accounts: Accounts, categories: C
       account: keepAccount(draft.accountId, accounts),
       note: draft.note ?? "",
     },
-    draft.type,
+    type,
     categories,
   );
+};
 
 const checkWhen = ({ date, time }: Draft, now: Date): DraftErrors => {
   if (date > dayKey(now)) return { date: t.dateInFuture, ...(!time && { time: t.timeMissing }) };
