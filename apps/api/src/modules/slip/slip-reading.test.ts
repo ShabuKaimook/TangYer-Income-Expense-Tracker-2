@@ -32,11 +32,7 @@ const slip = (changes: object = {}) =>
 
 const { call, upload, database } = await createTestApp({ aiBaseUrl: `http://localhost:${server.port}/v1/` });
 const log = spyOn(console, "error").mockImplementation(() => {});
-const info = spyOn(console, "log").mockImplementation(() => {});
-afterAll(() => {
-  log.mockRestore();
-  info.mockRestore();
-});
+afterAll(() => log.mockRestore());
 
 const account = async (bank: string, accountMasked: string) =>
   (await call("POST", "/accounts", { bank, accountMasked, accountName: bank })).body.id as string;
@@ -49,7 +45,6 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const read = async (userId?: string) => {
   requests = [];
   log.mockClear();
-  info.mockClear();
   const uploaded = await upload("POST", "/slips", new Blob([new Uint8Array([...PNG, image++])]), userId);
   expect(uploaded.status).toBe(200);
   const { body } = await call("GET", "/slips?status=needs_review", undefined, userId);
@@ -70,9 +65,6 @@ test("a slip from my account becomes an expense that is ready to confirm", async
     categoryId: null,
     slipDate: "2025-12-29T01:15:00.000Z",
   });
-
-  expect(info.mock.calls[1]?.[0]).toStartWith("Slip: read amount, date, sender name");
-  expect(JSON.stringify(info.mock.calls)).not.toMatch(/70|กาแฟ|1234/);
 
   const [{ path, key, body }] = requests as [(typeof requests)[0]];
   expect([path, key]).toEqual(["/v1/chat/completions", "Bearer test-key"]);
@@ -120,7 +112,7 @@ test("a failed reading keeps the slip, and logs no slip data", async () => {
   for (const bad of [says("ร้านกาแฟ 70 บาท"), says("{ร้านกาแฟ"), says('{"is_slip":false}'), () => Response.json({})]) {
     answer = bad;
     expect(await read()).toMatchObject(nothing);
-    expect(JSON.stringify([log.mock.calls, info.mock.calls])).not.toContain("กาแฟ");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("กาแฟ");
   }
   answer = () => Response.json({ error: { message: "test-key is wrong", code: "invalid_api_key" } }, { status: 401 });
   expect(await read()).toMatchObject(nothing);

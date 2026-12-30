@@ -6,7 +6,6 @@ import type { AccountService } from "@/modules/account/account.service";
 import { readSlipWithAi } from "@/modules/slip/read-slip-with-ai";
 import { createDraft } from "@/modules/slip/slip-draft";
 import type { SlipImageService } from "@/modules/slip/slip-image.service";
-import type { SlipReading } from "@/modules/slip/slip-reading";
 import type { TransactionService, TransactionValues } from "@/modules/transaction/transaction.service";
 import type { SlipRepository } from "@/repositories/table/slip.repository";
 
@@ -15,26 +14,6 @@ type Needs = {
   slipImageService: SlipImageService;
   accountService: Pick<AccountService, "list">;
   transactionService: Pick<TransactionService, "create">;
-};
-
-/** For the logs: which parts were read, never what they say. */
-const describeReading = (reading: SlipReading | null) => {
-  if (!reading) return "the AI says this is not a slip";
-  const { amountSatang, slipDate, sender, receiver } = reading;
-  const parts = {
-    amount: amountSatang,
-    date: slipDate,
-    "sender name": sender.name,
-    "sender account": sender.accountMasked,
-    "receiver name": receiver.name,
-    "receiver account": receiver.accountMasked,
-  };
-  const list = (found: boolean) =>
-    Object.entries(parts)
-      .filter(([, value]) => (value !== null) === found)
-      .map(([name]) => name)
-      .join(", ") || "nothing";
-  return `read ${list(true)}. Not found: ${list(false)}`;
 };
 
 export const createSlipService = ({ slipRepository, slipImageService, accountService, transactionService }: Needs) => {
@@ -51,17 +30,9 @@ export const createSlipService = ({ slipRepository, slipImageService, accountSer
   const readSlip = async (image: Blob) => {
     const bytes = await image.bytes();
     const type = imageTypeOf(bytes);
-    if (!env.aiApiKey || !type) {
-      console.log("Slip: not read, because AI_API_KEY is empty");
-      return null;
-    }
-    const startedAt = Date.now();
-    console.log(`Slip: reading ${type}, ${Math.round(bytes.length / 1024)} KB`);
+    if (!env.aiApiKey || !type) return null;
     try {
-      const reading = await readSlipWithAi({ bytes, type });
-      const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
-      console.log(`Slip: ${describeReading(reading)} (${seconds}s)`);
-      return reading;
+      return await readSlipWithAi({ bytes, type });
     } catch (error) {
       // The message only: what the slip says must never reach the logs.
       console.error(error instanceof Error ? error.message : "A slip could not be read");
