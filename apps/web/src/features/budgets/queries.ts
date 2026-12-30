@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Budget } from "@/features/budgets/types";
-import { budgets as api } from "@/mock/server";
+import { budgets as api } from "@/api";
 
 /** null when no budget was ever set. */
 export const useBudget = (month: string) => useQuery({ queryKey: ["budgets", month], queryFn: () => api.get(month) });

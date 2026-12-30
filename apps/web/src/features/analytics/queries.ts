@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { AnalyticsPeriod } from "@/constants/analytics";
-import { analytics as api } from "@/mock/server";
+import { analytics as api } from "@/api";
 
 export const useMonthTotals = (month: string) =>
   useQuery({ queryKey: ["analytics", "month", month], queryFn: () => api.month(month) });

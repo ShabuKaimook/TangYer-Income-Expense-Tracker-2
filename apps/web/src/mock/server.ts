@@ -1,5 +1,7 @@
 import type { Account } from "@/features/accounts/types";
 import type { AnalyticsPeriod } from "@/constants/analytics";
+import { ApiError } from "@/api/errors";
+import { nameBar } from "@/features/analytics/bars";
 import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
 import type { Payee, PayeeInput } from "@/features/payees/types";
@@ -11,22 +13,11 @@ import { env } from "@/env";
 import { slipImage } from "@/dev/sample-data";
 import type { CategoryKind } from "@/constants/category";
 import { type Category, checkCategoryName } from "@/utils/categories";
-import { dayKey, daysBefore, formatDayLabel, formatMonth, formatMonthName, formatWeekday, fromDateInputs, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
+import { dayKey, daysBefore, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
 import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
 import { createData } from "@/mock/data";
 
-/**
- * Stands in for the Elysia API until phase 1 is built. Everything is kept in memory and resets on reload.
- * Only `features/<name>/queries.ts` may import this. Each function here becomes one HTTP call later.
- */
-export class ApiError extends Error {
-  constructor(
-    readonly code: "not_found" | "invalid" | "failed",
-    message: string = code,
-  ) {
-    super(message);
-  }
-}
+/** The sample data of `VITE_SAMPLE_DATA=true`. Everything is kept in memory and resets on reload. */
 
 const data = createData(new Date());
 const failing = new Set<string>();
@@ -192,25 +183,19 @@ export const analytics = {
   period: (period: AnalyticsPeriod) =>
     answer("analytics.period", (): PeriodTotals => {
       const now = new Date();
-      const bar = (key: string, label: string, name: string, items: Transaction[]) => ({
+      const bar = (key: string, items: Transaction[]) => ({
         items,
-        bar: { key, label, name, incomeSatang: sum(items, "income"), expenseSatang: sum(items, "expense") },
+        bar: nameBar(period, { key, incomeSatang: sum(items, "income"), expenseSatang: sum(items, "expense") }, now),
       });
+      const month = monthKey(now);
       const groups =
         period === "7d"
-          ? Array.from({ length: 7 }, (_, index) => {
-              const key = daysBefore(now, 6 - index);
-              return bar(key, formatWeekday(key), formatDayLabel(fromDateInputs(key, "12:00"), now), onDays(key, key));
-            })
+          ? Array.from({ length: 7 }, (_, index) => daysBefore(now, 6 - index)).map((key) => bar(key, onDays(key, key)))
           : period === "1m"
-            ? weeksOfMonth(monthKey(now)).map(({ key, from, to }) => {
-                const month = monthKey(now);
-                const label = `${from}-${to}`;
-                return bar(key, label, `${label} ${formatMonthName(month)}`, onDays(key, `${month}-${to.toString().padStart(2, "0")}`));
-              })
+            ? weeksOfMonth(month).map(({ key, to }) => bar(key, onDays(key, `${month}-${to.toString().padStart(2, "0")}`)))
             : recentMonths(now, monthCounts[period])
                 .reverse()
-                .map((month) => bar(month, formatMonthName(month), formatMonth(month), inMonth(month)));
+                .map((key) => bar(key, inMonth(key)));
       return { period, ...totalsOf(groups.flatMap(({ items }) => items)), bars: groups.map((group) => group.bar) };
     }),
 };

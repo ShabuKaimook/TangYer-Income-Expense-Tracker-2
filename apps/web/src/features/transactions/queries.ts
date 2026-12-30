@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import type { TransactionFilters } from "@/features/transactions/types";
 import { refreshMoney } from "@/utils/query";
 import type { TransactionInput } from "@/utils/transactions";
-import { transactions as api } from "@/mock/server";
+import { transactions as api } from "@/api";
 
 /** 30 at a time. Call `fetchNextPage` near the end of the list. */
 export const useTransactions = (filters: TransactionFilters) =>

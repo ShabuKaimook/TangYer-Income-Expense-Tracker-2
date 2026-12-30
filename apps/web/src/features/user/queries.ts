@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { user as api } from "@/mock/server";
+import { user as api } from "@/api";
 
 export const useUser = () => useQuery({ queryKey: ["user"], queryFn: api.get });
 

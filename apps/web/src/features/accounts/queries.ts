@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Account } from "@/features/accounts/types";
 import { refreshMoney } from "@/utils/query";
-import { accounts as api } from "@/mock/server";
+import { accounts as api } from "@/api";
 
 export const useAccounts = () => useQuery({ queryKey: ["accounts"], queryFn: api.list });
 

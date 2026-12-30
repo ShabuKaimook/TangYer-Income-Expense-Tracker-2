@@ -4,27 +4,29 @@ Private income and expense tracker that reads bank slips.
 
 You need [Bun](https://bun.sh) 1.4 or newer. Node and npm are not needed.
 
-## Run the web app
+## Run it
+
+Set up once:
 
 ```bash
 bun install
-bun run dev
-```
-
-- App: http://localhost:5173
-- Components: http://localhost:5173/dev (only while developing)
-
-## Run the API
-
-```bash
 cd apps/api
 cp .env.example .env
 bun run db:migrate
 bun run db:seed
+```
+
+Then start both from the main folder, each in its own terminal:
+
+```bash
+bun run dev:api
 bun run dev
 ```
 
+- App: http://localhost:5173. It sends `/api` to the API on port 3000.
 - API: http://localhost:3000/api/health
+- Components: http://localhost:5173/dev (only while developing)
+- To try the app without the API, set `VITE_SAMPLE_DATA=true` in `apps/web/.env`. Nothing is saved.
 - There is no login yet. Every request is the development user, and the API refuses to start in production.
 
 ### Choose a database
