@@ -4,6 +4,7 @@ import type { Account } from "@/features/accounts/types";
 import { nameBar } from "@/features/analytics/bars";
 import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
+import type { LoginMethod } from "@/features/login/types";
 import type { Payee } from "@/features/payees/types";
 import type { Slip } from "@/features/slips/types";
 import type { TransactionPage } from "@/features/transactions/types";
@@ -115,6 +116,27 @@ export const slips: typeof sample.slips = {
   },
 };
 
-export const user: Pick<typeof sample.user, "get"> = {
+export const user: typeof sample.user = {
   get: async () => (await api.get<User>("/me")).data,
+  updatePassword: async (currentPassword, newPassword) => {
+    await api.post("/auth/change-password", { currentPassword, newPassword, revokeOtherSessions: true });
+  },
+};
+
+export const login: typeof sample.login = {
+  method: async () => (await api.get<{ method: LoginMethod }>("/auth/method")).data.method,
+  signIn: async (email, password) => {
+    await api.post("/auth/sign-in/email", { email, password });
+  },
+  googleUrl: async (callbackURL) =>
+    (await api.post<{ url: string }>("/auth/sign-in/social", { provider: "google", callbackURL })).data.url,
+  requestLink: async (email, name) => {
+    await api.post("/auth/request-password-reset", { email, name });
+  },
+  setPassword: async (token, newPassword) => {
+    await api.post("/auth/reset-password", { token, newPassword });
+  },
+  signOut: async () => {
+    await api.post("/auth/sign-out", {});
+  },
 };

@@ -4,11 +4,10 @@ import { text } from "@/utils/text";
 
 const t = text.settingsPage.user;
 
-test("an email must look like one and be different from the current one", () => {
-  expect(checkEmail(" new@example.com ", "me@example.com")).toBeNull();
-  expect(checkEmail("new@example", "me@example.com")).toBe(t.emailInvalid);
-  expect(checkEmail("", "me@example.com")).toBe(t.emailInvalid);
-  expect(checkEmail("Me@Example.com", "me@example.com")).toBe(t.emailSame);
+test("an email must look like one", () => {
+  expect(checkEmail(" new@example.com ")).toBeNull();
+  expect(checkEmail("new@example")).toBe(t.emailInvalid);
+  expect(checkEmail("")).toBe(t.emailInvalid);
 });
 
 test("a new password needs 8 characters and the same confirmation", () => {

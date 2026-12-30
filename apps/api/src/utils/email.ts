@@ -5,7 +5,7 @@ export type PasswordLink = { email: string; url: string };
 export type SendPasswordLink = (link: PasswordLink) => Promise<void>;
 
 const message = (url: string) => ({
-  subject: "ตั้งรหัสผ่าน Slip Tracker",
+  subject: "ตั้งรหัสผ่าน TangYer",
   text: `เปิดลิงก์นี้เพื่อตั้งรหัสผ่านของคุณ ลิงก์ใช้ได้ 1 ชั่วโมงและใช้ได้ครั้งเดียว\n\n${url}\n\nถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้`,
   html: `<p>กดลิงก์นี้เพื่อตั้งรหัสผ่านของคุณ ลิงก์ใช้ได้ 1 ชั่วโมงและใช้ได้ครั้งเดียว</p>
 <p><a href="${url}">ตั้งรหัสผ่าน</a></p>

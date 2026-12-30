@@ -4,11 +4,15 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import type { Database } from "@/db/database";
 import { env } from "@/env";
 import type { DefaultCategoriesRepository } from "@/repositories/custom/default-categories.repository";
+import type { User } from "@/repositories/table/user.repository";
 import type { SendPasswordLink } from "@/utils/email";
 
 const DAY = 60 * 60 * 24;
+const NAME_MAX = 60;
 /** The router puts the address of the caller here. */
 export const CLIENT_IP_HEADER = "x-client-ip";
+
+type Session = { user: Pick<User, "id" | "name" | "email">; cookies: string[] };
 
 export type AuthOptions = {
   database: Database;
@@ -49,7 +53,7 @@ export const createAuth = ({
   const isAllowed = (email: string) => allowedEmails.includes(email.toLowerCase());
 
   const auth = betterAuth({
-    appName: "Slip Tracker",
+    appName: "TangYer",
     baseURL: env.appUrl,
     basePath: "/api/auth",
     secret: env.authSecret,
@@ -101,7 +105,9 @@ export const createAuth = ({
         if (path !== "/request-password-reset" || typeof email !== "string" || !isAllowed(email)) return;
         const { internalAdapter } = context;
         if (await internalAdapter.findUserByEmail(email.toLowerCase())) return;
-        const name = email.split("@")[0] ?? email;
+        // "Create account" sends a name too.
+        const written = typeof body.name === "string" ? body.name.trim().slice(0, NAME_MAX) : "";
+        const name = written || (email.split("@")[0] ?? email);
         await internalAdapter.createUser(
           { email: email.toLowerCase(), name, emailVerified: false },
           { method: "email-password" },
@@ -146,7 +152,7 @@ export const createAuth = ({
   });
 
   /** Who has this login cookie, or null. Checks the list each time, so removing an email works at once. */
-  const findSession = async (headers: Headers) => {
+  const findSession = async (headers: Headers): Promise<Session | null> => {
     const answer = await auth.api.getSession({ headers, returnHeaders: true });
     const user = answer.response?.user;
     if (!user || !isAllowed(user.email)) return null;

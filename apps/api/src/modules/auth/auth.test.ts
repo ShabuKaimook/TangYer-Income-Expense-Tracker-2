@@ -17,7 +17,7 @@ const openApp = (limitRequests = false) =>
   });
 const app = openApp();
 
-/** A browser: it keeps its cookie. `x-user-id: none` turns the development user off. */
+/** A browser: it keeps its cookie. */
 const createBrowser = (target = app) => {
   let cookie = "";
   return async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
@@ -25,7 +25,6 @@ const createBrowser = (target = app) => {
       new Request(`http://localhost:5173/api${path}`, {
         method,
         headers: {
-          "x-user-id": "none",
           origin: "http://localhost:5173",
           "content-type": "application/json",
           cookie,
@@ -68,6 +67,25 @@ test("an allowed person sets a password with the link, signs in, and gets the de
 
   expect((await browser("POST", "/auth/sign-out", {})).status).toBe(200);
   expect((await browser("GET", "/me")).status).toBe(401);
+});
+
+test("create account uses the name that was written", async () => {
+  const input = { email: "dad@example.com", name: "  พ่อ  " };
+  await createBrowser()("POST", "/auth/request-password-reset", input);
+  const [dad] = await database.db
+    .select()
+    .from(database.tables.users)
+    .where(eq(database.tables.users.email, input.email));
+  expect(dad?.name).toBe("พ่อ");
+  // Someone else cannot change it by asking again.
+  await createBrowser()("POST", "/auth/request-password-reset", { ...input, name: "X" });
+  const again = await database.db
+    .select()
+    .from(database.tables.users)
+    .where(eq(database.tables.users.email, input.email));
+  expect(again.map(({ name }) => name)).toEqual(["พ่อ"]);
+  await database.db.delete(database.tables.verifications);
+  await database.db.delete(database.tables.users).where(eq(database.tables.users.email, input.email));
 });
 
 test("a link works once, and only its hash is saved", async () => {
@@ -138,7 +156,7 @@ test("each person only sees their own data", async () => {
   await mom("POST", "/accounts", account);
   expect((await mom("GET", "/accounts")).body).toHaveLength(1);
   expect((await dad("GET", "/accounts")).body).toEqual([]);
-  // The header of the development user never wins over a login.
+  // Only the cookie counts. A caller cannot say who they are.
   expect((await dad("GET", "/me", undefined, { "x-user-id": ME })).body.email).toBe("dad@example.com");
 });
 
