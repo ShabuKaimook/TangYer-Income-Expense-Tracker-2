@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { parseTransactionSearch } from "@/features/transactions/filters";
 import { formatMonth, fromDateInputs, monthKey, shiftMonth, toDateInput, toTimeInput } from "@/utils/date";
-import { analytics, budgets, slips, transactions } from "@/mock/server";
+import { analytics, budgets, categories, slips, transactions } from "@/mock/server";
 
 const month = monthKey(new Date());
 
@@ -83,4 +83,15 @@ test("paging continues after the last row was deleted", async () => {
   const before = await transactions.list(filters, first.nextCursor, 5);
   await transactions.remove(first.items.at(-1)!.id);
   expect((await transactions.list(filters, first.nextCursor, 5)).items).toEqual(before.items);
+});
+
+test("a removed category gives its transactions to the first default one, and default ones never change", async () => {
+  const own = await categories.create({ kind: "expense", name: "Gym", icon: "gym", color: "teal" });
+  const input = { type: "expense", amountSatang: 500, categoryId: own.id, accountId: null, name: "x", note: null } as const;
+  const { id } = await transactions.create({ ...input, slipDate: fromDateInputs(`${month}-01`, "08:00") });
+  await categories.remove(own.id);
+  expect((await transactions.get(id)).category?.id).toBe("food");
+  expect((await categories.list()).some((item) => item.id === own.id)).toBe(false);
+  await expect(categories.remove("food")).rejects.toMatchObject({ code: "conflict" });
+  await expect(categories.update("food", { ...own, name: "New" })).rejects.toMatchObject({ code: "conflict" });
 });

@@ -67,7 +67,8 @@ const fromInput = (input: TransactionInput) => {
   const { categoryId, ...rest } = input;
   if (!Number.isInteger(input.amountSatang) || input.amountSatang <= 0) throw new ApiError("invalid");
   if (input.type !== "transfer" && categoryId === null) throw new ApiError("invalid");
-  const category = input.type === "transfer" || categoryId === null ? null : find(data.categories, categoryId);
+  const category: Category | null =
+    input.type === "transfer" || categoryId === null ? null : find(data.categories, categoryId);
   if (category && category.kind !== input.type) throw new ApiError("invalid");
   return { ...rest, category, bank: input.accountId ? find(data.accounts, input.accountId).bank : null };
 };
@@ -115,15 +116,28 @@ export const categories = {
   list: () => answer("categories.list", () => data.categories),
   create: (input: Omit<Category, "id">) =>
     answer("categories.create", () => {
-      const item = { ...checked(input), id: newId("c") };
+      const item = { ...checked(input), id: newId("c"), isDefault: false };
       data.categories.push(item);
       return item;
     }),
   update: (id: string, input: Omit<Category, "id">) =>
     answer("categories.update", () => {
+      if (find(data.categories, id).isDefault) throw new ApiError("conflict");
       const item = Object.assign(find(data.categories, id), checked(input, id));
       for (const entry of data.transactions) if (entry.category?.id === id) entry.category = item;
       return item;
+    }),
+  /** Its transactions and saved names get the first default category of the same type. */
+  remove: (id: string) =>
+    answer("categories.remove", () => {
+      const { kind, isDefault } = find(data.categories, id);
+      const target = data.categories.find((item) => item.isDefault && item.kind === kind);
+      if (isDefault || !target) throw new ApiError("conflict");
+      for (const entry of data.transactions) if (entry.category?.id === id) entry.category = target;
+      for (const entry of data.payees) if (entry.categoryId === id) entry.categoryId = target.id;
+      for (const budget of data.budgets)
+        budget.categories = budget.categories.filter(({ categoryId }) => categoryId !== id);
+      removeFrom(data.categories, id);
     }),
 };
 
