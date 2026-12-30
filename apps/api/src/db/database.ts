@@ -12,6 +12,7 @@ export type Tables = typeof tables;
  * The types come from SQLite. `postgres/index.ts` checks that its tables hold the same rows.
  */
 export type Database = {
+  dialect: "sqlite" | "postgres";
   db: Db;
   tables: Tables;
   /** All of them happen, or none. */

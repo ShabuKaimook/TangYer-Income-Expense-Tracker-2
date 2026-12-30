@@ -1,5 +1,5 @@
 import { Elysia } from "elysia";
-import type { Auth } from "@/utils/fake-auth";
+import type { Auth } from "@/utils/auth-middleware";
 import { imageBody } from "@/utils/schema";
 import type { TransactionHandler } from "@/modules/transaction/transaction.handler";
 import { listQuery, transactionBody } from "@/modules/transaction/transaction.schema";

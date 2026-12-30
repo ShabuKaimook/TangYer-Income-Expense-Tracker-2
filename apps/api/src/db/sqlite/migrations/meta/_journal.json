@@ -57,6 +57,13 @@
       "when": 1798581931356,
       "tag": "0007_remove_category",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798626395658,
+      "tag": "0008_login",
+      "breakpoints": true
     }
   ]
 }

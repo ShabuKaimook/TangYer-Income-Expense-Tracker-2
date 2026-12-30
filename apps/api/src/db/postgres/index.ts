@@ -31,7 +31,14 @@ export const fromPostgres = <Kind extends PgQueryResultHKT>(db: PgDatabase<Kind>
   const dayOf: Database["dayOf"] = (column) =>
     sql<string>`to_char(${column} at time zone 'Asia/Bangkok', 'YYYY-MM-DD')`;
 
-  return { db: asDb(db), tables: sameRows && (tables as unknown as Tables), runAll, dayOf, ...connection };
+  return {
+    dialect: "postgres",
+    db: asDb(db),
+    tables: sameRows && (tables as unknown as Tables),
+    runAll,
+    dayOf,
+    ...connection,
+  };
 };
 
 /** Any Postgres, such as Supabase or Neon. */

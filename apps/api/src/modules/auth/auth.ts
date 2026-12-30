@@ -1,0 +1,122 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import type { Database } from "@/db/database";
+import { env } from "@/env";
+import type { DefaultCategoriesRepository } from "@/repositories/custom/default-categories.repository";
+import type { SendPasswordLink } from "@/utils/email";
+
+const DAY = 60 * 60 * 24;
+/** The router puts the address of the caller here. */
+export const CLIENT_IP_HEADER = "x-client-ip";
+
+export type AuthOptions = {
+  database: Database;
+  defaultCategoriesRepository: DefaultCategoriesRepository;
+  sendPasswordLink: SendPasswordLink;
+  allowedEmails?: string[];
+  limitRequests?: boolean;
+};
+
+/**
+ * Login with an email and password. There is no sign-up: a person in `ALLOWED_EMAILS` asks for a link
+ * and sets a password with it. That proves the email is theirs. "Forgot password" is the same thing.
+ */
+export const createAuth = ({
+  database,
+  defaultCategoriesRepository,
+  sendPasswordLink,
+  allowedEmails = env.allowedEmails,
+  limitRequests = true,
+}: AuthOptions) => {
+  const { loginMethods, sessions, users, verifications } = database.tables;
+  const isAllowed = (email: string) => allowedEmails.includes(email.toLowerCase());
+
+  const auth = betterAuth({
+    appName: "Slip Tracker",
+    baseURL: env.appUrl,
+    basePath: "/api/auth",
+    secret: env.authSecret,
+    trustedOrigins: [env.appUrl],
+    database: drizzleAdapter(database.db, {
+      provider: database.dialect === "postgres" ? "pg" : "sqlite",
+      schema: { user: users, session: sessions, account: loginMethods, verification: verifications },
+    }),
+
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: 8,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, token }) => {
+        if (!isAllowed(user.email)) return;
+        // After the #, so the token never reaches a server log.
+        await sendPasswordLink({ email: user.email, url: `${env.appUrl}/set-password#token=${token}` });
+      },
+      onPasswordReset: async ({ user }) => {
+        const { internalAdapter } = await auth.$context;
+        await internalAdapter.updateUser(user.id, { emailVerified: true });
+      },
+    },
+    session: { expiresIn: 30 * DAY, updateAge: DAY },
+    verification: { storeIdentifier: "hashed" },
+
+    hooks: {
+      /** The first link of an allowed person also makes their user. */
+      before: createAuthMiddleware(async ({ path, body, context }) => {
+        const email: unknown = body?.email;
+        if (path !== "/request-password-reset" || typeof email !== "string" || !isAllowed(email)) return;
+        const { internalAdapter } = context;
+        if (await internalAdapter.findUserByEmail(email.toLowerCase())) return;
+        const name = email.split("@")[0] ?? email;
+        await internalAdapter.createUser(
+          { email: email.toLowerCase(), name, emailVerified: false },
+          { method: "email-password" },
+        );
+      }),
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          before: async ({ userId }) => {
+            const { internalAdapter } = await auth.$context;
+            const user = await internalAdapter.findUserById(userId);
+            if (!user || !isAllowed(user.email)) throw new APIError("FORBIDDEN", { code: "EMAIL_NOT_ALLOWED" });
+            await defaultCategoriesRepository.add(userId);
+          },
+        },
+      },
+    },
+
+    rateLimit: {
+      enabled: limitRequests,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 10 },
+        "/request-password-reset": { window: 60, max: 3 },
+      },
+    },
+    advanced: {
+      // Better Auth turns this check off in tests by itself. Other websites must never act for a user.
+      disableOriginCheck: false,
+      disableCSRFCheck: false,
+      database: { generateId: "uuid" },
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+      // The answer does not wait for the email, so its speed does not show which emails exist.
+      backgroundTasks: { handler: (task) => void task.catch(() => console.error("A login task failed")) },
+    },
+    logger: { level: "error" },
+  });
+
+  /** Who has this login cookie, or null. Checks the list each time, so removing an email works at once. */
+  const findSession = async (headers: Headers) => {
+    const answer = await auth.api.getSession({ headers, returnHeaders: true });
+    const user = answer.response?.user;
+    if (!user || !isAllowed(user.email)) return null;
+    // Set when the cookie is a day old, so people who use the app stay signed in.
+    return { user, cookies: answer.headers.getSetCookie() };
+  };
+
+  return { handler: auth.handler, api: auth.api, findSession };
+};
+
+export type LoginAuth = ReturnType<typeof createAuth>;

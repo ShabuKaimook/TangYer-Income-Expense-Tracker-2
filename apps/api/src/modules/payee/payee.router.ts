@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/utils/fake-auth";
+import type { Auth } from "@/utils/auth-middleware";
 import type { PayeeHandler } from "@/modules/payee/payee.handler";
 
 const body = t.Object({
