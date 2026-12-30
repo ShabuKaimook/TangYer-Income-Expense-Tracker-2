@@ -1,6 +1,6 @@
 import { Elysia, t } from "elysia";
 import { ANALYTICS_PERIODS } from "@/constants/analytics";
-import type { Auth } from "@/utils/fake-auth";
+import type { Auth } from "@/utils/auth-middleware";
 import { month } from "@/utils/schema";
 import type { AnalyticsHandler } from "@/modules/analytics/analytics.handler";
 

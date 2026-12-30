@@ -28,5 +28,5 @@ export const openSqlite = (url: string, authToken?: string): Database => {
 
   const close = async () => client.close();
 
-  return { db, tables, runAll, dayOf, migrate, close };
+  return { dialect: "sqlite", db, tables, runAll, dayOf, migrate, close };
 };

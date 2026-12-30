@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import type { Auth } from "@/utils/fake-auth";
+import type { Auth } from "@/utils/auth-middleware";
 import { month, satang } from "@/utils/schema";
 import type { BudgetHandler } from "@/modules/budget/budget.handler";
 

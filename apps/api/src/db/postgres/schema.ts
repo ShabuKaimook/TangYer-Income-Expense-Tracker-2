@@ -29,13 +29,74 @@ export const users = pgTable("users", {
   id: id(),
   name: text().notNull(),
   email: text().notNull().unique(),
+  /** True once the user opened a link from an email. */
+  emailVerified: boolean().notNull().default(false),
+  image: text(),
   createdAt: createdAt(),
+  updatedAt: time(),
 });
 
 const userId = () =>
   text()
     .notNull()
     .references(() => users.id);
+
+// The next three belong to Better Auth, so their columns have the names it expects.
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: id(),
+    userId: userId(),
+    token: text().notNull().unique(),
+    expiresAt: time().notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    createdAt: createdAt(),
+    updatedAt: time().notNull(),
+  },
+  (table) => [index("sessions_user").on(table.userId)],
+);
+
+/** How a user signs in. Not a bank account: those are in `accounts`. */
+export const loginMethods = pgTable(
+  "login_methods",
+  {
+    id: id(),
+    userId: userId(),
+    /** `credential` is an email and password. */
+    providerId: text().notNull(),
+    accountId: text().notNull(),
+    /** Only the hash. */
+    password: text(),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: time(),
+    refreshTokenExpiresAt: time(),
+    scope: text(),
+    createdAt: createdAt(),
+    updatedAt: time().notNull(),
+  },
+  (table) => [
+    index("login_methods_user").on(table.userId),
+    uniqueIndex("login_methods_provider_account").on(table.providerId, table.accountId),
+  ],
+);
+
+/** Links that were sent by email and not used yet. Only the hash of a link is saved. */
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: id(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: time().notNull(),
+    createdAt: createdAt(),
+    updatedAt: time().notNull(),
+  },
+  (table) => [index("verifications_identifier").on(table.identifier)],
+);
 
 export const accounts = pgTable(
   "accounts",

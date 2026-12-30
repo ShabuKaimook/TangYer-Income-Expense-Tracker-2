@@ -20,7 +20,34 @@ const loadEnv = () => {
     return port;
   };
 
+  const isProduction = process.env.NODE_ENV === "production";
+
+  /** Where people open the web app. Links in emails and the login cookie use it. */
+  const appUrl = new URL(read("APP_URL", "http://localhost:5173")).origin;
+  const isLocal = ["localhost", "127.0.0.1"].includes(new URL(appUrl).hostname);
+  /** Only on your own computer. It decides if the development user is allowed. */
+  const isDevelopment = isLocal && !isProduction;
+
+  const readAuthSecret = () => {
+    const secret = process.env.AUTH_SECRET || "";
+    if (secret.length >= 32) return secret;
+    if (isDevelopment && !secret) return "only-for-development-never-use-this-online";
+    throw new Error("AUTH_SECRET must have at least 32 characters. Make one with: openssl rand -base64 32");
+  };
+
+  const readEmails = () =>
+    (process.env.ALLOWED_EMAILS || "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+
   return {
+    appUrl,
+    authSecret: readAuthSecret(),
+    /** Only these people can sign in. */
+    allowedEmails: readEmails(),
+    resendApiKey: process.env.RESEND_API_KEY || undefined,
+    emailFrom: read("EMAIL_FROM", "Slip Tracker <onboarding@resend.dev>"),
     databaseUrl,
     databaseDialect: readDialect(),
     databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
@@ -29,7 +56,8 @@ const loadEnv = () => {
     /** Reads the slips. Without a key, every slip waits for the user to fill it in. */
     aiApiKey: process.env.AI_API_KEY || undefined,
     aiModel: read("AI_MODEL", DEFAULT_AI_MODEL),
-    isProduction: process.env.NODE_ENV === "production",
+    isProduction,
+    isDevelopment,
   };
 };
 

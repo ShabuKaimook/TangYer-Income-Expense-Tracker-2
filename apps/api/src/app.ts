@@ -1,7 +1,8 @@
 import { Elysia } from "elysia";
 import type { Database } from "@/db/database";
 import { AppError, statusOf } from "@/utils/errors";
-import { createFakeAuth } from "@/utils/fake-auth";
+import { createAuthMiddleware } from "@/utils/auth-middleware";
+import { createPasswordLinkSender } from "@/utils/email";
 import type { ImageStorage } from "@/utils/image-storage";
 import { createAccountHandler } from "@/modules/account/account.handler";
 import { createAccountRouter } from "@/modules/account/account.router";
@@ -9,6 +10,8 @@ import { createAccountService } from "@/modules/account/account.service";
 import { createAnalyticsHandler } from "@/modules/analytics/analytics.handler";
 import { createAnalyticsRouter } from "@/modules/analytics/analytics.router";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
+import { type AuthOptions, createAuth } from "@/modules/auth/auth";
+import { createAuthRouter } from "@/modules/auth/auth.router";
 import { createBudgetHandler } from "@/modules/budget/budget.handler";
 import { createBudgetRouter } from "@/modules/budget/budget.router";
 import { createBudgetService } from "@/modules/budget/budget.service";
@@ -32,6 +35,7 @@ import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.re
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
 import { createDayTotalRepository } from "@/repositories/custom/day-total.repository";
+import { createDefaultCategoriesRepository } from "@/repositories/custom/default-categories.repository";
 import { createPayeeWithCategoryRepository } from "@/repositories/custom/payee-with-category.repository";
 import { createRemoveCategoryRepository } from "@/repositories/custom/remove-category.repository";
 import { createSaveBudgetRepository } from "@/repositories/custom/save-budget.repository";
@@ -50,8 +54,11 @@ import { createUserRepository } from "@/repositories/table/user.repository";
 
 const errorBody = (code: string, message: string) => ({ error: { code, message } });
 
+/** Only tests change these. */
+type LoginOptions = Partial<Pick<AuthOptions, "sendPasswordLink" | "allowedEmails" | "limitRequests">>;
+
 /** Builds every module: repository, then service, then handler, then router. */
-export const createApp = (database: Database, imageStorage: ImageStorage) => {
+export const createApp = (database: Database, imageStorage: ImageStorage, loginOptions: LoginOptions = {}) => {
   const slipRepository = createSlipRepository(database);
 
   const userService = createUserService(createUserRepository(database));
@@ -90,7 +97,13 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
     categoryTotalRepository: createCategoryTotalRepository(database),
     categoryService,
   });
-  const auth = createFakeAuth(userService.find);
+  const loginAuth = createAuth({
+    database,
+    defaultCategoriesRepository: createDefaultCategoriesRepository(database),
+    sendPasswordLink: createPasswordLinkSender(),
+    ...loginOptions,
+  });
+  const auth = createAuthMiddleware({ findSession: loginAuth.findSession, findUser: userService.find });
 
   return new Elysia({ prefix: "/api" })
     .onError(({ code, error, status }) => {
@@ -103,6 +116,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage) => {
       return status(500, errorBody("failed", "Something went wrong"));
     })
     .get("/health", () => ({ ok: true }))
+    .use(createAuthRouter(loginAuth))
     .use(createUserRouter(auth, createUserHandler()))
     .use(createAccountRouter(auth, createAccountHandler(accountService)))
     .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))

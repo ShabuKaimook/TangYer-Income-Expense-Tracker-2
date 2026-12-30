@@ -27,7 +27,7 @@ bun run dev
 - API: http://localhost:3000/api/health
 - Components: http://localhost:5173/dev (only while developing)
 - To try the app without the API, set `VITE_SAMPLE_DATA=true` in `apps/web/.env`. Nothing is saved.
-- There is no login yet. Every request is the development user, and the API refuses to start in production.
+- The web app has no login page yet. On your own computer you are the development user.
 
 ### Choose a database
 
@@ -40,6 +40,22 @@ Set `DATABASE_URL` in `apps/api/.env`, then run `bun run db:migrate`. Nothing el
 | Postgres, Supabase, Neon | `postgres://user:password@host:5432/name` |
 
 Changing the URL later starts with an empty database. It does not move your data.
+
+### Login
+
+Nobody can sign up. In `apps/api/.env`, write who can use the app:
+
+```bash
+ALLOWED_EMAILS=you@example.com,mom@example.com
+```
+
+A person asks for a link with their email and sets a password with it. "Forgot password" works the same way.
+
+- **Emails** are sent with [Resend](https://resend.com). Set `RESEND_API_KEY`. To write to anyone but yourself, you also need your own domain in `EMAIL_FROM`.
+- **Without Resend**, print a link and send it yourself: `bun run auth:link mom@example.com`
+- **Online**, also set `NODE_ENV=production`, `APP_URL` and `AUTH_SECRET`.
+
+Removing an email from the list ends that person's access after a restart. Their data stays.
 
 ### Choose an AI model
 
