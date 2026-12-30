@@ -10,16 +10,24 @@ import { text } from "@/utils/text";
 
 const t = text.transactionForm;
 
-/** Goes to the list when the page was opened from a link and there is nothing to go back to. */
-export const useGoBack = () => {
+/** Goes to `fallback` when the page was opened from a link and there is nothing to go back to. */
+export const useGoBack = (fallback: "/" | "/review" = "/") => {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
-  return () => (canGoBack ? router.history.back() : void navigate({ to: "/", replace: true }));
+  return () => (canGoBack ? router.history.back() : void navigate({ to: fallback, replace: true }));
 };
 
-export const FormPage = ({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) => {
-  const goBack = useGoBack();
+type FormPageProps = {
+  title: string;
+  action?: ReactNode;
+  /** Where the back button goes when there is nothing to go back to. */
+  backTo?: "/" | "/review";
+  children: ReactNode;
+};
+
+export const FormPage = ({ title, action, backTo, children }: FormPageProps) => {
+  const goBack = useGoBack(backTo);
   return (
     <Page band="xs">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">

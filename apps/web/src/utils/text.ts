@@ -111,10 +111,21 @@ export const text = {
     goToReview: "ไปตรวจสอบ",
   },
 
+  pendingPage: {
+    title: "รอตรวจสอบ",
+    count: (count: number) => `${count} สลิป`,
+    noName: "ไม่มีชื่อ",
+    uploadedOn: (date: string) => `อัปโหลด ${date}`,
+    unread: (parts: string) => `อ่านไม่ได้: ${parts}`,
+    parts: { amount: "จำนวนเงิน", date: "วันที่", type: "ประเภท" },
+    empty: "ไม่มีสลิปรอตรวจสอบ",
+    emptyHelp: "สลิปที่อัปโหลดจะมารอให้ตรวจที่นี่ก่อนนับยอด",
+    toTransactions: "ไปหน้ารายการ",
+  },
+
   transactionForm: {
     editTitle: "แก้ไขรายการ",
-    reviewTitle: "รอตรวจสอบ",
-    left: (count: number) => `เหลือ ${count} สลิป`,
+    reviewSlipTitle: "ตรวจสลิป",
     save: "บันทึก",
     saveSlip: "ยืนยันและบันทึก",
     saving: "กำลังบันทึก",
@@ -159,10 +170,9 @@ export const text = {
     retry: "ลองอีกครั้ง",
     notFound: "ไม่พบรายการนี้",
     notFoundHelp: "รายการอาจถูกลบไปแล้ว",
-    allDone: "ตรวจครบทุกสลิปแล้ว",
-    allDoneHelp: "สลิปที่ยืนยันแล้วอยู่ในหน้ารายการ",
-    nothingToReview: "ไม่มีสลิปรอตรวจสอบ",
-    nothingToReviewHelp: "ถ้ามีสลิปที่อ่านไม่ชัด จะมารอให้ตรวจที่นี่",
+    slipNotFound: "ไม่พบสลิปนี้",
+    slipNotFoundHelp: "สลิปอาจยืนยันไปแล้ว",
+    toReviewList: "ดูสลิปที่รอตรวจสอบ",
     toTransactions: "ไปหน้ารายการ",
   },
 

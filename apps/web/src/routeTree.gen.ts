@@ -13,7 +13,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/_login'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
 import { Route as LoginCreateAccountRouteImport } from './routes/_login/create-account'
 import { Route as LoginForgotPasswordRouteImport } from './routes/_login/forgot-password'
@@ -21,6 +20,8 @@ import { Route as LoginLoginRouteImport } from './routes/_login/login'
 import { Route as LoginSetPasswordRouteImport } from './routes/_login/set-password'
 import { Route as AppCategoriesIndexRouteImport } from './routes/_app/categories.index'
 import { Route as AppCategoriesBudgetRouteImport } from './routes/_app/categories.budget'
+import { Route as AppReviewIndexRouteImport } from './routes/_app/review.index'
+import { Route as AppReviewSlipIdRouteImport } from './routes/_app/review.$slipId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings.account'
 import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings.accounts'
@@ -47,11 +48,6 @@ const DevRoute = DevRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppReviewRoute = AppReviewRouteImport.update({
-  id: '/review',
-  path: '/review',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSummaryRoute = AppSummaryRouteImport.update({
@@ -87,6 +83,16 @@ const AppCategoriesIndexRoute = AppCategoriesIndexRouteImport.update({
 const AppCategoriesBudgetRoute = AppCategoriesBudgetRouteImport.update({
   id: '/categories/budget',
   path: '/categories/budget',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReviewIndexRoute = AppReviewIndexRouteImport.update({
+  id: '/review/',
+  path: '/review/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReviewSlipIdRoute = AppReviewSlipIdRouteImport.update({
+  id: '/review/$slipId',
+  path: '/review/$slipId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
@@ -138,13 +144,13 @@ const AppTransactionsNewRoute = AppTransactionsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/dev': typeof DevRoute
-  '/review': typeof AppReviewRoute
   '/summary': typeof AppSummaryRoute
   '/create-account': typeof LoginCreateAccountRoute
   '/forgot-password': typeof LoginForgotPasswordRoute
   '/login': typeof LoginLoginRoute
   '/set-password': typeof LoginSetPasswordRoute
   '/categories/budget': typeof AppCategoriesBudgetRoute
+  '/review/$slipId': typeof AppReviewSlipIdRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
@@ -154,18 +160,19 @@ export interface FileRoutesByFullPath {
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/transactions/new': typeof AppTransactionsNewRoute
   '/categories/': typeof AppCategoriesIndexRoute
+  '/review/': typeof AppReviewIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/dev': typeof DevRoute
-  '/review': typeof AppReviewRoute
   '/summary': typeof AppSummaryRoute
   '/create-account': typeof LoginCreateAccountRoute
   '/forgot-password': typeof LoginForgotPasswordRoute
   '/login': typeof LoginLoginRoute
   '/set-password': typeof LoginSetPasswordRoute
   '/categories/budget': typeof AppCategoriesBudgetRoute
+  '/review/$slipId': typeof AppReviewSlipIdRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/transactions/new': typeof AppTransactionsNewRoute
   '/categories': typeof AppCategoriesIndexRoute
+  '/review': typeof AppReviewIndexRoute
   '/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -182,7 +190,6 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_login': typeof LoginRouteWithChildren
   '/dev': typeof DevRoute
-  '/_app/review': typeof AppReviewRoute
   '/_app/summary': typeof AppSummaryRoute
   '/_login/create-account': typeof LoginCreateAccountRoute
   '/_login/forgot-password': typeof LoginForgotPasswordRoute
@@ -190,6 +197,7 @@ export interface FileRoutesById {
   '/_login/set-password': typeof LoginSetPasswordRoute
   '/_app/': typeof AppIndexRoute
   '/_app/categories/budget': typeof AppCategoriesBudgetRoute
+  '/_app/review/$slipId': typeof AppReviewSlipIdRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/accounts': typeof AppSettingsAccountsRoute
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/_app/transactions/$id': typeof AppTransactionsIdRoute
   '/_app/transactions/new': typeof AppTransactionsNewRoute
   '/_app/categories/': typeof AppCategoriesIndexRoute
+  '/_app/review/': typeof AppReviewIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -206,13 +215,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dev'
-    | '/review'
     | '/summary'
     | '/create-account'
     | '/forgot-password'
     | '/login'
     | '/set-password'
     | '/categories/budget'
+    | '/review/$slipId'
     | '/settings/account'
     | '/settings/accounts'
     | '/settings/categories'
@@ -222,18 +231,19 @@ export interface FileRouteTypes {
     | '/transactions/$id'
     | '/transactions/new'
     | '/categories/'
+    | '/review/'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/dev'
-    | '/review'
     | '/summary'
     | '/create-account'
     | '/forgot-password'
     | '/login'
     | '/set-password'
     | '/categories/budget'
+    | '/review/$slipId'
     | '/settings/account'
     | '/settings/accounts'
     | '/settings/categories'
@@ -243,13 +253,13 @@ export interface FileRouteTypes {
     | '/transactions/$id'
     | '/transactions/new'
     | '/categories'
+    | '/review'
     | '/settings'
   id:
     | '__root__'
     | '/_app'
     | '/_login'
     | '/dev'
-    | '/_app/review'
     | '/_app/summary'
     | '/_login/create-account'
     | '/_login/forgot-password'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/_login/set-password'
     | '/_app/'
     | '/_app/categories/budget'
+    | '/_app/review/$slipId'
     | '/_app/settings/account'
     | '/_app/settings/accounts'
     | '/_app/settings/categories'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/_app/transactions/$id'
     | '/_app/transactions/new'
     | '/_app/categories/'
+    | '/_app/review/'
     | '/_app/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -303,13 +315,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/review': {
-      id: '/_app/review'
-      path: '/review'
-      fullPath: '/review'
-      preLoaderRoute: typeof AppReviewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/summary': {
@@ -359,6 +364,20 @@ declare module '@tanstack/react-router' {
       path: '/categories/budget'
       fullPath: '/categories/budget'
       preLoaderRoute: typeof AppCategoriesBudgetRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/review/': {
+      id: '/_app/review/'
+      path: '/review'
+      fullPath: '/review/'
+      preLoaderRoute: typeof AppReviewIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/review/$slipId': {
+      id: '/_app/review/$slipId'
+      path: '/review/$slipId'
+      fullPath: '/review/$slipId'
+      preLoaderRoute: typeof AppReviewSlipIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/': {
@@ -428,10 +447,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppReviewRoute: typeof AppReviewRoute
   AppSummaryRoute: typeof AppSummaryRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCategoriesBudgetRoute: typeof AppCategoriesBudgetRoute
+  AppReviewSlipIdRoute: typeof AppReviewSlipIdRoute
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsAccountsRoute: typeof AppSettingsAccountsRoute
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
@@ -441,14 +460,15 @@ interface AppRouteChildren {
   AppTransactionsIdRoute: typeof AppTransactionsIdRoute
   AppTransactionsNewRoute: typeof AppTransactionsNewRoute
   AppCategoriesIndexRoute: typeof AppCategoriesIndexRoute
+  AppReviewIndexRoute: typeof AppReviewIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppReviewRoute: AppReviewRoute,
   AppSummaryRoute: AppSummaryRoute,
   AppIndexRoute: AppIndexRoute,
   AppCategoriesBudgetRoute: AppCategoriesBudgetRoute,
+  AppReviewSlipIdRoute: AppReviewSlipIdRoute,
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsAccountsRoute: AppSettingsAccountsRoute,
   AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
@@ -458,6 +478,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTransactionsIdRoute: AppTransactionsIdRoute,
   AppTransactionsNewRoute: AppTransactionsNewRoute,
   AppCategoriesIndexRoute: AppCategoriesIndexRoute,
+  AppReviewIndexRoute: AppReviewIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
