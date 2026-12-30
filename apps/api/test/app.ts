@@ -4,14 +4,13 @@ import { join } from "node:path";
 import { afterAll } from "bun:test";
 import { env } from "@/env";
 import { createApp } from "@/app";
-import { seedDatabase } from "@/db/seed";
+import type { LoginAuth } from "@/modules/auth/auth";
+import { createUserRepository } from "@/repositories/table/user.repository";
 import { createDiskStorage } from "@/utils/image-storage";
-import { FAKE_USER_ID } from "@/utils/auth-middleware";
 import { openTestDatabase } from "./database";
+import { addTestUsers, ME } from "./seed";
 
-export const ME = FAKE_USER_ID;
-/** A second user, to test that nobody reads or changes the data of others. */
-export const OTHER = "00000000-0000-4000-8000-000000000002";
+export { ME, OTHER } from "./seed";
 
 /** A real database in a temporary folder, with two users. */
 export const createTestApp = async ({ aiBaseUrl = "" } = {}) => {
@@ -25,9 +24,13 @@ export const createTestApp = async ({ aiBaseUrl = "" } = {}) => {
     rmSync(folder, { recursive: true, force: true });
   });
   await database.migrate();
-  await seedDatabase(database);
-  await database.db.insert(database.tables.users).values({ id: OTHER, name: "Other", email: "other@example.com" });
-  const app = createApp(database, createDiskStorage(join(folder, "images")), { google: null });
+  await addTestUsers(database);
+  // Tests say who they are with a header, so they do not have to sign in. `auth.test.ts` tests the real login.
+  const findSession: LoginAuth["findSession"] = async (headers) => {
+    const user = await createUserRepository(database).find(headers.get("x-user-id") ?? "");
+    return user ? { user, cookies: [] } : null;
+  };
+  const app = createApp(database, createDiskStorage(join(folder, "images")), { google: null, findSession });
 
   const call = async (method: string, path: string, body?: unknown, userId = ME) => {
     const response = await app.handle(

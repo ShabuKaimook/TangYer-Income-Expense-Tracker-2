@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import { createTestApp, ME, OTHER } from "../../../test/app";
 
-const { app, call } = await createTestApp();
+const { call } = await createTestApp();
 
-test("uses the development user unless a header names another", async () => {
-  const response = await app.handle(new Request("http://test/api/me"));
-  expect(await response.json()).toEqual({ name: "Dev", email: "dev@example.com" });
+test("answers who is signed in, and 401 for nobody", async () => {
+  expect(await call("GET", "/me")).toEqual({ status: 200, body: { name: "Dev", email: "dev@example.com" } });
   expect((await call("GET", "/me", undefined, OTHER)).body.name).toBe("Other");
+  expect((await call("GET", "/me", undefined, "nobody")).status).toBe(401);
 });
 
 test("refuses a user that does not exist", async () => {

@@ -10,10 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/_login'
 import { Route as DevRouteImport } from './routes/dev'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
+import { Route as LoginCreateAccountRouteImport } from './routes/_login/create-account'
+import { Route as LoginForgotPasswordRouteImport } from './routes/_login/forgot-password'
+import { Route as LoginLoginRouteImport } from './routes/_login/login'
+import { Route as LoginSetPasswordRouteImport } from './routes/_login/set-password'
 import { Route as AppCategoriesIndexRouteImport } from './routes/_app/categories.index'
 import { Route as AppCategoriesBudgetRouteImport } from './routes/_app/categories.budget'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings.index'
@@ -28,6 +33,10 @@ import { Route as AppTransactionsNewRouteImport } from './routes/_app/transactio
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/_login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevRoute = DevRouteImport.update({
@@ -49,6 +58,26 @@ const AppSummaryRoute = AppSummaryRouteImport.update({
   id: '/summary',
   path: '/summary',
   getParentRoute: () => AppRoute,
+} as any)
+const LoginCreateAccountRoute = LoginCreateAccountRouteImport.update({
+  id: '/create-account',
+  path: '/create-account',
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginForgotPasswordRoute = LoginForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginLoginRoute = LoginLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginSetPasswordRoute = LoginSetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => LoginRoute,
 } as any)
 const AppCategoriesIndexRoute = AppCategoriesIndexRouteImport.update({
   id: '/categories/',
@@ -111,6 +140,10 @@ export interface FileRoutesByFullPath {
   '/dev': typeof DevRoute
   '/review': typeof AppReviewRoute
   '/summary': typeof AppSummaryRoute
+  '/create-account': typeof LoginCreateAccountRoute
+  '/forgot-password': typeof LoginForgotPasswordRoute
+  '/login': typeof LoginLoginRoute
+  '/set-password': typeof LoginSetPasswordRoute
   '/categories/budget': typeof AppCategoriesBudgetRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
@@ -124,10 +157,14 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof AppIndexRoute
   '/dev': typeof DevRoute
   '/review': typeof AppReviewRoute
   '/summary': typeof AppSummaryRoute
-  '/': typeof AppIndexRoute
+  '/create-account': typeof LoginCreateAccountRoute
+  '/forgot-password': typeof LoginForgotPasswordRoute
+  '/login': typeof LoginLoginRoute
+  '/set-password': typeof LoginSetPasswordRoute
   '/categories/budget': typeof AppCategoriesBudgetRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
@@ -143,9 +180,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_login': typeof LoginRouteWithChildren
   '/dev': typeof DevRoute
   '/_app/review': typeof AppReviewRoute
   '/_app/summary': typeof AppSummaryRoute
+  '/_login/create-account': typeof LoginCreateAccountRoute
+  '/_login/forgot-password': typeof LoginForgotPasswordRoute
+  '/_login/login': typeof LoginLoginRoute
+  '/_login/set-password': typeof LoginSetPasswordRoute
   '/_app/': typeof AppIndexRoute
   '/_app/categories/budget': typeof AppCategoriesBudgetRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
@@ -166,6 +208,10 @@ export interface FileRouteTypes {
     | '/dev'
     | '/review'
     | '/summary'
+    | '/create-account'
+    | '/forgot-password'
+    | '/login'
+    | '/set-password'
     | '/categories/budget'
     | '/settings/account'
     | '/settings/accounts'
@@ -179,10 +225,14 @@ export interface FileRouteTypes {
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/dev'
     | '/review'
     | '/summary'
-    | '/'
+    | '/create-account'
+    | '/forgot-password'
+    | '/login'
+    | '/set-password'
     | '/categories/budget'
     | '/settings/account'
     | '/settings/accounts'
@@ -197,9 +247,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/_login'
     | '/dev'
     | '/_app/review'
     | '/_app/summary'
+    | '/_login/create-account'
+    | '/_login/forgot-password'
+    | '/_login/login'
+    | '/_login/set-password'
     | '/_app/'
     | '/_app/categories/budget'
     | '/_app/settings/account'
@@ -216,6 +271,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRouteWithChildren
   DevRoute: typeof DevRoute
 }
 
@@ -226,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_login': {
+      id: '/_login'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev': {
@@ -255,6 +318,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/summary'
       preLoaderRoute: typeof AppSummaryRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_login/create-account': {
+      id: '/_login/create-account'
+      path: '/create-account'
+      fullPath: '/create-account'
+      preLoaderRoute: typeof LoginCreateAccountRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    '/_login/forgot-password': {
+      id: '/_login/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof LoginForgotPasswordRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    '/_login/login': {
+      id: '/_login/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginLoginRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    '/_login/set-password': {
+      id: '/_login/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof LoginSetPasswordRouteImport
+      parentRoute: typeof LoginRoute
     }
     '/_app/categories/': {
       id: '/_app/categories/'
@@ -372,8 +463,25 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface LoginRouteChildren {
+  LoginCreateAccountRoute: typeof LoginCreateAccountRoute
+  LoginForgotPasswordRoute: typeof LoginForgotPasswordRoute
+  LoginLoginRoute: typeof LoginLoginRoute
+  LoginSetPasswordRoute: typeof LoginSetPasswordRoute
+}
+
+const LoginRouteChildren: LoginRouteChildren = {
+  LoginCreateAccountRoute: LoginCreateAccountRoute,
+  LoginForgotPasswordRoute: LoginForgotPasswordRoute,
+  LoginLoginRoute: LoginLoginRoute,
+  LoginSetPasswordRoute: LoginSetPasswordRoute,
+}
+
+const LoginRouteWithChildren = LoginRoute._addFileChildren(LoginRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRouteWithChildren,
   DevRoute: DevRoute,
 }
 export const routeTree = rootRouteImport

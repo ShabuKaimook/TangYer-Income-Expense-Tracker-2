@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { seedDatabase } from "@/db/seed";
-import { createTestApp, OTHER } from "../../../test/app";
+import { createDefaultCategoriesRepository } from "@/repositories/custom/default-categories.repository";
+import { createTestApp, ME, OTHER } from "../../../test/app";
 
 const { database, call } = await createTestApp();
 const pets = { kind: "expense", name: "สัตว์เลี้ยง", icon: "pet", color: "teal" };
 
 test("a user starts with the default categories, once", async () => {
-  await seedDatabase(database);
+  await createDefaultCategoriesRepository(database).add(ME);
   const { body } = await call("GET", "/categories");
   expect(body).toHaveLength(8);
   expect(body[0]).toEqual({

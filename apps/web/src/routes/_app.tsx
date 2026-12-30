@@ -1,7 +1,9 @@
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav, SideNav } from "@/components/shared/app-nav";
+import { ApiError } from "@/api/errors";
 import { AddSheet } from "@/features/slips/add-sheet";
+import { userQuery } from "@/features/user/queries";
 
 const AppLayout = () => {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -26,4 +28,15 @@ const AppLayout = () => {
   );
 };
 
-export const Route = createFileRoute("/_app")({ component: AppLayout });
+export const Route = createFileRoute("/_app")({
+  beforeLoad: async ({ context, location }) => {
+    try {
+      await context.queryClient.ensureQueryData(userQuery);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "unauthorized")
+        throw redirect({ to: "/login", search: { from: location.href === "/" ? undefined : location.href }, replace: true });
+      // Anything else, such as no internet: open the page, which shows its own message.
+    }
+  },
+  component: AppLayout,
+});

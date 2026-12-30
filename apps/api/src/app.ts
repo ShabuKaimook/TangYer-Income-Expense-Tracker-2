@@ -10,7 +10,7 @@ import { createAccountService } from "@/modules/account/account.service";
 import { createAnalyticsHandler } from "@/modules/analytics/analytics.handler";
 import { createAnalyticsRouter } from "@/modules/analytics/analytics.router";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
-import { type AuthOptions, createAuth } from "@/modules/auth/auth";
+import { type AuthOptions, createAuth, type LoginAuth } from "@/modules/auth/auth";
 import { createAuthRouter } from "@/modules/auth/auth.router";
 import { createBudgetHandler } from "@/modules/budget/budget.handler";
 import { createBudgetRouter } from "@/modules/budget/budget.router";
@@ -31,7 +31,6 @@ import { createTransactionRouter } from "@/modules/transaction/transaction.route
 import { createTransactionService } from "@/modules/transaction/transaction.service";
 import { createUserHandler } from "@/modules/user/user.handler";
 import { createUserRouter } from "@/modules/user/user.router";
-import { createUserService } from "@/modules/user/user.service";
 import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.repository";
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
@@ -51,18 +50,22 @@ import { createCategoryRepository } from "@/repositories/table/category.reposito
 import { createPayeeRepository } from "@/repositories/table/payee.repository";
 import { createSlipRepository } from "@/repositories/table/slip.repository";
 import { createTransactionRepository } from "@/repositories/table/transaction.repository";
-import { createUserRepository } from "@/repositories/table/user.repository";
 
 const errorBody = (code: string, message: string) => ({ error: { code, message } });
 
 /** Only tests change these. */
-type LoginOptions = Partial<Pick<AuthOptions, "google" | "sendPasswordLink" | "allowedEmails" | "limitRequests">>;
+type LoginOptions = Partial<Pick<AuthOptions, "google" | "sendPasswordLink" | "allowedEmails" | "limitRequests">> & {
+  findSession?: LoginAuth["findSession"];
+};
 
 /** Builds every module: repository, then service, then handler, then router. */
-export const createApp = (database: Database, imageStorage: ImageStorage, loginOptions: LoginOptions = {}) => {
+export const createApp = (
+  database: Database,
+  imageStorage: ImageStorage,
+  { findSession, ...loginOptions }: LoginOptions = {},
+) => {
   const slipRepository = createSlipRepository(database);
 
-  const userService = createUserService(createUserRepository(database));
   const accountService = createAccountService(createAccountRepository(database));
   const categoryService = createCategoryService({
     categoryRepository: createCategoryRepository(database),
@@ -110,7 +113,7 @@ export const createApp = (database: Database, imageStorage: ImageStorage, loginO
     sendPasswordLink: createPasswordLinkSender(),
     ...loginOptions,
   });
-  const auth = createAuthMiddleware({ findSession: loginAuth.findSession, findUser: userService.find });
+  const auth = createAuthMiddleware(findSession ?? loginAuth.findSession);
 
   return new Elysia({ prefix: "/api" })
     .onError(({ code, error, status }) => {

@@ -1,16 +1,16 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { KeyRound, Landmark, LayoutGrid, LogOut, Store, Tag, Upload } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Page, PageHeader, SectionLabel } from "@/components/shared/page";
 import { SettingsRow } from "@/components/shared/settings-row";
-import { Sheet } from "@/components/shared/sheet";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAccounts } from "@/features/accounts/queries";
 import type { Account } from "@/features/accounts/types";
 import { useCategories } from "@/features/categories/queries";
 import { usePayees } from "@/features/payees/queries";
-import { LoadError } from "@/features/settings/messages";
+import { clearUserData, useSignOut } from "@/features/login/queries";
+import { LoadError, SaveError } from "@/features/settings/messages";
 import { RowSkeleton } from "@/features/settings/row-skeleton";
 import { connectionDetail } from "@/features/tokens/last-use";
 import { useTokens } from "@/features/tokens/queries";
@@ -46,7 +46,15 @@ export const SettingsMenu = () => {
   const payees = usePayees();
   const tokens = useTokens();
   const user = useUser();
-  const [signOutOpen, setSignOutOpen] = useState(false);
+  const client = useQueryClient();
+  const signOut = useSignOut();
+
+  const leave = async () => {
+    // First to the login page, so no page asks for the data that is removed here.
+    client.removeQueries({ queryKey: ["user"] });
+    await navigate({ to: "/login", search: {}, replace: true });
+    clearUserData(client);
+  };
 
   const failed = [accounts, categories, payees, tokens, user].filter(({ data, isError }) => isError && !data);
   const now = new Date();
@@ -106,21 +114,13 @@ export const SettingsMenu = () => {
             detail={user.data?.email ?? t.detailFailed}
             onClick={() => navigate({ to: "/settings/account" })}
           />
-          <SettingsRow icon={LogOut} label={t.signOut} destructive onClick={() => setSignOutOpen(true)} />
+          <SettingsRow icon={LogOut} label={t.signOut} destructive onClick={() => {
+              if (!signOut.isPending) signOut.mutate(undefined, { onSuccess: leave });
+            }}
+          />
         </Group>
+        {signOut.isError && <SaveError>{t.signOutFailed}</SaveError>}
       </div>
-
-      <Sheet
-        open={signOutOpen}
-        onOpenChange={setSignOutOpen}
-        title={t.signOutTitle}
-        description={t.signOutDescription}
-        footer={
-          <Button block onClick={() => setSignOutOpen(false)}>
-            {t.understood}
-          </Button>
-        }
-      />
     </Page>
   );
 };

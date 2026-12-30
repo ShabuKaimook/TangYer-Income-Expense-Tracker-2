@@ -53,7 +53,7 @@ export const BottomNav = ({ onAdd }: NavProps) => {
 export const SideNav = ({ onAdd }: NavProps) => {
   return (
     <nav aria-label={text.nav.label} className="flex h-full w-60 flex-col gap-1 bg-card p-4 shadow-card">
-      <p className="px-3 pt-2 pb-5 text-xl font-semibold">Slip Tracker</p>
+      <p className="px-3 pt-2 pb-5 text-xl font-semibold">{text.appName}</p>
       {links.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
