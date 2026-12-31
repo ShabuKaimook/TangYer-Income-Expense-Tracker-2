@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChartColumn, LayoutGrid, List, Plus, SlidersHorizontal } from "lucide-react";
+import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { text } from "@/utils/text";
 
@@ -53,7 +54,7 @@ export const BottomNav = ({ onAdd }: NavProps) => {
 export const SideNav = ({ onAdd }: NavProps) => {
   return (
     <nav aria-label={text.nav.label} className="flex h-full w-60 flex-col gap-1 bg-card p-4 shadow-card">
-      <p className="px-3 pt-2 pb-5 text-xl font-semibold">{text.appName}</p>
+      <Logo className="mx-3 mt-2 mb-5 h-9 self-start" />
       {links.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
