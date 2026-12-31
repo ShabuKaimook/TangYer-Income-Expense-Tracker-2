@@ -12,6 +12,8 @@ import { createAnalyticsRouter } from "@/modules/analytics/analytics.router";
 import { createAnalyticsService } from "@/modules/analytics/analytics.service";
 import { type AuthOptions, createAuth, type LoginAuth } from "@/modules/auth/auth";
 import { createAuthRouter } from "@/modules/auth/auth.router";
+import { createBankHandler } from "@/modules/bank/bank.handler";
+import { createBankRouter } from "@/modules/bank/bank.router";
 import { createBudgetHandler } from "@/modules/budget/budget.handler";
 import { createBudgetRouter } from "@/modules/budget/budget.router";
 import { createBudgetService } from "@/modules/budget/budget.service";
@@ -127,6 +129,7 @@ export const createApp = (
     .use(createAuthRouter(loginAuth))
     .use(createUserRouter(auth, createUserHandler()))
     .use(createAccountRouter(auth, createAccountHandler(accountService)))
+    .use(createBankRouter(auth, createBankHandler()))
     .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))
     .use(createTransactionRouter(auth, createTransactionHandler(transactionService)))
     .use(createBudgetRouter(auth, createBudgetHandler(budgetService)))

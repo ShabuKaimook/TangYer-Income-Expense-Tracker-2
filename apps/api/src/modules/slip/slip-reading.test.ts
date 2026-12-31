@@ -108,6 +108,25 @@ test("the accounts of another user do not count, and an account added later does
   expect((await find()).draft.type).toBe("expense");
 });
 
+test("the same image is an expense for the sender and income for the receiver", async () => {
+  // OTHER is the receiver: their account is the other side of the same slip.
+  await call("POST", "/accounts", { bank: "TTB", accountMasked: "xxx-x-x7777-x", accountName: "Family" }, OTHER);
+  answer = says(slip({ receiver: { name: "ครอบครัว", bank: "TTB", account: "xxx-x-x7777-x" } }));
+  const shared = new Blob([new Uint8Array([...PNG, 200, 200])]);
+  const draftOf = async (userId?: string) => {
+    const { status, body } = await upload("POST", "/slips", shared, userId);
+    expect(status).toBe(200);
+    const slips = (await call("GET", "/slips?status=needs_review", undefined, userId)).body;
+    return slips.find(({ id }: { id: string }) => id === body.slipId).draft;
+  };
+  // OTHER also got the sender's number in an earlier test, so it is removed first.
+  for (const { id, bank } of (await call("GET", "/accounts", undefined, OTHER)).body)
+    if (bank === "KBANK") await call("DELETE", `/accounts/${id}`, undefined, OTHER);
+
+  expect(await draftOf()).toMatchObject({ type: "expense", name: "ครอบครัว", accountId: mine });
+  expect(await draftOf(OTHER)).toMatchObject({ type: "income", name: "ฉัน" });
+});
+
 test("what the AI could not read stays empty", async () => {
   answer = says("```json\n" + slip({ amount: null, time: null }) + "\n```");
   expect(await read()).toMatchObject({ missing: ["amount", "date"], draft: { type: "expense", slipDate: null } });

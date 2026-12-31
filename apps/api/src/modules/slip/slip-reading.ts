@@ -1,7 +1,7 @@
 /** One side of a transfer, as the slip shows it. */
 export type SlipParty = {
   name: string | null;
-  /** A code from `BANKS`. */
+  /** A code from `env.banks`. */
   bank: string | null;
   /** Only the digits the slip shows, such as `xxx-x-x1234-x`. */
   accountMasked: string | null;

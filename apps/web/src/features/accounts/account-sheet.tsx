@@ -6,7 +6,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { bankOptions } from "@/features/accounts/banks";
 import { checkMaskedNumber, cleanMaskedNumber } from "@/features/accounts/masked-number";
-import type { Account } from "@/features/accounts/types";
+import type { Account, Bank } from "@/features/accounts/types";
 import { SaveError } from "@/features/settings/messages";
 import { text } from "@/utils/text";
 
@@ -15,9 +15,15 @@ type AccountValues = Omit<Account, "id">;
 const t = text.settingsPage.accounts;
 const blank: AccountValues = { bank: "", accountMasked: "", accountName: "" };
 
-type AccountFormProps = { id: string; initial: AccountValues; failed: boolean; onSubmit: (values: AccountValues) => void };
+type AccountFormProps = {
+  id: string;
+  initial: AccountValues;
+  banks: Bank[];
+  failed: boolean;
+  onSubmit: (values: AccountValues) => void;
+};
 
-const AccountForm = ({ id, initial, failed, onSubmit }: AccountFormProps) => {
+const AccountForm = ({ id, initial, banks, failed, onSubmit }: AccountFormProps) => {
   const [values, setValues] = useState(initial);
   const [tried, setTried] = useState(false);
   const set = (change: Partial<AccountValues>) => setValues((current) => ({ ...current, ...change }));
@@ -44,7 +50,7 @@ const AccountForm = ({ id, initial, failed, onSubmit }: AccountFormProps) => {
     <form id={id} onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Field label={text.bank} error={show(errors.bank)}>
         <OptionSelect
-          options={bankOptions(initial.bank)}
+          options={bankOptions(banks, initial.bank)}
           value={values.bank || undefined}
           onValueChange={(bank) => set({ bank })}
           placeholder={t.pickBank}
@@ -80,13 +86,14 @@ type AccountSheetProps = {
   onOpenChange: (open: boolean) => void;
   /** Leave out to add a new account. */
   account?: Account;
+  banks: Bank[];
   saving: boolean;
   failed: boolean;
   onSave: (values: AccountValues) => void;
 };
 
 /** The form starts fresh each time the sheet opens. */
-export const AccountSheet = ({ open, onOpenChange, account, saving, failed, onSave }: AccountSheetProps) => {
+export const AccountSheet = ({ open, onOpenChange, account, banks, saving, failed, onSave }: AccountSheetProps) => {
   const formId = useId();
   return (
     <Sheet
@@ -99,7 +106,7 @@ export const AccountSheet = ({ open, onOpenChange, account, saving, failed, onSa
         </Button>
       }
     >
-      <AccountForm id={formId} initial={account ?? blank} failed={failed} onSubmit={onSave} />
+      <AccountForm id={formId} initial={account ?? blank} banks={banks} failed={failed} onSubmit={onSave} />
     </Sheet>
   );
 };

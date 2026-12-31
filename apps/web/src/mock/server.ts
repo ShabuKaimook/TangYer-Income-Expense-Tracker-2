@@ -1,4 +1,4 @@
-import type { Account } from "@/features/accounts/types";
+import type { Account, Bank } from "@/features/accounts/types";
 import type { AnalyticsPeriod } from "@/constants/analytics";
 import { ApiError } from "@/api/errors";
 import { nameBar } from "@/features/analytics/bars";
@@ -234,6 +234,17 @@ export const accounts = {
   /** Old transactions keep the name of the bank. */
   remove: (id: string) => answer("accounts.remove", () => removeFrom(data.accounts, id)),
 };
+
+/** Only a few. The API has the real list. */
+const sampleBanks: Bank[] = [
+  { code: "KBANK", name: "กสิกรไทย" },
+  { code: "SCB", name: "ไทยพาณิชย์" },
+  { code: "BBL", name: "กรุงเทพ" },
+  { code: "KTB", name: "กรุงไทย" },
+  { code: "GSB", name: "ออมสิน" },
+];
+
+export const banks = { list: () => answer("banks.list", () => sampleBanks) };
 
 // Saved names
 
