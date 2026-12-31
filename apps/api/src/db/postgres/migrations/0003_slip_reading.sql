@@ -1,0 +1,1 @@
+ALTER TABLE "slips" ADD COLUMN "reading" jsonb;

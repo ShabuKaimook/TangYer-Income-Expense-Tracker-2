@@ -1,0 +1,31 @@
+{
+  "name": "@slip-tracker/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "test": "bun run test:sqlite && bun run test:postgres",
+    "typecheck": "bun --bun tsc --noEmit",
+    "db:generate": "DATABASE_URL=file:./data/dev.db bun --bun drizzle-kit generate && DATABASE_URL=postgres://localhost/dev bun --bun drizzle-kit generate",
+    "db:migrate": "bun run src/db/migrate.ts",
+    "test:sqlite": "TZ=America/New_York bun test",
+    "test:postgres": "TZ=America/New_York TEST_DATABASE=postgres bun test",
+    "auth:link": "bun run src/modules/auth/link.ts",
+    "db:studio": "bun --bun drizzle-kit studio"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "better-auth": "^1.7.32",
+    "dayjs": "^1.11.23",
+    "drizzle-orm": "^0.45.4",
+    "elysia": "^1.4.34",
+    "postgres": "^4.4.0",
+    "resend": "^6.51.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/bun": "^1.5.0",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.1.2"
+  }
+}
