@@ -1,4 +1,5 @@
 import { DEFAULT_AI_BASE_URL, DEFAULT_AI_MODEL } from "./constants/ai";
+import { readBanks } from "./utils/banks";
 
 /** The only file that reads `process.env`. Everything else imports `env`. */
 const loadEnv = () => {
@@ -67,6 +68,8 @@ const loadEnv = () => {
     aiApiKey: process.env.AI_API_KEY || undefined,
     aiBaseUrl: read("AI_BASE_URL", DEFAULT_AI_BASE_URL),
     aiModel: read("AI_MODEL", DEFAULT_AI_MODEL),
+    /** The usual banks and the ones in `EXTRA_BANKS`. */
+    banks: readBanks(process.env.EXTRA_BANKS || ""),
     isProduction,
     isDevelopment,
   };

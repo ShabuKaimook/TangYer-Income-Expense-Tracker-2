@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Account } from "@/features/accounts/types";
 import { refreshMoney } from "@/utils/query";
-import { accounts as api } from "@/api";
+import { accounts as api, banks } from "@/api";
 
 export const useAccounts = () => useQuery({ queryKey: ["accounts"], queryFn: api.list });
+
+/** It only changes when the API restarts with other settings. */
+export const useBanks = () => useQuery({ queryKey: ["banks"], queryFn: banks.list, staleTime: Infinity });
 
 const useRefresh = () => {
   const client = useQueryClient();

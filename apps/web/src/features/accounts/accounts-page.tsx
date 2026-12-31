@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AccountRow } from "@/features/accounts/account-row";
 import { AccountSheet } from "@/features/accounts/account-sheet";
-import { useAccounts, useDeleteAccount, useSaveAccount } from "@/features/accounts/queries";
+import { useAccounts, useBanks, useDeleteAccount, useSaveAccount } from "@/features/accounts/queries";
 import type { Account } from "@/features/accounts/types";
 import { ConfirmSheet } from "@/features/settings/confirm-sheet";
 import { LoadError } from "@/features/settings/messages";
@@ -17,6 +17,7 @@ const t = text.settingsPage.accounts;
 
 export const AccountsPage = () => {
   const accounts = useAccounts();
+  const banks = useBanks();
   const save = useSaveAccount();
   const remove = useDeleteAccount();
   const addButton = useRef<HTMLButtonElement>(null);
@@ -35,19 +36,20 @@ export const AccountsPage = () => {
     setSheet("delete");
   };
   const close = () => setSheet(null);
+  const failed = [accounts, banks].filter(({ data, isError }) => isError && !data);
 
   return (
     <SettingsSubPage
       title={t.title}
       action={
-        <Button ref={addButton} size="sm" onClick={() => showForm()}>
+        <Button ref={addButton} size="sm" disabled={!banks.data} onClick={() => showForm()}>
           <Plus />
           {t.add}
         </Button>
       }
     >
       <p className="px-1 text-muted-foreground">{t.intro}</p>
-      {accounts.data ? (
+      {accounts.data && banks.data ? (
         <Card>
           {accounts.data.length === 0 ? (
             <StateMessage icon={Landmark} title={t.emptyTitle} description={t.emptyDescription} />
@@ -57,6 +59,7 @@ export const AccountsPage = () => {
                 <AccountRow
                   key={account.id}
                   account={account}
+                  banks={banks.data}
                   onEdit={() => showForm(account)}
                   onDelete={() => askDelete(account)}
                 />
@@ -64,8 +67,11 @@ export const AccountsPage = () => {
             </ul>
           )}
         </Card>
-      ) : accounts.isError ? (
-        <LoadError onRetry={() => void accounts.refetch()} retrying={accounts.isFetching} />
+      ) : failed.length > 0 ? (
+        <LoadError
+          onRetry={() => failed.forEach(({ refetch }) => void refetch())}
+          retrying={failed.some(({ isFetching }) => isFetching)}
+        />
       ) : (
         <RowSkeleton lines={3} />
       )}
@@ -74,6 +80,7 @@ export const AccountsPage = () => {
         open={sheet === "form"}
         onOpenChange={close}
         account={target}
+        banks={banks.data ?? []}
         saving={save.isPending}
         failed={save.isError}
         onSave={(values) => save.mutate({ id: target?.id, values }, { onSuccess: close })}

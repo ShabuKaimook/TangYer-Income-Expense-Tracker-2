@@ -1,6 +1,6 @@
 import { api } from "@/api/axios";
 import { env } from "@/env";
-import type { Account } from "@/features/accounts/types";
+import type { Account, Bank } from "@/features/accounts/types";
 import { nameBar } from "@/features/analytics/bars";
 import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
@@ -93,6 +93,10 @@ export const accounts: typeof sample.accounts = {
   remove: async (id) => {
     await api.delete(`/accounts/${id}`);
   },
+};
+
+export const banks: typeof sample.banks = {
+  list: async () => (await api.get<Bank[]>("/banks")).data,
 };
 
 export const payees: typeof sample.payees = {

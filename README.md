@@ -70,6 +70,16 @@ Online, also set `NODE_ENV=production`, `APP_URL` and `AUTH_SECRET`.
 
 Removing an email from the list ends that person's access after a restart. Their data stays.
 
+### Add a bank
+
+If a bank or wallet is missing from the list, add it to `EXTRA_BANKS` in `apps/api/.env` and restart the API:
+
+```bash
+EXTRA_BANKS=TRUEMONEY:ทรูมันนี่,ICBCT:ไอซีบีซี ไทย
+```
+
+Each one is `CODE:name`. The code uses 2 to 20 English letters or numbers, and should stay the same once accounts use it. Write the name as slips show it, because the AI looks for it too.
+
 ### Read slips with AI
 
 1. Get a free key at [console.groq.com/keys](https://console.groq.com/keys).

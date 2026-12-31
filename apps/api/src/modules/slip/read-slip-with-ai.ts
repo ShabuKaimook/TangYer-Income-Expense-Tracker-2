@@ -1,6 +1,6 @@
 import { AI_MAX_TRIES, AI_TIMEOUT_MS } from "@/constants/ai";
 import { env } from "@/env";
-import { PROMPT, readAnswer } from "@/modules/slip/ai-answer";
+import { createPrompt, readAnswer } from "@/modules/slip/ai-answer";
 import type { SlipImage, SlipReading } from "@/modules/slip/slip-reading";
 
 /** The message is logged, so it never holds what the AI answered. */
@@ -38,7 +38,7 @@ const createBody = ({ bytes, type }: SlipImage) =>
       {
         role: "user",
         content: [
-          { type: "text", text: PROMPT },
+          { type: "text", text: createPrompt() },
           { type: "image_url", image_url: { url: `data:${type};base64,${Buffer.from(bytes).toString("base64")}` } },
         ],
       },
