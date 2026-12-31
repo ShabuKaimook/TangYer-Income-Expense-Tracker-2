@@ -12,12 +12,13 @@ import { CreateTokenSheet } from "@/features/tokens/create-token-sheet";
 import { useRevokeToken, useTokens } from "@/features/tokens/queries";
 import { SetupSteps } from "@/features/tokens/setup-steps";
 import { TokenRow } from "@/features/tokens/token-row";
+import { WidgetScript } from "@/features/tokens/widget-script";
 import type { Token, TokenScope } from "@/features/tokens/types";
 import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 
-/** The Shortcut page (upload) and the widget page (read) differ only in their words. */
+/** The Shortcut page (upload) and the widget page (read) differ in their words. Widgets also need a script. */
 export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
   const words = t[scope];
   const tokens = useTokens();
@@ -62,7 +63,8 @@ export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
           {t.create}
         </Button>
       </section>
-      <SetupSteps steps={words.steps} notReady={words.notReady} />
+      {scope === "read" && <WidgetScript />}
+      <SetupSteps steps={words.steps} notReady={scope === "upload" ? t.upload.notReady : undefined} />
 
       <CreateTokenSheet open={creating} onOpenChange={setCreating} scope={scope} />
       <ConfirmSheet

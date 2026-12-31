@@ -7,6 +7,7 @@ import type { Budget } from "@/features/budgets/types";
 import type { LoginMethod } from "@/features/login/types";
 import type { Payee } from "@/features/payees/types";
 import type { Slip } from "@/features/slips/types";
+import type { NewToken, Token } from "@/features/tokens/types";
 import type { TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
 import type * as sample from "@/mock/server";
@@ -143,5 +144,13 @@ export const login: typeof sample.login = {
   },
   signOut: async () => {
     await api.post("/auth/sign-out", {});
+  },
+};
+
+export const tokens: typeof sample.tokens = {
+  list: async () => (await api.get<Token[]>("/tokens")).data,
+  create: async (name, scope) => (await api.post<NewToken>("/tokens", { name, scope })).data,
+  revoke: async (id) => {
+    await api.delete(`/tokens/${id}`);
   },
 };
