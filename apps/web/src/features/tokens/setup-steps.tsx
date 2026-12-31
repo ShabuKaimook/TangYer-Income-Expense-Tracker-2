@@ -1,9 +1,17 @@
 import { Info } from "lucide-react";
+import type { ReactNode } from "react";
 import { SectionLabel } from "@/components/shared/page";
 import { Card } from "@/components/ui/card";
 import { text } from "@/utils/text";
 
-export const SetupSteps = ({ steps, notReady }: { steps: readonly string[]; notReady?: string }) => {
+type SetupStepsProps = {
+  steps: readonly string[];
+  notReady?: string;
+  /** A longer explanation, below the short steps. */
+  children?: ReactNode;
+};
+
+export const SetupSteps = ({ steps, notReady, children }: SetupStepsProps) => {
   return (
     <section>
       <SectionLabel>{text.settingsPage.tokens.steps}</SectionLabel>
@@ -27,6 +35,7 @@ export const SetupSteps = ({ steps, notReady }: { steps: readonly string[]; notR
             </li>
           ))}
         </ol>
+        {children}
       </Card>
     </section>
   );
