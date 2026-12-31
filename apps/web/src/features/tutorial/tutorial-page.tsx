@@ -8,9 +8,8 @@ import openAccountsImage from "@/features/tutorial/images/open-accounts.webp";
 import addAccountImage from "@/features/tutorial/images/add-account.webp";
 import addButtonImage from "@/features/tutorial/images/add-button.webp";
 import uploadImage from "@/features/tutorial/images/upload.webp";
-import reviewBadgeImage from "@/features/tutorial/images/review-badge.webp";
-import pickSlipImage from "@/features/tutorial/images/pick-slip.webp";
-import confirmImage from "@/features/tutorial/images/confirm.webp";
+import rowMenuImage from "@/features/tutorial/images/row-menu.webp";
+import editImage from "@/features/tutorial/images/edit.webp";
 import openPayeesImage from "@/features/tutorial/images/open-payees.webp";
 import openBudgetImage from "@/features/tutorial/images/open-budget.webp";
 import openSummaryImage from "@/features/tutorial/images/open-summary.webp";
@@ -39,12 +38,7 @@ export const TutorialPage = () => {
               link={{ to: "/settings/accounts", label: t.accounts.link }}
             />
             <Guide mark={2} {...t.upload} images={[addButtonImage, uploadImage]} />
-            <Guide
-              mark={3}
-              {...t.review}
-              images={[reviewBadgeImage, pickSlipImage, confirmImage]}
-              link={{ to: "/review", label: t.review.link }}
-            />
+            <Guide mark={3} {...t.check} images={[rowMenuImage, editImage]} />
           </ol>
         </Card>
       </section>

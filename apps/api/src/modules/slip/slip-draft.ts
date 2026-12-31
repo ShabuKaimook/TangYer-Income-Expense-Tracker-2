@@ -1,3 +1,4 @@
+import type { TransactionType } from "@/constants/transaction";
 import { isSameMaskedNumber } from "@/utils/masked-number";
 import type { SlipParty, SlipReading } from "@/modules/slip/slip-reading";
 import type { Account } from "@/repositories/table/account.repository";
@@ -23,14 +24,14 @@ const findAccount = (accounts: Account[], { bank, accountMasked }: SlipParty) =>
   return found.length === 1 ? (found[0] ?? null) : null;
 };
 
-const typeOf = (from: Account | null, to: Account | null) => {
+const typeOf = (from: Account | null, to: Account | null): TransactionType | null => {
   if (from && to) return "transfer";
   if (from) return "expense";
   return to ? "income" : null;
 };
 
 /** An unknown type starts as an expense in the form, so it gets that category. */
-const categoryOf = (type: ReturnType<typeof typeOf>, { expenseCategoryId, incomeCategoryId }: SlipReading) => {
+const categoryOf = (type: TransactionType | null, { expenseCategoryId, incomeCategoryId }: SlipReading) => {
   if (type === "transfer") return null;
   // Slips that were read before categories were guessed have neither.
   return (type === "income" ? incomeCategoryId : expenseCategoryId) ?? null;

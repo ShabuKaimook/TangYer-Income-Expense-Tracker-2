@@ -6,7 +6,7 @@ import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
 import type { LoginMethod } from "@/features/login/types";
 import type { Payee } from "@/features/payees/types";
-import type { Slip } from "@/features/slips/types";
+import type { Slip, UploadedSlip } from "@/features/slips/types";
 import type { NewToken, Token } from "@/features/tokens/types";
 import type { TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
@@ -115,7 +115,10 @@ export const slips: typeof sample.slips = {
     const { data } = await api.get<Slip[]>("/slips", { params: { status: "needs_review" } });
     return data.map((slip) => ({ ...slip, imageUrl: imageUrl(slip.imageUrl) }));
   },
-  upload: async (file) => (await api.post<{ status: "needs_review"; slipId: string }>("/slips", await imageForm(file))).data,
+  upload: async (file) => {
+    const { data } = await api.post<UploadedSlip>("/slips", await imageForm(file));
+    return data.status === "saved" ? { ...data, transaction: withImage(data.transaction) } : data;
+  },
   confirm: async (id, input) => {
     const { data } = await api.post<Transaction>(`/slips/${id}/confirm`, input);
     return withImage(data);

@@ -90,24 +90,8 @@ export const createData = (now: Date) => {
   ];
 
   const hoursAgo = (hours: number) => dayjs(now).subtract(hours, "hour").toISOString();
-  const slips: Slip[] = [
-    {
-      id: "slip-1",
-      imageUrl: slipImage,
-      createdAt: hoursAgo(2),
-      missing: ["amount"],
-      nameGuessed: true,
-      draft: { type: "expense", amountSatang: null, name: "ร้านก๋วยเตี๋ยว", note: null, accountId: "kbank", categoryId: "food", slipDate: hoursAgo(3) },
-    },
-    {
-      id: "slip-2",
-      imageUrl: slipImage,
-      createdAt: hoursAgo(26),
-      missing: ["type"],
-      nameGuessed: false,
-      draft: { type: null, amountSatang: 120_000, name: "สมชาย ใจดี", note: null, accountId: null, categoryId: null, slipDate: hoursAgo(27) },
-    },
-  ];
+  // Uploads are saved at once, so nothing waits.
+  const slips: Slip[] = [];
 
   const tokens: Token[] = [
     { id: "token-1", name: "iPhone", scope: "upload", createdAt: hoursAgo(24 * 40), lastUsedAt: hoursAgo(2) },
