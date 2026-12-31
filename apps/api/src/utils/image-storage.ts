@@ -1,7 +1,9 @@
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { env } from "@/env";
+import { createBucketStorage } from "@/utils/bucket-storage";
 
-/** A private place for slip images. A cloud bucket can replace the disk by implementing this. */
+/** A private place for slip images. */
 export type ImageStorage = {
   put: (key: string, bytes: Uint8Array) => Promise<void>;
   /** null when it is missing. */
@@ -25,3 +27,6 @@ export const createDiskStorage = (folder: string): ImageStorage => {
 
   return { put, get, remove };
 };
+
+/** The bucket in `S3_…` when it is set, and else a folder on this computer. */
+export const openImageStorage = () => (env.bucket ? createBucketStorage(env.bucket) : createDiskStorage(env.imageDir));

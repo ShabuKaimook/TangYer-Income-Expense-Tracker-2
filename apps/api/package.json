@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "bun run --watch src/index.ts",
     "test": "bun run test:sqlite && bun run test:postgres",
+    "build:vercel": "bun run scripts/build-vercel.ts",
     "typecheck": "bun --bun tsc --noEmit",
     "db:generate": "DATABASE_URL=file:./data/dev.db bun --bun drizzle-kit generate && DATABASE_URL=postgres://localhost/dev bun --bun drizzle-kit generate",
     "db:migrate": "bun run src/db/migrate.ts",
@@ -15,6 +16,7 @@
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@vercel/functions": "^4.0.10",
     "better-auth": "^1.7.32",
     "dayjs": "^1.11.23",
     "drizzle-orm": "^0.45.4",

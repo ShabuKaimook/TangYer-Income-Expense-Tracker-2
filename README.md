@@ -92,6 +92,36 @@ Slip images are sent to the AI service, so check how it handles your data. In Gr
 
 To use another service, set `AI_BASE_URL` to its OpenAI style address and `AI_MODEL` to a model that can read images. The defaults are in `apps/api/src/constants/ai.ts`.
 
+## Put it online for free
+
+This runs the app and the API on [Vercel](https://vercel.com), with the data in [Turso](https://turso.tech) and the slip images in [Cloudflare R2](https://developers.cloudflare.com/r2/). All have a free plan.
+
+1. **Turso:** make an empty database. Copy its URL and a token.
+2. **R2:** make a bucket and keep public access off. Then make an API token with "Object Read & Write" for that bucket only. The secret is shown once.
+3. **Vercel:** import this repository. Leave the build settings as they are, because `vercel.json` has them. Before you deploy, add these as environment variables, for **Production** only:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | `libsql://…` from Turso |
+| `DATABASE_AUTH_TOKEN` | The token from Turso |
+| `S3_ENDPOINT` | `https://<account id>.r2.cloudflarestorage.com` |
+| `S3_BUCKET` | The name of the bucket |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | From the R2 token |
+| `AUTH_SECRET` | Run `openssl rand -base64 32` |
+| `ALLOWED_EMAILS` | Who can sign in, with commas |
+| `AI_API_KEY` | Your Groq key |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google login |
+
+4. **Google:** add `https://<your app>.vercel.app/api/auth/callback/google` as a redirect URI.
+5. Deploy, then open `https://<your app>.vercel.app/api/health`. It should say `{"ok":true}`.
+
+- Each production deploy also updates the tables in the database. Previews of other branches do not, and do not work without their own settings.
+- Vercel deploys the default branch. You can choose another one in the settings of the project.
+- `APP_URL` is only needed when Vercel does not know the address of your app.
+- The API runs in Singapore. Change `regions` in `vercel.json` to be closer to you.
+- Images can be 4 MB. The app makes larger photos smaller first.
+- To run the API on your own server instead, run `bun src/index.ts` in `apps/api`. The `S3_…` settings work there too.
+
 ## Check everything
 
 ```bash
