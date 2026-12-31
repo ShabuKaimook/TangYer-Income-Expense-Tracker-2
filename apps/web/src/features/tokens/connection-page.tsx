@@ -12,6 +12,7 @@ import { CreateTokenSheet } from "@/features/tokens/create-token-sheet";
 import { useRevokeToken, useTokens } from "@/features/tokens/queries";
 import { SetupSteps } from "@/features/tokens/setup-steps";
 import { TokenRow } from "@/features/tokens/token-row";
+import { WidgetGuide } from "@/features/tokens/widget-guide";
 import { WidgetScript } from "@/features/tokens/widget-script";
 import type { Token, TokenScope } from "@/features/tokens/types";
 import { text } from "@/utils/text";
@@ -64,7 +65,9 @@ export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
         </Button>
       </section>
       {scope === "read" && <WidgetScript />}
-      <SetupSteps steps={words.steps} notReady={scope === "upload" ? t.upload.notReady : undefined} />
+      <SetupSteps steps={words.steps} notReady={scope === "upload" ? t.upload.notReady : undefined}>
+        {scope === "read" && <WidgetGuide />}
+      </SetupSteps>
 
       <CreateTokenSheet open={creating} onOpenChange={setCreating} scope={scope} />
       <ConfirmSheet

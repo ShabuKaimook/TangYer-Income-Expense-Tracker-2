@@ -1,13 +1,23 @@
 // Based on shadcn/ui drawer (new-york-v4), bottom only. Vaul slides it up and down and lets a person drag it closed.
-import type { ComponentProps } from "react";
+import { type ComponentProps, useEffect } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
+import { useKeyboardSpace } from "@/hooks/use-keyboard-space";
 import { cn } from "@/utils/cn";
 
 const Drawer = (props: ComponentProps<typeof DrawerPrimitive.Root>) => {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+  // Vaul moves the drawer too far on iPhones, so DrawerContent makes room for the keyboard itself.
+  return <DrawerPrimitive.Root data-slot="drawer" repositionInputs={false} {...props} />;
 };
 
-const DrawerContent = ({ className, children, ...props }: ComponentProps<typeof DrawerPrimitive.Content>) => {
+const DrawerContent = ({ className, style, children, ...props }: ComponentProps<typeof DrawerPrimitive.Content>) => {
+  const keyboardSpace = useKeyboardSpace();
+  const maxHeight = keyboardSpace?.maxHeight;
+
+  // The drawer gets shorter when the keyboard opens, which can hide the field a person is typing in.
+  useEffect(() => {
+    if (maxHeight) document.activeElement?.scrollIntoView({ block: "nearest" });
+  }, [maxHeight]);
+
   return (
     <DrawerPrimitive.Portal>
       <DrawerPrimitive.Overlay
@@ -20,6 +30,7 @@ const DrawerContent = ({ className, children, ...props }: ComponentProps<typeof 
           "fixed inset-x-0 bottom-0 z-50 flex max-h-11/12 flex-col rounded-t-3xl bg-popover text-popover-foreground outline-none motion-reduce:animate-none!",
           className,
         )}
+        style={{ ...style, ...keyboardSpace }}
         {...props}
       >
         <div aria-hidden className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-input/40" />
