@@ -1,4 +1,5 @@
 import { Elysia } from "elysia";
+import { env } from "@/env";
 import { CLIENT_IP_HEADER, type LoginAuth } from "@/modules/auth/auth";
 import type { ErrorCode } from "@/utils/errors";
 
@@ -18,7 +19,9 @@ export const createAuthRouter = ({ handler, method }: Pick<LoginAuth, "handler" 
       async ({ request, server }) => {
         // Always set here, because a caller could send this header too.
         const headers = new Headers(request.headers);
-        headers.set(CLIENT_IP_HEADER, server?.requestIP(request)?.address ?? "127.0.0.1");
+        // Vercel writes the real address in this header itself. Anywhere else, a caller could make it up.
+        const address = env.isVercel ? headers.get("x-real-ip") : server?.requestIP(request)?.address;
+        headers.set(CLIENT_IP_HEADER, address ?? "127.0.0.1");
         const response = await handler(new Request(request, { headers }));
         if (response.status < 400) return response;
 

@@ -5,7 +5,11 @@ import { readBanks } from "./utils/banks";
 const loadEnv = () => {
   const read = (name: string, fallback: string) => process.env[name] || fallback;
 
+  /** Vercel keeps no files, so the database and the images must be somewhere else. */
+  const isVercel = process.env.VERCEL === "1";
+
   const databaseUrl = read("DATABASE_URL", "file:./data/dev.db");
+  if (isVercel && databaseUrl.startsWith("file:")) throw new Error("On Vercel, set DATABASE_URL to Turso or Postgres");
 
   /** The start of the URL says which database it is. */
   const readDialect = () => {
@@ -21,10 +25,16 @@ const loadEnv = () => {
     return port;
   };
 
-  const isProduction = process.env.NODE_ENV === "production";
+  const isProduction = isVercel || process.env.NODE_ENV === "production";
 
   /** Where people open the web app. Links in emails and the login cookie use it. */
-  const appUrl = new URL(read("APP_URL", "http://localhost:5173")).origin;
+  const readAppUrl = () => {
+    // Vercel knows the address of the app, also when it is your own domain.
+    const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    if (isVercel && !process.env.APP_URL && !domain) throw new Error("Set APP_URL to the address of the app");
+    return new URL(read("APP_URL", isVercel ? `https://${domain}` : "http://localhost:5173")).origin;
+  };
+  const appUrl = readAppUrl();
   const isLocal = ["localhost", "127.0.0.1"].includes(new URL(appUrl).hostname);
   /** Only on your own computer. It may run without `AUTH_SECRET`, and prints links when there is no Resend. */
   const isDevelopment = isLocal && !isProduction;
@@ -50,7 +60,21 @@ const loadEnv = () => {
     return null;
   };
 
+  const readBucket = () => {
+    const endpoint = process.env.S3_ENDPOINT;
+    const bucket = process.env.S3_BUCKET;
+    const accessKeyId = process.env.S3_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+    // Cloudflare also shows the endpoint with the bucket behind it. Only the first part is needed.
+    if (endpoint && bucket && accessKeyId && secretAccessKey)
+      return { endpoint: new URL(endpoint).origin, bucket, accessKeyId, secretAccessKey };
+    if (isVercel || endpoint || bucket || accessKeyId || secretAccessKey)
+      throw new Error("Set S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
+    return null;
+  };
+
   return {
+    isVercel,
     appUrl,
     authSecret: readAuthSecret(),
     /** Only these people can sign in. */
@@ -62,6 +86,8 @@ const loadEnv = () => {
     databaseUrl,
     databaseDialect: readDialect(),
     databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
+    /** Where slip images go. null keeps them in `imageDir`. */
+    bucket: readBucket(),
     imageDir: read("IMAGE_DIR", "./data/slips"),
     port: readPort(),
     /** Reads the slips. Without a key, every slip waits for the user to fill it in. */

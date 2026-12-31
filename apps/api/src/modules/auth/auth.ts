@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { waitUntil } from "@vercel/functions";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import type { Database } from "@/db/database";
 import { env } from "@/env";
@@ -146,7 +147,8 @@ export const createAuth = ({
       database: { generateId: "uuid" },
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       // The answer does not wait for the email, so its speed does not show which emails exist.
-      backgroundTasks: { handler: (task) => void task.catch(() => console.error("A login task failed")) },
+      // Vercel stops the API after an answer, unless it knows that something is still running.
+      backgroundTasks: { handler: (task) => waitUntil(task.catch(() => console.error("A login task failed"))) },
     },
     logger: { level: "error" },
   });
