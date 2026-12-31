@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { KeyRound, Landmark, LayoutGrid, LogOut, Store, Tag, Upload } from "lucide-react";
+import { BookOpen, KeyRound, Landmark, LayoutGrid, LogOut, Store, Tag, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { Page, PageHeader, SectionLabel } from "@/components/shared/page";
 import { SettingsRow } from "@/components/shared/settings-row";
@@ -104,6 +104,15 @@ export const SettingsMenu = () => {
             label={t.tokens.read.title}
             detail={tokens.data ? connectionDetail(tokens.data, "read", now) : t.detailFailed}
             onClick={() => navigate({ to: "/settings/widget" })}
+          />
+        </Group>
+
+        <Group title={t.help} loading={false}>
+          <SettingsRow
+            icon={BookOpen}
+            label={text.tutorialPage.title}
+            detail={text.tutorialPage.detail}
+            onClick={() => navigate({ to: "/settings/tutorial" })}
           />
         </Group>
 

@@ -84,9 +84,14 @@ export const TransactionFeed = ({ filters, now, narrowed, onClearFilters, ...act
             title={text.transactionsPage.emptyMonth}
             description={text.transactionsPage.emptyMonthHint}
             action={
-              <Button asChild variant="outline">
-                <Link to="/transactions/new">{text.transactionsPage.addManually}</Link>
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild variant="outline">
+                  <Link to="/transactions/new">{text.transactionsPage.addManually}</Link>
+                </Button>
+                <Button asChild variant="ghost">
+                  <Link to="/settings/tutorial">{text.tutorialPage.title}</Link>
+                </Button>
+              </div>
             }
           />
         )}

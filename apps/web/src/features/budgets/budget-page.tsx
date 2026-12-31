@@ -10,6 +10,7 @@ import { useMonthTotals } from "@/features/analytics/queries";
 import { BudgetForm, budgetLayout, budgetListArea } from "@/features/budgets/budget-form";
 import { useBudget } from "@/features/budgets/queries";
 import { useCategories } from "@/features/categories/queries";
+import { useGoBack } from "@/features/transaction-form/form-page";
 import { formatMonth, monthKey } from "@/utils/date";
 import { text } from "@/utils/text";
 
@@ -17,10 +18,11 @@ const copy = text.budgetPage;
 
 export const BudgetPage = () => {
   const navigate = useNavigate();
+  const goBack = useGoBack("/categories");
   const [month] = useState(() => monthKey(new Date()));
   return (
     <Page>
-      <PageHeader title={copy.title(formatMonth(month))} onBack={() => navigate({ to: "/categories" })} />
+      <PageHeader title={copy.title(formatMonth(month))} onBack={goBack} />
       <BudgetContent month={month} onSaved={() => navigate({ to: "/categories", replace: true })} />
     </Page>
   );
