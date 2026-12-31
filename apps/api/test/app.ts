@@ -13,7 +13,10 @@ import { addTestUsers, ME } from "./seed";
 export { ME, OTHER } from "./seed";
 
 /** A real database in a temporary folder, with two users. */
-export const createTestApp = async ({ aiBaseUrl = "" } = {}) => {
+export const createTestApp = async ({
+  aiBaseUrl = "",
+  allowedEmails = ["dev@example.com", "other@example.com"],
+} = {}) => {
   // Never the real AI, even when `.env` has a key. A test can start its own stand-in and give its address.
   env.aiApiKey = aiBaseUrl ? "test-key" : undefined;
   env.aiBaseUrl = aiBaseUrl;
@@ -30,7 +33,11 @@ export const createTestApp = async ({ aiBaseUrl = "" } = {}) => {
     const user = await createUserRepository(database).find(headers.get("x-user-id") ?? "");
     return user ? { user, cookies: [] } : null;
   };
-  const app = createApp(database, createDiskStorage(join(folder, "images")), { google: null, findSession });
+  const app = createApp(database, createDiskStorage(join(folder, "images")), {
+    google: null,
+    findSession,
+    allowedEmails,
+  });
 
   const call = async (method: string, path: string, body?: unknown, userId = ME) => {
     const response = await app.handle(
