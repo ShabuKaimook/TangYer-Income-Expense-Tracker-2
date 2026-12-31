@@ -10,27 +10,32 @@ const DEFAULT_ADDRESS = "";
 const SETTINGS_KEY = "tangyer-widget";
 const REFRESH_MINUTES = 30;
 
+/** The same look as the green card at the top of the app. */
 const COLORS = {
-  background: "#ffffff",
-  text: "#17241c",
-  muted: "#5b665f",
-  green: "#2e8552",
-  fresh: "#34a45e",
-  track: "#e9efeb",
-  red: "#c52c2a",
+  background: "#2e8552",
+  corner: "#2a7549",
+  pill: "#246b41",
+  track: "#1a5b36",
+  text: "#ffffff",
+  quiet: "#e4f5e9",
+  income: "#c9f5cf",
+  /** Expenses, and anything over the budget. */
+  warm: "#ffc7a6",
 };
-/** The icon colors of the categories in the app. */
+/** The colors of the categories in the app, lighter so that they stand out on green. */
 const CATEGORY_COLORS = {
-  orange: "#934f00",
-  blue: "#0f68a2",
-  pink: "#94436d",
-  indigo: "#545aa6",
-  purple: "#7c4c92",
-  teal: "#007176",
-  green: "#2a7538",
-  lime: "#586d03",
-  gray: "#5a635b",
+  orange: "#ffb27a",
+  blue: "#8fd3ff",
+  pink: "#ffa9cf",
+  indigo: "#bcc5ff",
+  purple: "#e0b6f8",
+  teal: "#7fe3e8",
+  green: "#a8ecaf",
+  lime: "#d8ec8f",
+  gray: "#dbe3dd",
 };
+const categoryColor = (name) => CATEGORY_COLORS[name] ?? CATEGORY_COLORS.gray;
+
 const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 const SIGNS = { income: "+", expense: "-", transfer: "" };
 
@@ -141,12 +146,23 @@ const shorten = (name, amount) => {
 };
 
 const addDot = (row, name) => {
-  addText(row, "●", { size: 9, hex: CATEGORY_COLORS[name] ?? COLORS.muted });
+  addText(row, "●", { size: 11, hex: categoryColor(name) });
   row.addSpacer(5);
 };
 
-/** Red when more than everything is used. */
-const addBar = (stack, part, whole, width) => {
+/** An amount in a darker green box, like in the app. */
+const addPill = (stack, label, amount, hex) => {
+  const pill = addRow(stack);
+  pill.backgroundColor = color(COLORS.pill);
+  pill.cornerRadius = 7;
+  pill.setPadding(2, 8, 2, 8);
+  addText(pill, label, { size: 12, hex: COLORS.quiet });
+  pill.addSpacer(5);
+  addText(pill, amount, { size: 13, bold: true, hex });
+};
+
+/** Orange when more than everything is used. */
+const addBar = (stack, part, whole, width, hex = COLORS.income) => {
   const height = 6;
   const share = whole > 0 ? Math.min(1, Math.max(0, part / whole)) : part > 0 ? 1 : 0;
   const draw = new DrawContext();
@@ -161,7 +177,7 @@ const addBar = (stack, part, whole, width) => {
     draw.fillPath();
   };
   fill(width, COLORS.track);
-  if (share > 0) fill(Math.max(height, width * share), part > whole ? COLORS.red : COLORS.fresh);
+  if (share > 0) fill(Math.max(height, width * share), part > whole ? COLORS.warm : hex);
   const image = stack.addImage(draw.getImage());
   image.imageSize = new Size(width, height);
 };
@@ -170,7 +186,7 @@ const addBar = (stack, part, whole, width) => {
 const addTitle = (stack, title, { time, old }) => {
   const clock = new Date(time);
   const at = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
-  addText(stack, old ? `ข้อมูลเมื่อ ${at}` : title, { size: 12, hex: COLORS.muted });
+  addText(stack, old ? `ข้อมูลเมื่อ ${at}` : title, { size: 12, hex: COLORS.quiet });
 };
 
 const LEFT = 138;
@@ -183,18 +199,19 @@ const drawMonth = (widget, loaded) => {
 
   const left = addColumn(row, LEFT);
   addTitle(left, `คงเหลือ ${monthName(month)}`, loaded);
-  addText(left, baht(netSatang), { size: 26, bold: true, hex: netSatang < 0 ? COLORS.red : COLORS.green });
+  addText(left, baht(netSatang), { size: 26, bold: true, hex: netSatang < 0 ? COLORS.warm : COLORS.text });
   left.addSpacer(4);
-  addText(left, `รับ ${baht(incomeSatang)}`);
-  addText(left, `จ่าย ${baht(expenseSatang)}`);
+  addPill(left, "รับ", baht(incomeSatang), COLORS.income);
+  left.addSpacer(4);
+  addPill(left, "จ่าย", baht(expenseSatang), COLORS.warm);
   left.addSpacer();
-  if (budgetSatang === null) addText(left, "ยังไม่ได้ตั้งงบ", { size: 12, hex: COLORS.muted });
+  if (budgetSatang === null) addText(left, "ยังไม่ได้ตั้งงบ", { size: 12, hex: COLORS.quiet });
   else {
     const budgetLeft = budgetSatang - expenseSatang;
     const over = budgetLeft < 0;
     addText(left, over ? `เกินงบ ${baht(-budgetLeft)}` : `งบเหลือ ${baht(budgetLeft)}`, {
       size: 12,
-      hex: over ? COLORS.red : COLORS.muted,
+      hex: over ? COLORS.warm : COLORS.quiet,
     });
     left.addSpacer(4);
     addBar(left, expenseSatang, budgetSatang, LEFT);
@@ -202,7 +219,7 @@ const drawMonth = (widget, loaded) => {
 
   row.addSpacer();
   const right = addColumn(row, RIGHT);
-  addText(right, "ล่าสุด", { size: 12, hex: COLORS.muted });
+  addText(right, "ล่าสุด", { size: 12, hex: COLORS.quiet });
   if (latest.length === 0) {
     right.addSpacer(6);
     addText(right, "ยังไม่มีรายการ");
@@ -217,7 +234,7 @@ const drawMonth = (widget, loaded) => {
     line.addSpacer();
     addText(line, amount, {
       bold: true,
-      hex: item.type === "income" ? COLORS.green : COLORS.text,
+      hex: item.type === "income" ? COLORS.income : COLORS.text,
     });
   }
   right.addSpacer();
@@ -236,19 +253,18 @@ const drawToday = (widget, loaded) => {
     help.lineLimit = 2;
   } else {
     const over = leftSatang < 0;
-    addText(left, baht(dailySatang), { size: 30, bold: true, hex: over ? COLORS.red : COLORS.green });
+    addText(left, baht(dailySatang), { size: 30, bold: true, hex: over ? COLORS.warm : COLORS.text });
     left.addSpacer(4);
-    addText(left, over ? `เกินงบ ${baht(-leftSatang)}` : `งบเหลือ ${baht(leftSatang)}`, {
-      hex: over ? COLORS.red : COLORS.text,
-    });
-    addText(left, daysLeft === 1 ? "วันสุดท้ายของเดือน" : `อีก ${daysLeft} วัน`, { hex: COLORS.muted });
+    addPill(left, over ? "เกินงบ" : "งบเหลือ", baht(Math.abs(leftSatang)), over ? COLORS.warm : COLORS.income);
+    left.addSpacer(5);
+    addText(left, daysLeft === 1 ? "วันสุดท้ายของเดือน" : `อีก ${daysLeft} วัน`, { hex: COLORS.quiet });
     left.addSpacer();
     addBar(left, budgetSatang - leftSatang, budgetSatang, LEFT);
   }
 
   row.addSpacer();
   const right = addColumn(row, RIGHT);
-  addText(right, "ใช้มากที่สุดเดือนนี้", { size: 12, hex: COLORS.muted });
+  addText(right, "ใช้มากที่สุดเดือนนี้", { size: 12, hex: COLORS.quiet });
   if (topCategories.length === 0) {
     right.addSpacer(6);
     addText(right, "ยังไม่มีรายจ่าย");
@@ -264,21 +280,34 @@ const drawToday = (widget, loaded) => {
     line.addSpacer();
     addText(line, baht(category.amountSatang), { bold: true });
     right.addSpacer(3);
-    addBar(right, category.amountSatang, category.budgetSatang ?? largest, RIGHT);
+    addBar(right, category.amountSatang, category.budgetSatang ?? largest, RIGHT, categoryColor(category.color));
   }
   right.addSpacer();
+};
+
+/** Flat green with a darker curve in the corner. iOS stretches it to the size of the widget. */
+const drawBackground = () => {
+  const draw = new DrawContext();
+  draw.size = new Size(676, 316);
+  draw.opaque = true;
+  draw.setFillColor(color(COLORS.background));
+  draw.fillRect(new Rect(0, 0, 676, 316));
+  draw.setFillColor(color(COLORS.corner));
+  draw.fillEllipse(new Rect(476, -200, 400, 400));
+  return draw.getImage();
 };
 
 const createWidget = async (view) => {
   const loaded = await load(view);
   const widget = new ListWidget();
   widget.backgroundColor = color(COLORS.background);
+  widget.backgroundImage = drawBackground();
   widget.setPadding(14, 16, 14, 16);
   widget.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60 * 1000);
   if (loaded.problem) {
-    addText(widget, "TangYer", { size: 16, bold: true, hex: COLORS.green });
+    addText(widget, "TangYer", { size: 16, bold: true });
     widget.addSpacer(6);
-    addText(widget, loaded.problem, { hex: COLORS.muted }).lineLimit = 3;
+    addText(widget, loaded.problem, { hex: COLORS.quiet }).lineLimit = 3;
     return widget;
   }
   widget.url = loaded.data.appUrl;
