@@ -28,6 +28,7 @@ import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings.
 import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings.categories'
 import { Route as AppSettingsPayeesRouteImport } from './routes/_app/settings.payees'
 import { Route as AppSettingsShortcutRouteImport } from './routes/_app/settings.shortcut'
+import { Route as AppSettingsTutorialRouteImport } from './routes/_app/settings.tutorial'
 import { Route as AppSettingsWidgetRouteImport } from './routes/_app/settings.widget'
 import { Route as AppTransactionsIdRouteImport } from './routes/_app/transactions.$id'
 import { Route as AppTransactionsNewRouteImport } from './routes/_app/transactions.new'
@@ -125,6 +126,11 @@ const AppSettingsShortcutRoute = AppSettingsShortcutRouteImport.update({
   path: '/settings/shortcut',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsTutorialRoute = AppSettingsTutorialRouteImport.update({
+  id: '/settings/tutorial',
+  path: '/settings/tutorial',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsWidgetRoute = AppSettingsWidgetRouteImport.update({
   id: '/settings/widget',
   path: '/settings/widget',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/payees': typeof AppSettingsPayeesRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/settings/tutorial': typeof AppSettingsTutorialRoute
   '/settings/widget': typeof AppSettingsWidgetRoute
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/transactions/new': typeof AppTransactionsNewRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/payees': typeof AppSettingsPayeesRoute
   '/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/settings/tutorial': typeof AppSettingsTutorialRoute
   '/settings/widget': typeof AppSettingsWidgetRoute
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/transactions/new': typeof AppTransactionsNewRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/payees': typeof AppSettingsPayeesRoute
   '/_app/settings/shortcut': typeof AppSettingsShortcutRoute
+  '/_app/settings/tutorial': typeof AppSettingsTutorialRoute
   '/_app/settings/widget': typeof AppSettingsWidgetRoute
   '/_app/transactions/$id': typeof AppTransactionsIdRoute
   '/_app/transactions/new': typeof AppTransactionsNewRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/settings/categories'
     | '/settings/payees'
     | '/settings/shortcut'
+    | '/settings/tutorial'
     | '/settings/widget'
     | '/transactions/$id'
     | '/transactions/new'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/settings/categories'
     | '/settings/payees'
     | '/settings/shortcut'
+    | '/settings/tutorial'
     | '/settings/widget'
     | '/transactions/$id'
     | '/transactions/new'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/_app/settings/categories'
     | '/_app/settings/payees'
     | '/_app/settings/shortcut'
+    | '/_app/settings/tutorial'
     | '/_app/settings/widget'
     | '/_app/transactions/$id'
     | '/_app/transactions/new'
@@ -422,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsShortcutRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/tutorial': {
+      id: '/_app/settings/tutorial'
+      path: '/settings/tutorial'
+      fullPath: '/settings/tutorial'
+      preLoaderRoute: typeof AppSettingsTutorialRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/widget': {
       id: '/_app/settings/widget'
       path: '/settings/widget'
@@ -456,6 +475,7 @@ interface AppRouteChildren {
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsPayeesRoute: typeof AppSettingsPayeesRoute
   AppSettingsShortcutRoute: typeof AppSettingsShortcutRoute
+  AppSettingsTutorialRoute: typeof AppSettingsTutorialRoute
   AppSettingsWidgetRoute: typeof AppSettingsWidgetRoute
   AppTransactionsIdRoute: typeof AppTransactionsIdRoute
   AppTransactionsNewRoute: typeof AppTransactionsNewRoute
@@ -474,6 +494,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
   AppSettingsPayeesRoute: AppSettingsPayeesRoute,
   AppSettingsShortcutRoute: AppSettingsShortcutRoute,
+  AppSettingsTutorialRoute: AppSettingsTutorialRoute,
   AppSettingsWidgetRoute: AppSettingsWidgetRoute,
   AppTransactionsIdRoute: AppTransactionsIdRoute,
   AppTransactionsNewRoute: AppTransactionsNewRoute,

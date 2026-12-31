@@ -11,7 +11,7 @@ import { text } from "@/utils/text";
 const t = text.transactionForm;
 
 /** Goes to `fallback` when the page was opened from a link and there is nothing to go back to. */
-export const useGoBack = (fallback: "/" | "/review" = "/") => {
+export const useGoBack = (fallback: "/" | "/review" | "/settings" | "/categories" = "/") => {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
