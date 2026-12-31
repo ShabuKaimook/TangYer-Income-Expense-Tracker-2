@@ -1,4 +1,4 @@
-import { DEFAULT_AI_MODEL } from "./constants/ai";
+import { DEFAULT_AI_BASE_URL, DEFAULT_AI_MODEL } from "./constants/ai";
 
 /** The only file that reads `process.env`. Everything else imports `env`. */
 const loadEnv = () => {
@@ -65,6 +65,7 @@ const loadEnv = () => {
     port: readPort(),
     /** Reads the slips. Without a key, every slip waits for the user to fill it in. */
     aiApiKey: process.env.AI_API_KEY || undefined,
+    aiBaseUrl: read("AI_BASE_URL", DEFAULT_AI_BASE_URL),
     aiModel: read("AI_MODEL", DEFAULT_AI_MODEL),
     isProduction,
     isDevelopment,

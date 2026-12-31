@@ -3,8 +3,8 @@ import { text } from "@/utils/text";
 const t = text.settingsPage.accounts;
 
 const MIN_DIGITS = 3;
-/** Thai account numbers have 10 digits or more. Slips show 7 at most. */
-const MAX_DIGITS = 7;
+/** GSB shows 8 digits, such as `0203xxxx1045`. A full number has at least 10. */
+const MAX_DIGITS = 8;
 
 export const cleanMaskedNumber = (value: string) => value.trim().replace(/[X*•]/g, "x");
 

@@ -142,6 +142,7 @@ export const text = {
     notAnImage: "ไฟล์นี้ไม่ใช่รูปภาพ เลือกไฟล์อื่น",
 
     unread: "อ่านจากสลิปไม่ได้",
+    typeIsDefault: "ตั้งเป็นรายจ่ายไว้ก่อน เปลี่ยนได้ถ้าไม่ใช่",
     accountDeleted: (bank: string) => `บัญชี ${bank} เดิมถูกลบแล้ว เลือกบัญชีอื่นหรือเงินสด`,
 
     typeMissing: "เลือกประเภท",

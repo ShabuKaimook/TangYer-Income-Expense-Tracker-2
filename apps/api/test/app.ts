@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll } from "bun:test";
+import { env } from "@/env";
 import { createApp } from "@/app";
 import type { LoginAuth } from "@/modules/auth/auth";
 import { createUserRepository } from "@/repositories/table/user.repository";
@@ -12,7 +13,10 @@ import { addTestUsers, ME } from "./seed";
 export { ME, OTHER } from "./seed";
 
 /** A real database in a temporary folder, with two users. */
-export const createTestApp = async () => {
+export const createTestApp = async ({ aiBaseUrl = "" } = {}) => {
+  // Never the real AI, even when `.env` has a key. A test can start its own stand-in and give its address.
+  env.aiApiKey = aiBaseUrl ? "test-key" : undefined;
+  env.aiBaseUrl = aiBaseUrl;
   const folder = mkdtempSync(join(tmpdir(), "slip-tracker-"));
   const database = openTestDatabase(folder);
   afterAll(async () => {

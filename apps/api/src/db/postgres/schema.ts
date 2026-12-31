@@ -5,6 +5,7 @@ import {
   check,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -15,6 +16,7 @@ import {
 import { CATEGORY_KINDS } from "../../constants/category";
 import { SLIP_STATUSES } from "../../constants/slip";
 import { TRANSACTION_TYPES } from "../../constants/transaction";
+import type { SlipReading } from "../../modules/slip/slip-reading";
 
 const id = () =>
   text()
@@ -146,6 +148,8 @@ export const slips = pgTable(
     imageType: text().notNull(),
     imageHash: text().notNull(),
     status: text({ enum: SLIP_STATUSES }).notNull(),
+    /** What the AI read. null when it could not, and after the user confirmed the slip. */
+    reading: jsonb().$type<SlipReading>(),
     createdAt: createdAt(),
   },
   (table) => [

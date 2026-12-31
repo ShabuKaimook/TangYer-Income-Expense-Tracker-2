@@ -70,9 +70,17 @@ Online, also set `NODE_ENV=production`, `APP_URL` and `AUTH_SECRET`.
 
 Removing an email from the list ends that person's access after a restart. Their data stays.
 
-### Choose an AI model
+### Read slips with AI
 
-Set `AI_MODEL` and `AI_API_KEY` in `apps/api/.env`. An empty `AI_MODEL` uses the default in `apps/api/src/constants/ai.ts`. Nothing reads slips yet, so these settings do nothing until that is built.
+1. Get a free key at [console.groq.com/keys](https://console.groq.com/keys).
+2. Put it in `AI_API_KEY` in `apps/api/.env`, and restart the API.
+3. Add your bank accounts in the app, with the digits your slips show. That is how it knows if a slip is money in or out.
+
+Every slip waits on the review page until you confirm it. Anything the AI could not read stays empty. Without a key, or when the free limit is used up, you fill in the slip yourself.
+
+Slip images are sent to the AI service, so check how it handles your data. In Groq, turn on Zero Data Retention under Data Controls.
+
+To use another service, set `AI_BASE_URL` to its OpenAI style address and `AI_MODEL` to a model that can read images. The defaults are in `apps/api/src/constants/ai.ts`.
 
 ## Check everything
 

@@ -4,6 +4,7 @@ import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqu
 import { CATEGORY_KINDS } from "../../constants/category";
 import { SLIP_STATUSES } from "../../constants/slip";
 import { TRANSACTION_TYPES } from "../../constants/transaction";
+import type { SlipReading } from "../../modules/slip/slip-reading";
 
 const id = () =>
   text()
@@ -137,6 +138,8 @@ export const slips = sqliteTable(
     imageType: text().notNull(),
     imageHash: text().notNull(),
     status: text({ enum: SLIP_STATUSES }).notNull(),
+    /** What the AI read. null when it could not, and after the user confirmed the slip. */
+    reading: text({ mode: "json" }).$type<SlipReading>(),
     createdAt: createdAt(),
   },
   (table) => [

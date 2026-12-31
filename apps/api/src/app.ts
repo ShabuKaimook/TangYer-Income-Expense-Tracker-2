@@ -83,7 +83,12 @@ export const createApp = (
     categoryService,
     slipImageService,
   });
-  const slipService = createSlipService({ slipRepository, slipImageService, transactionService });
+  const slipService = createSlipService({
+    slipRepository,
+    slipImageService,
+    accountService,
+    transactionService,
+  });
   const budgetService = createBudgetService({
     budgetRepository: createBudgetRepository(database),
     categoryBudgetRepository: createCategoryBudgetRepository(database),
