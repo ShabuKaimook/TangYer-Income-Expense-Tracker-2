@@ -3,6 +3,7 @@ import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqu
 // Relative, because drizzle-kit reads this file too and does not know `@/`.
 import { CATEGORY_KINDS } from "../../constants/category";
 import { SLIP_STATUSES } from "../../constants/slip";
+import { TOKEN_SCOPES } from "../../constants/token";
 import { TRANSACTION_TYPES } from "../../constants/transaction";
 import type { SlipReading } from "../../modules/slip/slip-reading";
 
@@ -224,4 +225,21 @@ export const payees = sqliteTable(
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("payees_user_kind_name").on(table.userId, table.kind, sql`lower(${table.name})`)],
+);
+
+/** Lets the iOS Shortcut or a widget in without a login. Removing the row ends its access. */
+export const apiTokens = sqliteTable(
+  "api_tokens",
+  {
+    id: id(),
+    userId: userId(),
+    /** The device, in the words of the user. */
+    name: text().notNull(),
+    /** Only the hash. The token itself is shown once. */
+    tokenHash: text().notNull().unique(),
+    scope: text({ enum: TOKEN_SCOPES }).notNull(),
+    lastUsedAt: time(),
+    createdAt: createdAt(),
+  },
+  (table) => [index("api_tokens_user").on(table.userId)],
 );
