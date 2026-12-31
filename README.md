@@ -29,7 +29,7 @@ bun run dev
 - First time: choose "สร้างบัญชี". Without Resend, the link to set your password is printed in the terminal of the API.
 - Components: http://localhost:5173/dev (only while developing)
 - To try the app without the API, set `VITE_SAMPLE_DATA=true` in `apps/web/.env`. Nothing is saved.
-- The iPhone connection pages still show sample data.
+- The iOS Shortcut that sends slips is not built yet. The widgets are.
 
 ### Choose a database
 
@@ -79,6 +79,16 @@ EXTRA_BANKS=TRUEMONEY:ทรูมันนี่,ICBCT:ไอซีบีซี
 ```
 
 Each one is `CODE:name`. The code uses 2 to 20 English letters or numbers, and should stay the same once accounts use it. Write the name as slips show it, because the AI looks for it too.
+
+### Home Screen widgets
+
+Two medium widgets for iPhone, made with the free app [Scriptable](https://scriptable.app): this month, and what you can still spend today.
+
+In the app, open Settings > วิดเจ็ตหน้าจอโฮม and follow the steps there. The script is in `scriptable/tangyer-widget.js`.
+
+- Each person makes their own code. It can only read the widget totals, and removing it in the app stops that widget.
+- Your iPhone must be able to reach the app. To try it before the app is online, use the same Wi-Fi and write the address of your computer, such as `http://192.168.1.5:3000`, when the script asks. Do that only on your own Wi-Fi, because `http` does not hide the code.
+- The script asks for new numbers about every 30 minutes, but iOS decides when. Without internet it shows the last ones.
 
 ### Read slips with AI
 

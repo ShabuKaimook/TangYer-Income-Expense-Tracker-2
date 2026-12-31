@@ -27,11 +27,17 @@ import { createSlipImageService } from "@/modules/slip/slip-image.service";
 import { createSlipHandler } from "@/modules/slip/slip.handler";
 import { createSlipRouter } from "@/modules/slip/slip.router";
 import { createSlipService } from "@/modules/slip/slip.service";
+import { createTokenHandler } from "@/modules/token/token.handler";
+import { createTokenRouter } from "@/modules/token/token.router";
+import { createTokenService } from "@/modules/token/token.service";
 import { createTransactionHandler } from "@/modules/transaction/transaction.handler";
 import { createTransactionRouter } from "@/modules/transaction/transaction.router";
 import { createTransactionService } from "@/modules/transaction/transaction.service";
 import { createUserHandler } from "@/modules/user/user.handler";
 import { createUserRouter } from "@/modules/user/user.router";
+import { createWidgetHandler } from "@/modules/widget/widget.handler";
+import { createWidgetRouter } from "@/modules/widget/widget.router";
+import { createWidgetService } from "@/modules/widget/widget.service";
 import { createAttachSlipRepository } from "@/repositories/custom/attach-slip.repository";
 import { createCategoryTotalRepository } from "@/repositories/custom/category-total.repository";
 import { createConfirmSlipRepository } from "@/repositories/custom/confirm-slip.repository";
@@ -50,7 +56,10 @@ import { createCategoryBudgetRepository } from "@/repositories/table/category-bu
 import { createCategoryRepository } from "@/repositories/table/category.repository";
 import { createPayeeRepository } from "@/repositories/table/payee.repository";
 import { createSlipRepository } from "@/repositories/table/slip.repository";
+import { createTokenRepository } from "@/repositories/table/token.repository";
 import { createTransactionRepository } from "@/repositories/table/transaction.repository";
+import { createUserRepository } from "@/repositories/table/user.repository";
+import { createTokenMiddleware } from "@/utils/token-middleware";
 
 const errorBody = (code: string, message: string) => ({ error: { code, message } });
 
@@ -114,6 +123,12 @@ export const createApp = (
     ...loginOptions,
   });
   const auth = createAuthMiddleware(findSession ?? loginAuth.findSession);
+  const tokenService = createTokenService({
+    tokenRepository: createTokenRepository(database),
+    userRepository: createUserRepository(database),
+    isAllowed: loginAuth.isAllowed,
+  });
+  const widgetService = createWidgetService({ analyticsService, budgetService, transactionService });
 
   return new Elysia({ prefix: "/api" })
     .onError(({ code, error, status }) => {
@@ -135,7 +150,9 @@ export const createApp = (
     .use(createBudgetRouter(auth, createBudgetHandler(budgetService)))
     .use(createAnalyticsRouter(auth, createAnalyticsHandler(analyticsService)))
     .use(createSlipRouter(auth, createSlipHandler(slipService)))
-    .use(createPayeeRouter(auth, createPayeeHandler(payeeService)));
+    .use(createPayeeRouter(auth, createPayeeHandler(payeeService)))
+    .use(createTokenRouter(auth, createTokenHandler(tokenService)))
+    .use(createWidgetRouter(createTokenMiddleware(tokenService, "read"), createWidgetHandler(widgetService)));
 };
 
 export type App = ReturnType<typeof createApp>;

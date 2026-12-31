@@ -71,6 +71,13 @@
       "when": 1798659920556,
       "tag": "0009_slip_reading",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798707801161,
+      "tag": "0010_api_tokens",
+      "breakpoints": true
     }
   ]
 }

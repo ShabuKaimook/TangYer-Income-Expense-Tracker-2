@@ -163,7 +163,7 @@ export const createAuth = ({
   /** Which login the web app shows. */
   const method = google ? ("google" as const) : ("password" as const);
 
-  return { method, handler: auth.handler, api: auth.api, findSession };
+  return { method, handler: auth.handler, api: auth.api, findSession, isAllowed };
 };
 
 export type LoginAuth = ReturnType<typeof createAuth>;
