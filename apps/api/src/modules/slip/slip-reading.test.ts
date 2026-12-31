@@ -39,6 +39,9 @@ const account = async (bank: string, accountMasked: string) =>
 const mine = await account("KBANK", "xxx-x-x1234-x");
 const savings = await account("BBL", "xxx-x-x9999-x");
 
+const own = (await call("GET", "/categories")).body as { id: string; name: string }[];
+const categoryId = (name: string) => own.find((category) => category.name === name)?.id;
+
 let image = 0;
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 /** Uploads a new image, and returns how it looks on the review page. */
@@ -62,7 +65,7 @@ test("a slip from my account becomes an expense that is ready to confirm", async
     name: "ร้านกาแฟ",
     note: "กาแฟ",
     accountId: mine,
-    categoryId: null,
+    categoryId: categoryId("อาหาร"),
     slipDate: "2025-12-29T01:15:00.000Z",
   });
 
@@ -96,6 +99,27 @@ test("the accounts decide between income, transfer and not known", async () => {
   answer = says(slip({ sender: { ...me, bank: "SCB" } }));
   expect(await read()).toMatchObject({ missing: ["type"], draft: { type: null, accountId: null, name: "ร้านกาแฟ" } });
   expect(savings).toBeString();
+});
+
+test("guesses the category for the type, and marks a guessed name", async () => {
+  const stranger = { name: "บริษัท", name_is_guess: true, bank: "KTB", account: "xxx-x-x4321-x" };
+  const me = { name: "ฉัน", bank: "KBANK", account: "xxx-x-x1234-x" };
+  const guesses = { expense_category: "เดินทาง", income_category: "เงินเดือน" };
+
+  answer = says(slip({ ...guesses, sender: me, receiver: stranger }));
+  expect(await read()).toMatchObject({ nameGuessed: true, draft: { name: "บริษัท", categoryId: categoryId("เดินทาง") } });
+  // The AI can only choose from the names it was given.
+  expect(requests[0]?.body.messages[0].content[0].text).toContain('"อาหาร","เดินทาง"');
+
+  answer = says(slip({ ...guesses, sender: stranger, receiver: me }));
+  expect((await read()).draft).toMatchObject({ type: "income", categoryId: categoryId("เงินเดือน") });
+
+  // A transfer has no category, and the name of the user's own account is not a guess.
+  answer = says(slip({ ...guesses, receiver: { ...stranger, bank: "BBL", account: "xxx-x-x9999-x" } }));
+  expect(await read()).toMatchObject({
+    nameGuessed: false,
+    draft: { type: "transfer", name: "BBL", categoryId: null },
+  });
 });
 
 test("the accounts of another user do not count, and an account added later does", async () => {

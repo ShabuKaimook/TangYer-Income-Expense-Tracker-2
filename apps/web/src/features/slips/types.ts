@@ -5,8 +5,11 @@ export type Slip = {
   id: string;
   imageUrl: string;
   createdAt: string;
-  /** What the AI could not read. It never guesses. */
+  /** What the AI could not read. It never guesses these. */
   missing: ("amount" | "date" | "type")[];
+  /** The AI was not sure of the name. */
+  nameGuessed: boolean;
+  /** The category is always a guess, because a slip does not say it. */
   draft: Omit<TransactionInput, "type" | "amountSatang" | "slipDate"> & {
     type: TransactionInput["type"] | null;
     amountSatang: number | null;

@@ -98,6 +98,7 @@ export const createApp = (
     slipRepository,
     slipImageService,
     accountService,
+    categoryService,
     transactionService,
   });
   const budgetService = createBudgetService({

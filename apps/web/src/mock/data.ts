@@ -96,6 +96,7 @@ export const createData = (now: Date) => {
       imageUrl: slipImage,
       createdAt: hoursAgo(2),
       missing: ["amount"],
+      nameGuessed: true,
       draft: { type: "expense", amountSatang: null, name: "ร้านก๋วยเตี๋ยว", note: null, accountId: "kbank", categoryId: "food", slipDate: hoursAgo(3) },
     },
     {
@@ -103,6 +104,7 @@ export const createData = (now: Date) => {
       imageUrl: slipImage,
       createdAt: hoursAgo(26),
       missing: ["type"],
+      nameGuessed: false,
       draft: { type: null, amountSatang: 120_000, name: "สมชาย ใจดี", note: null, accountId: null, categoryId: null, slipDate: hoursAgo(27) },
     },
   ];

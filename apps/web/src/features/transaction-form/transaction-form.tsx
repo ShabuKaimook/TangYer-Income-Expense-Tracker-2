@@ -38,6 +38,8 @@ type TransactionFormProps = {
   slipImageUrl?: string | null;
   /** What the AI could not read. */
   unread?: Slip["missing"];
+  /** The starting name and category are guesses of the AI, so the form asks to check them. */
+  guessed?: { name: boolean; category: boolean };
   /** The bank of an account that was deleted, so another must be picked. */
   deletedBank?: string | null;
   saveLabel?: string;
@@ -56,6 +58,7 @@ export const TransactionForm = ({
   typeIsDefault = false,
   slipImageUrl,
   unread = [],
+  guessed,
   deletedBank,
   saveLabel = t.save,
   saving,
@@ -67,7 +70,7 @@ export const TransactionForm = ({
   const typeUnread = unread.includes("type");
   const [typeLocked, setTypeLocked] = useState(initial.type !== null && !typeIsDefault && !typeUnread);
   const [{ draft, filledBy }, setFilled] = useState<Filled>(() =>
-    autoFill({ draft: initial, filledBy: null }, payees, typeLocked),
+    autoFill({ draft: initial, filledBy: guessed?.category ? "ai" : null }, payees, typeLocked),
   );
   const [tried, setTried] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -86,6 +89,8 @@ export const TransactionForm = ({
   const pickCategory = (categoryId: string) =>
     setFilled((current) => ({ draft: { ...current.draft, categoryId }, filledBy: null }));
 
+  const savedName = filledBy === "ai" ? null : filledBy?.name;
+  const nameGuessed = guessed?.name && draft.name === initial.name;
   const now = new Date();
   const { type } = draft;
   const errors = tried ? readDraft(draft, now).errors : {};
@@ -114,7 +119,7 @@ export const TransactionForm = ({
       <TypeField
         value={type}
         onValueChange={pickType}
-        hint={typeUnread && !typeLocked && !filledBy ? t.typeIsDefault : undefined}
+        hint={typeUnread && !typeLocked && !savedName ? t.typeIsDefault : undefined}
         error={errors.type}
       />
 
@@ -133,7 +138,7 @@ export const TransactionForm = ({
       </div>
 
       <div>
-        <Field label={type ? t.party[type] : text.name} error={errors.name}>
+        <Field label={type ? t.party[type] : text.name} {...look("name", nameGuessed && t.guessed)}>
           <Input
             data-field="name"
             value={draft.name}
@@ -147,7 +152,11 @@ export const TransactionForm = ({
             // The room on each side keeps the focus ring from being cut off.
             <motion.div key="category" {...collapse} className="-mx-1 -mb-1 overflow-hidden px-1">
               <div className="pt-4 pb-1">
-                <Field label={t.category} hint={filledBy ? t.filledBy(filledBy.name) : undefined} error={errors.category}>
+                <Field
+                  label={t.category}
+                  hint={savedName ? t.filledBy(savedName) : filledBy === "ai" ? t.guessed : undefined}
+                  error={errors.category}
+                >
                   <OptionSelect
                     data-field="category"
                     options={categories.filter(({ kind }) => kind === type).map(({ id, name }) => ({ value: id, label: name }))}

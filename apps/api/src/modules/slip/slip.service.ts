@@ -3,6 +3,7 @@ import type { AuthContext } from "@/utils/auth-context";
 import { AppError, notFound } from "@/utils/errors";
 import { imageTypeOf } from "@/utils/image-type";
 import type { AccountService } from "@/modules/account/account.service";
+import type { CategoryService } from "@/modules/category/category.service";
 import { readSlipWithAi } from "@/modules/slip/read-slip-with-ai";
 import { createDraft } from "@/modules/slip/slip-draft";
 import type { SlipImageService } from "@/modules/slip/slip-image.service";
@@ -13,10 +14,17 @@ type Needs = {
   slipRepository: SlipRepository;
   slipImageService: SlipImageService;
   accountService: Pick<AccountService, "list">;
+  categoryService: Pick<CategoryService, "list">;
   transactionService: Pick<TransactionService, "create">;
 };
 
-export const createSlipService = ({ slipRepository, slipImageService, accountService, transactionService }: Needs) => {
+export const createSlipService = ({
+  slipRepository,
+  slipImageService,
+  accountService,
+  categoryService,
+  transactionService,
+}: Needs) => {
   const listToReview = async (authContext: AuthContext) => {
     const { userId } = authContext;
     const [slips, accounts] = await Promise.all([
@@ -27,12 +35,12 @@ export const createSlipService = ({ slipRepository, slipImageService, accountSer
   };
 
   /** A slip that cannot be read is not an error. It waits for the user, with nothing filled in. */
-  const readSlip = async (image: Blob) => {
+  const readSlip = async (authContext: AuthContext, image: Blob) => {
     const bytes = await image.bytes();
     const type = imageTypeOf(bytes);
     if (!env.aiApiKey || !type) return null;
     try {
-      return await readSlipWithAi({ bytes, type });
+      return await readSlipWithAi({ bytes, type }, await categoryService.list(authContext));
     } catch (error) {
       // The message only: what the slip says must never reach the logs.
       console.error(error instanceof Error ? error.message : "A slip could not be read");
@@ -44,7 +52,7 @@ export const createSlipService = ({ slipRepository, slipImageService, accountSer
   const upload = async (authContext: AuthContext, image: Blob) => {
     const { userId } = authContext;
     const slipId = await slipImageService.add(authContext, image);
-    const reading = await readSlip(image);
+    const reading = await readSlip(authContext, image);
     if (reading) await slipRepository.saveReading(userId, slipId, reading);
     return { status: "needs_review" as const, slipId };
   };

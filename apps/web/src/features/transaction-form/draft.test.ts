@@ -115,7 +115,7 @@ describe("a transaction's account", () => {
 
 test("what the AI could not read stays empty, and an unknown type starts as an expense", () => {
   const slip: Slip = {
-    id: "s", imageUrl: "", createdAt: "", missing: ["amount", "date", "type"],
+    id: "s", imageUrl: "", createdAt: "", missing: ["amount", "date", "type"], nameGuessed: false,
     draft: { type: null, amountSatang: null, name: "", note: null, accountId: null, categoryId: "salary", slipDate: null },
   };
   expect(draftFromSlip(slip, accounts, categories)).toEqual({

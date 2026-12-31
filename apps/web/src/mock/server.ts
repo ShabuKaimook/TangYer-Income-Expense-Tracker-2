@@ -283,6 +283,7 @@ export const slips = {
           imageUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : slipImage,
           createdAt: new Date().toISOString(),
           missing: ["amount", "date", "type"],
+          nameGuessed: false,
           draft: { type: null, amountSatang: null, name: "", note: null, accountId: null, categoryId: null, slipDate: null },
         };
         data.slips.push(slip);
