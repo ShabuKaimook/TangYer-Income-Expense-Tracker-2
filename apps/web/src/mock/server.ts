@@ -6,7 +6,7 @@ import type { MonthTotals, PeriodTotals } from "@/features/analytics/types";
 import type { Budget } from "@/features/budgets/types";
 import type { LoginMethod } from "@/features/login/types";
 import type { Payee, PayeeInput } from "@/features/payees/types";
-import type { Slip } from "@/features/slips/types";
+import type { UploadedSlip } from "@/features/slips/types";
 import type { NewToken, Token, TokenScope } from "@/features/tokens/types";
 import type { TransactionFilters, TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
@@ -273,20 +273,15 @@ export const slips = {
   /** Oldest first, so the first one in is the first one fixed. */
   needsReview: () =>
     answer("slips.needsReview", () => data.slips.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))),
-  /** There is no AI here, so every upload goes to review with nothing filled in. */
+  /** There is no AI here, so every upload becomes the same expense. */
   upload: (file: File) =>
     answer(
       "slips.upload",
-      () => {
-        const slip: Slip = {
-          id: newId("s"),
-          imageUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : slipImage,
-          createdAt: new Date().toISOString(),
-          missing: ["amount", "date", "type"],
-          draft: { type: null, amountSatang: null, name: "", note: null, accountId: null, categoryId: null, slipDate: null },
-        };
-        data.slips.push(slip);
-        return { status: "needs_review" as const, slipId: slip.id };
+      (): UploadedSlip => {
+        const url = file.type.startsWith("image/") ? URL.createObjectURL(file) : slipImage;
+        const slipDate = new Date().toISOString();
+        const input = { type: "expense", amountSatang: 6500, name: "ร้านอาหาร", note: null, accountId: null, categoryId: "food", slipDate } as const;
+        return { status: "saved", transaction: insert(input, url), guessed: ["type", "name", "category", "account"] };
       },
       1500,
     ),

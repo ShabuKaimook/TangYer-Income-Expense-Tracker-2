@@ -94,12 +94,6 @@ export const createApp = (
     categoryService,
     slipImageService,
   });
-  const slipService = createSlipService({
-    slipRepository,
-    slipImageService,
-    accountService,
-    transactionService,
-  });
   const budgetService = createBudgetService({
     budgetRepository: createBudgetRepository(database),
     categoryBudgetRepository: createCategoryBudgetRepository(database),
@@ -110,6 +104,14 @@ export const createApp = (
     payeeRepository: createPayeeRepository(database),
     payeeWithCategoryRepository: createPayeeWithCategoryRepository(database),
     categoryService,
+  });
+  const slipService = createSlipService({
+    slipRepository,
+    slipImageService,
+    accountService,
+    categoryService,
+    payeeService,
+    transactionService,
   });
   const analyticsService = createAnalyticsService({
     dayTotalRepository: createDayTotalRepository(database),

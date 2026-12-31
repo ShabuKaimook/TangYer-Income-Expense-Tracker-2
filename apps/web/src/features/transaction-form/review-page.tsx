@@ -28,12 +28,14 @@ export const ReviewPage = ({ slipId }: { slipId: string }) => {
 
   const body = () => {
     if (slip && options.data) {
+      const initial = draftFromSlip(slip, options.data.accounts, options.data.categories);
       return (
         <TransactionForm
           {...options.data}
-          initial={draftFromSlip(slip, options.data.accounts, options.data.categories)}
+          initial={initial}
           slipImageUrl={slip.imageUrl}
           unread={slip.missing}
+          guessed={{ name: slip.nameGuessed, category: initial.categoryId !== null }}
           saveLabel={t.saveSlip}
           saving={confirm.isPending}
           failed={confirm.isError}

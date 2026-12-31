@@ -35,12 +35,12 @@ test("a month uses the latest earlier budget, and categories cannot go over it",
   expect(budgets.put({ month, amountSatang: 100, categories: [{ categoryId: "food", amountSatang: 101 }] })).rejects.toThrow();
 });
 
-test("a slip counts only after it is confirmed", async () => {
-  const [slip] = await slips.needsReview();
+test("an uploaded slip counts at once, and nothing waits", async () => {
   const before = await analytics.month(month);
-  await slips.confirm(slip!.id, { type: "expense", amountSatang: 500, name: "x", note: null, accountId: null, categoryId: "food", slipDate: new Date().toISOString() });
-  expect((await analytics.month(month)).expenseSatang).toBe(before.expenseSatang + 500);
-  expect(await slips.needsReview()).toHaveLength(1);
+  const result = await slips.upload(new File([], "slip"));
+  expect(result).toMatchObject({ status: "saved", transaction: { amountSatang: 6500 } });
+  expect((await analytics.month(month)).expenseSatang).toBe(before.expenseSatang + 6500);
+  expect(await slips.needsReview()).toEqual([]);
 });
 
 test("drops invalid filters from the URL", () => {

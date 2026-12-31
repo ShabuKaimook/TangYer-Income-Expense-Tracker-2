@@ -31,7 +31,7 @@ test("an extra bank is in the list, and the AI knows it", async () => {
   const { call } = await createTestApp();
   expect((await call("GET", "/banks")).body).toContainEqual({ code: "TRUEMONEY", name: "ทรูมันนี่" });
 
-  expect(createPrompt()).toContain("TRUEMONEY = ทรูมันนี่");
-  const reading = readAnswer({ sender: { bank: "TrueMoney" }, receiver: { bank: "NOPE" } }, new Date());
+  expect(createPrompt([])).toContain("TRUEMONEY = ทรูมันนี่");
+  const reading = readAnswer({ sender: { bank: "TrueMoney" }, receiver: { bank: "NOPE" } }, new Date(), []);
   expect([reading?.sender.bank, reading?.receiver.bank]).toEqual(["TRUEMONEY", null]);
 });
