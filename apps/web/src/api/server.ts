@@ -12,6 +12,7 @@ import type { TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
 import type * as sample from "@/mock/server";
 import type { ListedCategory } from "@/utils/categories";
+import { shrinkImage } from "@/utils/shrink-image";
 import type { Transaction } from "@/utils/transactions";
 
 /** The real API. The types make sure it answers the same as the sample data. */
@@ -25,9 +26,9 @@ const withImage = (item: Transaction): Transaction => ({
 });
 
 /** Axios sends it as a form, because it holds a file. */
-const imageForm = (image: File) => {
+const imageForm = async (image: File) => {
   const form = new FormData();
-  form.set("image", image);
+  form.set("image", await shrinkImage(image));
   return form;
 };
 
@@ -45,7 +46,7 @@ export const transactions: typeof sample.transactions = {
     const { data: created } = await api.post<Transaction>("/transactions", input);
     if (!image) return withImage(created);
     try {
-      const { data } = await api.put<Transaction>(`/transactions/${created.id}/image`, imageForm(image));
+      const { data } = await api.put<Transaction>(`/transactions/${created.id}/image`, await imageForm(image));
       return withImage(data);
     } catch (error) {
       // The user sees an error and saves again. Without this there would be two of them.
@@ -114,7 +115,7 @@ export const slips: typeof sample.slips = {
     const { data } = await api.get<Slip[]>("/slips", { params: { status: "needs_review" } });
     return data.map((slip) => ({ ...slip, imageUrl: imageUrl(slip.imageUrl) }));
   },
-  upload: async (file) => (await api.post<{ status: "needs_review"; slipId: string }>("/slips", imageForm(file))).data,
+  upload: async (file) => (await api.post<{ status: "needs_review"; slipId: string }>("/slips", await imageForm(file))).data,
   confirm: async (id, input) => {
     const { data } = await api.post<Transaction>(`/slips/${id}/confirm`, input);
     return withImage(data);
