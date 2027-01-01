@@ -1,5 +1,6 @@
 import { Guide } from "@/components/shared/guide";
 import { FullGuide } from "@/features/tokens/full-guide";
+import addImage from "@/features/tokens/images/shortcut-add.webp";
 import addressImage from "@/features/tokens/images/shortcut-address.webp";
 import albumsImage from "@/features/tokens/images/shortcut-albums.webp";
 import allowImage from "@/features/tokens/images/shortcut-allow.webp";
@@ -26,7 +27,11 @@ const t = text.settingsPage.tokens.upload;
 
 export const ShortcutGuide = () => (
   <FullGuide show={t.guideShow}>
-    <Guide mark={1} {...t.guide.create} images={[nameImage, repeatImage, inputImage, shareImage, imagesImage]} />
+    <Guide
+      mark={1}
+      {...t.guide.create}
+      images={[addImage, nameImage, repeatImage, inputImage, shareImage, imagesImage]}
+    />
     <Guide mark={2} {...t.guide.actions} images={[convertImage, insideImage, urlImage, notifyImage, orderImage]} />
     <Guide mark={3} {...t.guide.request} images={[addressImage, headerImage, fileImage]} />
     <Guide mark={4} {...t.guide.use} />
