@@ -23,6 +23,8 @@ import { createCategoryService } from "@/modules/category/category.service";
 import { createPayeeHandler } from "@/modules/payee/payee.handler";
 import { createPayeeRouter } from "@/modules/payee/payee.router";
 import { createPayeeService } from "@/modules/payee/payee.service";
+import { createShortcutHandler } from "@/modules/shortcut/shortcut.handler";
+import { createShortcutRouter } from "@/modules/shortcut/shortcut.router";
 import { createSlipImageService } from "@/modules/slip/slip-image.service";
 import { createSlipHandler } from "@/modules/slip/slip.handler";
 import { createSlipRouter } from "@/modules/slip/slip.router";
@@ -132,7 +134,9 @@ export const createApp = (
   });
   const widgetService = createWidgetService({ analyticsService, budgetService, transactionService });
 
+  // The Shortcut is before `onError`, because it answers errors with text instead of JSON.
   return new Elysia({ prefix: "/api" })
+    .use(createShortcutRouter(createTokenMiddleware(tokenService, "upload"), createShortcutHandler(slipService)))
     .onError(({ code, error, status }) => {
       if (error instanceof AppError) return status(statusOf(error.code), errorBody(error.code, error.message));
       if (code === "VALIDATION") return status(422, errorBody("invalid", "The request is not valid"));

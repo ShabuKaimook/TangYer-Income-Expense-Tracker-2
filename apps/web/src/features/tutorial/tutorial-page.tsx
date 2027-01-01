@@ -20,7 +20,7 @@ const t = text.tutorialPage;
 const icon = (Icon: LucideIcon) => <Icon aria-hidden className="size-4" />;
 
 /**
- * Only what works today. Add a step when the iPhone Shortcut is ready.
+ * Only what works today.
  * The screenshots use sample data. Take them again when a page in them changes.
  */
 export const TutorialPage = () => {
