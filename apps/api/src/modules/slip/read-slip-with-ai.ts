@@ -1,6 +1,6 @@
 import { AI_MAX_TRIES, AI_TIMEOUT_MS } from "@/constants/ai";
 import { env } from "@/env";
-import { createPrompt, readAnswer } from "@/modules/slip/ai-answer";
+import { type CategoryChoices, createPrompt, readAnswer } from "@/modules/slip/ai-answer";
 import type { SlipImage, SlipReading } from "@/modules/slip/slip-reading";
 
 /** The message is logged, so it never holds what the AI answered. */
@@ -26,7 +26,7 @@ const parseAnswer = (content: unknown) => {
   }
 };
 
-const createBody = ({ bytes, type }: SlipImage) =>
+const createBody = ({ bytes, type }: SlipImage, categories: CategoryChoices) =>
   JSON.stringify({
     model: env.aiModel,
     temperature: 0,
@@ -38,7 +38,7 @@ const createBody = ({ bytes, type }: SlipImage) =>
       {
         role: "user",
         content: [
-          { type: "text", text: createPrompt() },
+          { type: "text", text: createPrompt(categories) },
           { type: "image_url", image_url: { url: `data:${type};base64,${Buffer.from(bytes).toString("base64")}` } },
         ],
       },
@@ -46,13 +46,13 @@ const createBody = ({ bytes, type }: SlipImage) =>
   });
 
 /** Sends the image to the AI, and tries again when it is busy. */
-const ask = async (image: SlipImage) => {
+const ask = async (image: SlipImage, categories: CategoryChoices) => {
   const url = `${env.aiBaseUrl.replace(/\/+$/, "")}/chat/completions`;
   const deadline = Date.now() + AI_TIMEOUT_MS;
   const request = {
     method: "POST",
     headers: { authorization: `Bearer ${env.aiApiKey}`, "content-type": "application/json" },
-    body: createBody(image),
+    body: createBody(image, categories),
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
   };
   for (let tries = 1; ; tries++) {
@@ -69,9 +69,9 @@ const ask = async (image: SlipImage) => {
  * Reads one slip. null when the image is not a slip.
  * Works with Groq, Gemini, OpenRouter and every other service that has an OpenAI style API.
  */
-export const readSlipWithAi = async (image: SlipImage): Promise<SlipReading | null> => {
+export const readSlipWithAi = async (image: SlipImage, categories: CategoryChoices): Promise<SlipReading | null> => {
   // AI services do not accept this iPhone photo format. Screenshots are PNG, so slips are rarely HEIC.
   if (image.type === "image/heic") throw failed("HEIC photos are not supported");
-  const answer = await ask(image);
-  return readAnswer(parseAnswer(answer.choices?.[0]?.message?.content), new Date());
+  const answer = await ask(image, categories);
+  return readAnswer(parseAnswer(answer.choices?.[0]?.message?.content), new Date(), categories);
 };

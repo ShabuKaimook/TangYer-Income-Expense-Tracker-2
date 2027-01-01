@@ -1,19 +1,19 @@
-import { Info } from "lucide-react";
+import type { ReactNode } from "react";
 import { SectionLabel } from "@/components/shared/page";
 import { Card } from "@/components/ui/card";
 import { text } from "@/utils/text";
 
-export const SetupSteps = ({ steps, notReady }: { steps: readonly string[]; notReady?: string }) => {
+type SetupStepsProps = {
+  steps: readonly string[];
+  /** A longer explanation, below the short steps. */
+  children?: ReactNode;
+};
+
+export const SetupSteps = ({ steps, children }: SetupStepsProps) => {
   return (
     <section>
       <SectionLabel>{text.settingsPage.tokens.steps}</SectionLabel>
       <Card className="flex flex-col gap-4 p-4">
-        {notReady && (
-          <p className="flex gap-3 rounded-xl bg-secondary px-4 py-3">
-            <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
-            {notReady}
-          </p>
-        )}
         <ol className="flex flex-col gap-3">
           {steps.map((step, index) => (
             <li key={step} className="flex gap-3">
@@ -27,6 +27,7 @@ export const SetupSteps = ({ steps, notReady }: { steps: readonly string[]; notR
             </li>
           ))}
         </ol>
+        {children}
       </Card>
     </section>
   );

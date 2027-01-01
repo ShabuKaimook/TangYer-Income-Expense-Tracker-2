@@ -39,3 +39,9 @@ test("a name saved as both follows the type, and is not guessed without one", ()
   expect(short(type({ ...start, draft: { ...start.draft, type: "income" } }, "สมชาย"))).toEqual(["income", "extra"]);
   expect(short(type({ ...start, draft: { ...start.draft, type: null } }, "สมชาย"))).toEqual([null, null]);
 });
+
+test("a saved name wins over a guess of the AI, and without one the guess stays", () => {
+  const guess: Filled = { draft: { ...start.draft, categoryId: "travel" }, filledBy: "ai" };
+  expect(short(type(guess, "แมคโคร"))).toEqual(["expense", "food"]);
+  expect(type(guess, "ร้านอื่น")).toMatchObject({ draft: { categoryId: "travel" }, filledBy: "ai" });
+});

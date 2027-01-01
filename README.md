@@ -29,7 +29,6 @@ bun run dev
 - First time: choose "สร้างบัญชี". Without Resend, the link to set your password is printed in the terminal of the API.
 - Components: http://localhost:5173/dev (only while developing)
 - To try the app without the API, set `VITE_SAMPLE_DATA=true` in `apps/web/.env`. Nothing is saved.
-- The iOS Shortcut that sends slips is not built yet. The widgets are.
 
 ### Choose a database
 

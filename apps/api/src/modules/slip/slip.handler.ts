@@ -7,7 +7,10 @@ export const createSlipHandler = (slipService: SlipService) => {
   const list = async ({ authContext }: WithAuth) =>
     (await slipService.listToReview(authContext)).map((slip) => ({ ...slip, imageUrl: `/api/slips/${slip.id}/image` }));
 
-  const upload = ({ authContext, body }: WithAuth & WithImage) => slipService.upload(authContext, body.image);
+  const upload = async ({ authContext, body }: WithAuth & WithImage) => {
+    const result = await slipService.upload(authContext, body.image);
+    return result.status === "saved" ? { ...result, transaction: toResponse(result.transaction) } : result;
+  };
 
   const image = async ({ authContext, params }: WithId) => {
     const { bytes, type } = await slipService.readImage(authContext, params.id);

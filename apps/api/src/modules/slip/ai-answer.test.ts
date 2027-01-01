@@ -14,15 +14,22 @@ const slip = {
   receiver: { name: "ร้านกาแฟ", bank: "scb", account: "•••-•••567-8" },
   note: null,
 };
-const read = (changes: object) => readAnswer({ ...slip, ...changes }, now);
+const categories = [
+  { id: "food", kind: "expense", name: "อาหาร" },
+  { id: "travel", kind: "expense", name: "เดินทาง" },
+  { id: "salary", kind: "income", name: "เงินเดือน" },
+] as const;
+const read = (changes: object) => readAnswer({ ...slip, ...changes }, now, categories);
 
 test("turns what is printed into satang, Bangkok time and clean parts", () => {
   expect(read({})).toEqual({
     amountSatang: 125050,
     slipDate: "2026-12-29T17:15:00.000Z",
-    sender: { name: "นาย ทดสอบ ก.", bank: "KBANK", accountMasked: "xxx-x-x1234-x" },
-    receiver: { name: "ร้านกาแฟ", bank: "SCB", accountMasked: "xxx-xxx567-8" },
+    sender: { name: "นาย ทดสอบ ก.", nameGuessed: false, bank: "KBANK", accountMasked: "xxx-x-x1234-x" },
+    receiver: { name: "ร้านกาแฟ", nameGuessed: false, bank: "SCB", accountMasked: "xxx-xxx567-8" },
     note: null,
+    expenseCategoryId: "food",
+    incomeCategoryId: null,
   });
 });
 
@@ -56,13 +63,13 @@ test.each([
 
 test("never keeps a full account number or an unknown bank", () => {
   const sender = { name: 5, bank: "toString", account: "123-4-56789-0" };
-  expect(read({ sender })?.sender).toEqual({ name: null, bank: null, accountMasked: null });
+  expect(read({ sender })?.sender).toEqual({ name: null, nameGuessed: false, bank: null, accountMasked: null });
 });
 
 test("only a clear no means it is not a slip", () => {
   for (const is_slip of [false, "false"]) expect(read({ is_slip })).toBeNull();
   for (const is_slip of [true, "true", null, undefined]) expect(read({ is_slip })?.amountSatang).toBe(125050);
-  for (const answer of [null, [], "slip", {}]) expect(readAnswer(answer, now)?.amountSatang).toBeNull();
+  for (const answer of [null, [], "slip", {}]) expect(readAnswer(answer, now, categories)?.amountSatang).toBeNull();
 });
 
 test("reads a QR payment to a shop, from MAKE by KBank", () => {
@@ -71,10 +78,15 @@ test("reads a QR payment to a shop, from MAKE by KBank", () => {
     year: 2026,
     time: "22:08",
     sender: { name: "SOMCHAI J", bank: "KBANK", account: "xxx-x-x1234-x" },
-    receiver: { name: "COFFEE SHOP", bank: null, account: "xxx-x-xxxxxx5678-x" },
+    receiver: { name: "COFFEE SHOP", nameGuessed: false, bank: null, account: "xxx-x-xxxxxx5678-x" },
   });
   expect(reading).toMatchObject({ amountSatang: 10000, slipDate: "2026-12-30T15:08:00.000Z" });
-  expect(reading?.receiver).toEqual({ name: "COFFEE SHOP", bank: null, accountMasked: "xxx-x-xxxxxx5678-x" });
+  expect(reading?.receiver).toEqual({
+    name: "COFFEE SHOP",
+    nameGuessed: false,
+    bank: null,
+    accountMasked: "xxx-x-xxxxxx5678-x",
+  });
 });
 
 test.each([
@@ -85,4 +97,22 @@ test.each([
   ["xx1-x-x23xx-x", "xxx-x-xxx45-6", false],
 ])("%p and %p are the same account: %p", (first, second, same) => {
   expect(isSameMaskedNumber(first, second)).toBe(same);
+});
+
+test("a category is one of the user's own, and an unknown expense is food", () => {
+  expect(read({ expense_category: " เดินทาง ", income_category: "เงินเดือน" })).toMatchObject({
+    expenseCategoryId: "travel",
+    incomeCategoryId: "salary",
+  });
+  for (const wrong of ["เงินเดือน", "Travel", null, {}])
+    expect(read({ expense_category: wrong, income_category: "อาหาร" })).toMatchObject({
+      expenseCategoryId: "food",
+      incomeCategoryId: null,
+    });
+  expect(readAnswer(slip, now, [])?.expenseCategoryId).toBeNull();
+});
+
+test("remembers which names are a guess", () => {
+  expect(read({ receiver: { name: "ร้านอาหาร", name_is_guess: true } })?.receiver.nameGuessed).toBe(true);
+  expect(read({ receiver: { name: null, name_is_guess: true } })?.receiver.nameGuessed).toBe(false);
 });

@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { CircleCheck, ImageUp, PencilLine } from "lucide-react";
+import { ImageUp, PencilLine } from "lucide-react";
 import { type ChangeEvent, useRef } from "react";
 import { Sheet } from "@/components/shared/sheet";
-import { StateMessage } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { useUploadSlip } from "@/features/slips/queries";
+import { UploadResult } from "@/features/slips/upload-result";
 import { AfterClose } from "@/features/transactions/after-close";
 import { text } from "@/utils/text";
 
@@ -26,7 +26,6 @@ export const AddSheet = ({ open, onOpenChange }: AddSheetProps) => {
 
   const choose = (
     <div className="flex flex-col gap-3">
-      <input ref={input} type="file" accept="image/*" hidden aria-label={page.upload} onChange={pick} />
       {upload.isError && (
         <p role="alert" className="text-destructive">
           {page.uploadError}
@@ -57,27 +56,21 @@ export const AddSheet = ({ open, onOpenChange }: AddSheetProps) => {
     </div>
   );
 
-  const done = (
-    <div role="status">
-      <StateMessage
-        icon={CircleCheck}
-        title={page.uploaded}
-        description={page.uploadedHint}
-        action={
-          <Button asChild>
-            <Link to="/review" onClick={close}>
-              {page.goToReview}
-            </Link>
-          </Button>
-        }
-      />
-    </div>
-  );
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={text.add}>
       <AfterClose run={() => !upload.isPending && upload.reset()} />
-      {upload.isSuccess ? done : choose}
+      {/* Always here, so the result can also open it. */}
+      <input ref={input} type="file" accept="image/*" hidden aria-label={page.upload} onChange={pick} />
+      {upload.isSuccess ? (
+        <UploadResult
+          result={upload.data}
+          onRetry={() => upload.mutate(upload.variables)}
+          onAnother={() => input.current?.click()}
+          onClose={close}
+        />
+      ) : (
+        choose
+      )}
     </Sheet>
   );
 };

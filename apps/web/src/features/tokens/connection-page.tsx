@@ -11,14 +11,17 @@ import { SettingsSubPage } from "@/features/settings/sub-page";
 import { CreateTokenSheet } from "@/features/tokens/create-token-sheet";
 import { useRevokeToken, useTokens } from "@/features/tokens/queries";
 import { SetupSteps } from "@/features/tokens/setup-steps";
+import { ShortcutAddress } from "@/features/tokens/shortcut-address";
+import { ShortcutGuide } from "@/features/tokens/shortcut-guide";
 import { TokenRow } from "@/features/tokens/token-row";
+import { WidgetGuide } from "@/features/tokens/widget-guide";
 import { WidgetScript } from "@/features/tokens/widget-script";
 import type { Token, TokenScope } from "@/features/tokens/types";
 import { text } from "@/utils/text";
 
 const t = text.settingsPage.tokens;
 
-/** The Shortcut page (upload) and the widget page (read) differ in their words. Widgets also need a script. */
+/** The Shortcut page (upload) and the widget page (read) differ in their words. Each has its own thing to copy. */
 export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
   const words = t[scope];
   const tokens = useTokens();
@@ -63,8 +66,8 @@ export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
           {t.create}
         </Button>
       </section>
-      {scope === "read" && <WidgetScript />}
-      <SetupSteps steps={words.steps} notReady={scope === "upload" ? t.upload.notReady : undefined} />
+      {scope === "read" ? <WidgetScript /> : <ShortcutAddress />}
+      <SetupSteps steps={words.steps}>{scope === "read" ? <WidgetGuide /> : <ShortcutGuide />}</SetupSteps>
 
       <CreateTokenSheet open={creating} onOpenChange={setCreating} scope={scope} />
       <ConfirmSheet
