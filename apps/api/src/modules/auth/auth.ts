@@ -9,6 +9,8 @@ import type { User } from "@/repositories/table/user.repository";
 import type { SendPasswordLink } from "@/utils/email";
 
 const DAY = 60 * 60 * 24;
+/** The longest that browsers keep a cookie. Every day of use starts it again, so the app stays signed in. */
+const SESSION_DAYS = 400;
 const NAME_MAX = 60;
 /** The router puts the address of the caller here. */
 export const CLIENT_IP_HEADER = "x-client-ip";
@@ -96,7 +98,7 @@ export const createAuth = ({
     },
     // Where Google login ends when it fails, with `?error=`.
     onAPIError: { errorURL: `${env.appUrl}/login` },
-    session: { expiresIn: 30 * DAY, updateAge: DAY },
+    session: { expiresIn: SESSION_DAYS * DAY, updateAge: DAY },
     verification: { storeIdentifier: "hashed" },
 
     hooks: {

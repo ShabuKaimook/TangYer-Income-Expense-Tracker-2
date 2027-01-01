@@ -183,3 +183,16 @@ test("too many tries are stopped", async () => {
   }
   expect(statuses).toEqual([...Array(10).fill(401), 429]);
 });
+
+test("stays signed in for 400 days, and each day of use starts that again", async () => {
+  await setPassword("dad@example.com", "dad-secret-1");
+  const browser = createBrowser();
+  const login = { email: "dad@example.com", password: "dad-secret-1" };
+  expect((await browser("POST", "/auth/sign-in/email", login)).cookies[0]).toContain("Max-Age=34560000");
+  expect((await browser("GET", "/me")).cookies).toEqual([]);
+
+  // A login from when it was 30 days.
+  const { sessions } = database.tables;
+  await database.db.update(sessions).set({ expiresAt: new Date(Date.now() + 29 * 86_400_000) });
+  expect((await browser("GET", "/me")).cookies.join()).toContain("Max-Age=34560000");
+});
