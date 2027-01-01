@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
 import type { Database } from "@/db/database";
-import { AppError, statusOf } from "@/utils/errors";
+import { AppError, logError, statusOf } from "@/utils/errors";
 import { createAuthMiddleware } from "@/utils/auth-middleware";
 import { createPasswordLinkSender } from "@/utils/email";
 import type { ImageStorage } from "@/utils/image-storage";
@@ -23,6 +23,8 @@ import { createCategoryService } from "@/modules/category/category.service";
 import { createPayeeHandler } from "@/modules/payee/payee.handler";
 import { createPayeeRouter } from "@/modules/payee/payee.router";
 import { createPayeeService } from "@/modules/payee/payee.service";
+import { createShortcutHandler } from "@/modules/shortcut/shortcut.handler";
+import { createShortcutRouter } from "@/modules/shortcut/shortcut.router";
 import { createSlipImageService } from "@/modules/slip/slip-image.service";
 import { createSlipHandler } from "@/modules/slip/slip.handler";
 import { createSlipRouter } from "@/modules/slip/slip.router";
@@ -132,14 +134,15 @@ export const createApp = (
   });
   const widgetService = createWidgetService({ analyticsService, budgetService, transactionService });
 
+  // The Shortcut is before `onError`, because it answers errors with text instead of JSON.
   return new Elysia({ prefix: "/api" })
+    .use(createShortcutRouter(createTokenMiddleware(tokenService, "upload"), createShortcutHandler(slipService)))
     .onError(({ code, error, status }) => {
       if (error instanceof AppError) return status(statusOf(error.code), errorBody(error.code, error.message));
       if (code === "VALIDATION") return status(422, errorBody("invalid", "The request is not valid"));
       if (code === "PARSE") return status(400, errorBody("invalid", "The request body could not be read"));
       if (code === "NOT_FOUND") return status(404, errorBody("not_found", "Not found"));
-      // The message only: request bodies and slip data must never reach the logs.
-      console.error(error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
+      logError(error);
       return status(500, errorBody("failed", "Something went wrong"));
     })
     .get("/health", () => ({ ok: true }))
