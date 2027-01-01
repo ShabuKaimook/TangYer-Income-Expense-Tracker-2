@@ -7,7 +7,9 @@ const isMissing = (error: unknown) => (error as { code?: unknown } | null)?.code
 
 /** Keeps the images in a private bucket, such as Cloudflare R2. Only the API reads them, never a public link. */
 export const createBucketStorage = (options: BucketOptions): ImageStorage => {
-  const bucket = new S3Client(options);
+  // Vercel sets AWS_REGION, and Bun would use it. R2 refuses a region of Amazon.
+  const isR2 = options.endpoint.endsWith(".r2.cloudflarestorage.com");
+  const bucket = new S3Client({ ...options, ...(isR2 && { region: "auto" }) });
 
   const put = async (key: string, bytes: Uint8Array) => {
     await bucket.write(key, bytes, { type: "application/octet-stream" });
