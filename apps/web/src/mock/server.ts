@@ -13,7 +13,7 @@ import type { User } from "@/features/user/types";
 import { env } from "@/env";
 import { slipImage } from "@/dev/sample-data";
 import type { CategoryKind } from "@/constants/category";
-import { type Category, checkCategoryName } from "@/utils/categories";
+import { type Category, type CategoryColorKey, checkCategoryName } from "@/utils/categories";
 import { dayKey, daysBefore, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
 import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
 import { createData } from "@/mock/data";
@@ -311,6 +311,7 @@ export const tokens = {
 
 /** Starts signed in, so the sample opens on the first page. Any password works after signing out. */
 let signedIn = true;
+let widgetColor: CategoryColorKey = "green";
 
 export const user = {
   get: () =>
@@ -318,6 +319,8 @@ export const user = {
       if (!signedIn) throw new ApiError("unauthorized");
       return data.user;
     }),
+  widgetColor: () => answer("user.widgetColor", () => widgetColor),
+  setWidgetColor: (color: CategoryColorKey) => answer("user.setWidgetColor", (): void => void (widgetColor = color)),
   updatePassword: (_current: string, _next: string) => answer("user.updatePassword", (): void => {}),
 };
 

@@ -11,7 +11,7 @@ import type { NewToken, Token } from "@/features/tokens/types";
 import type { TransactionPage } from "@/features/transactions/types";
 import type { User } from "@/features/user/types";
 import type * as sample from "@/mock/server";
-import type { ListedCategory } from "@/utils/categories";
+import type { CategoryColorKey, ListedCategory } from "@/utils/categories";
 import { shrinkImage } from "@/utils/shrink-image";
 import type { Transaction } from "@/utils/transactions";
 
@@ -127,6 +127,10 @@ export const slips: typeof sample.slips = {
 
 export const user: typeof sample.user = {
   get: async () => (await api.get<User>("/me")).data,
+  widgetColor: async () => (await api.get<{ color: CategoryColorKey }>("/me/widget-color")).data.color,
+  setWidgetColor: async (color) => {
+    await api.put("/me/widget-color", { color });
+  },
   updatePassword: async (currentPassword, newPassword) => {
     await api.post("/auth/change-password", { currentPassword, newPassword, revokeOtherSessions: true });
   },

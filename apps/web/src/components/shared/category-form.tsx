@@ -1,6 +1,7 @@
 import { ToggleGroup } from "radix-ui";
 import { type FormEvent, useId, useState } from "react";
 import { CategoryIcon } from "@/components/shared/category-icon";
+import { ColorPicker } from "@/components/shared/color-picker";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -9,13 +10,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CategoryKind } from "@/constants/category";
 import {
   type Category,
-  type CategoryColorKey,
-  categoryColors,
   type CategoryIconKey,
   categoryIcons,
   checkCategoryName,
   cleanCategoryName,
-  pickableColors,
   pickableIcons,
 } from "@/utils/categories";
 import { text } from "@/utils/text";
@@ -91,26 +89,7 @@ const CategoryForm = ({ id, initial, ownId, existing, onSubmit }: CategoryFormPr
         <p id={colorLabel} className="text-sm font-medium">
           {t.color}
         </p>
-        <ToggleGroup.Root
-          type="single"
-          aria-labelledby={colorLabel}
-          value={values.color}
-          onValueChange={(color) => color && set({ color: color as CategoryColorKey })}
-          className="grid grid-cols-8 gap-1"
-        >
-          {pickableColors.map((key) => (
-            <ToggleGroup.Item key={key} value={key} aria-label={categoryColors[key].label} className={cn(pick, "group")}>
-              <span
-                className={cn(
-                  "flex size-9 items-center justify-center rounded-full ring-current ring-offset-2 ring-offset-popover group-data-[state=on]:ring-2",
-                  categoryColors[key].tile,
-                )}
-              >
-                <span className="size-4 rounded-full bg-current" />
-              </span>
-            </ToggleGroup.Item>
-          ))}
-        </ToggleGroup.Root>
+        <ColorPicker value={values.color} onChange={(color) => set({ color })} labelledBy={colorLabel} />
       </div>
 
       <div className="flex flex-col gap-1.5">

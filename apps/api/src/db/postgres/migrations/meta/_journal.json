@@ -36,6 +36,13 @@
       "when": 1798707801391,
       "tag": "0004_api_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798869971950,
+      "tag": "0005_widget_color",
+      "breakpoints": true
     }
   ]
 }

@@ -10,19 +10,43 @@ const DEFAULT_ADDRESS = "";
 const SETTINGS_KEY = "tangyer-widget";
 const REFRESH_MINUTES = 30;
 
-/** The same look as the green card at the top of the app. */
+/** The card, in the colors of the categories. All are dark enough for white text. Green is the one of the app. */
+const CARD_COLORS = {
+  orange: "#934f00",
+  blue: "#0f68a2",
+  pink: "#94436d",
+  indigo: "#545aa6",
+  purple: "#7c4c92",
+  teal: "#007176",
+  green: "#2e8552",
+  lime: "#586d03",
+};
+/** `share` of 0.8 keeps 80% of the light. */
+const darken = (hex, share) =>
+  `#${[1, 3, 5]
+    .map((at) => Math.round(parseInt(hex.slice(at, at + 2), 16) * share))
+    .map((part) => part.toString(16).padStart(2, "0"))
+    .join("")}`;
+const cardColors = (name) => {
+  const background = CARD_COLORS[name] ?? CARD_COLORS.green;
+  return {
+    background,
+    corner: darken(background, 0.9),
+    pill: darken(background, 0.8),
+    track: darken(background, 0.67),
+  };
+};
+
+/** The widget changes the first four to the color that was chosen in the app. */
 const COLORS = {
-  background: "#2e8552",
-  corner: "#2a7549",
-  pill: "#246b41",
-  track: "#1a5b36",
+  ...cardColors("green"),
   text: "#ffffff",
   quiet: "#e4f5e9",
   income: "#c9f5cf",
   /** Expenses, and anything over the budget. */
   warm: "#ffc7a6",
 };
-/** The colors of the categories in the app, lighter so that they stand out on green. */
+/** The colors of the categories in the app, lighter so that they stand out on the card. */
 const CATEGORY_COLORS = {
   orange: "#ffb27a",
   blue: "#8fd3ff",
@@ -150,7 +174,7 @@ const addDot = (row, name) => {
   row.addSpacer(5);
 };
 
-/** An amount in a darker green box, like in the app. */
+/** An amount in a darker box, like in the app. */
 const addPill = (stack, label, amount, hex) => {
   const pill = addRow(stack);
   pill.backgroundColor = color(COLORS.pill);
@@ -285,7 +309,7 @@ const drawToday = (widget, loaded) => {
   right.addSpacer();
 };
 
-/** Flat green with a darker curve in the corner. iOS stretches it to the size of the widget. */
+/** One color with a darker curve in the corner. iOS stretches it to the size of the widget. */
 const drawBackground = () => {
   const draw = new DrawContext();
   draw.size = new Size(676, 316);
@@ -299,6 +323,7 @@ const drawBackground = () => {
 
 const createWidget = async (view) => {
   const loaded = await load(view);
+  Object.assign(COLORS, cardColors(loaded.data?.cardColor));
   const widget = new ListWidget();
   widget.backgroundColor = color(COLORS.background);
   widget.backgroundImage = drawBackground();

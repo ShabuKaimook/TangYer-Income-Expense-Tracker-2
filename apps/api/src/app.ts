@@ -37,6 +37,7 @@ import { createTransactionRouter } from "@/modules/transaction/transaction.route
 import { createTransactionService } from "@/modules/transaction/transaction.service";
 import { createUserHandler } from "@/modules/user/user.handler";
 import { createUserRouter } from "@/modules/user/user.router";
+import { createUserService } from "@/modules/user/user.service";
 import { createWidgetHandler } from "@/modules/widget/widget.handler";
 import { createWidgetRouter } from "@/modules/widget/widget.router";
 import { createWidgetService } from "@/modules/widget/widget.service";
@@ -127,9 +128,11 @@ export const createApp = (
     ...loginOptions,
   });
   const auth = createAuthMiddleware(findSession ?? loginAuth.findSession);
+  const userRepository = createUserRepository(database);
+  const userService = createUserService(userRepository);
   const tokenService = createTokenService({
     tokenRepository: createTokenRepository(database),
-    userRepository: createUserRepository(database),
+    userRepository,
     isAllowed: loginAuth.isAllowed,
   });
   const widgetService = createWidgetService({ analyticsService, budgetService, transactionService });
@@ -147,7 +150,7 @@ export const createApp = (
     })
     .get("/health", () => ({ ok: true }))
     .use(createAuthRouter(loginAuth))
-    .use(createUserRouter(auth, createUserHandler()))
+    .use(createUserRouter(auth, createUserHandler(userService)))
     .use(createAccountRouter(auth, createAccountHandler(accountService)))
     .use(createBankRouter(auth, createBankHandler()))
     .use(createCategoryRouter(auth, createCategoryHandler(categoryService)))
@@ -157,7 +160,9 @@ export const createApp = (
     .use(createSlipRouter(auth, createSlipHandler(slipService)))
     .use(createPayeeRouter(auth, createPayeeHandler(payeeService)))
     .use(createTokenRouter(auth, createTokenHandler(tokenService)))
-    .use(createWidgetRouter(createTokenMiddleware(tokenService, "read"), createWidgetHandler(widgetService)));
+    .use(
+      createWidgetRouter(createTokenMiddleware(tokenService, "read"), createWidgetHandler(widgetService, userService)),
+    );
 };
 
 export type App = ReturnType<typeof createApp>;
