@@ -16,6 +16,7 @@ import { ShortcutGuide } from "@/features/tokens/shortcut-guide";
 import { TokenRow } from "@/features/tokens/token-row";
 import { WidgetColor } from "@/features/tokens/widget-color";
 import { WidgetGuide } from "@/features/tokens/widget-guide";
+import { WidgetNotification } from "@/features/tokens/widget-notification";
 import { WidgetScript } from "@/features/tokens/widget-script";
 import type { Token, TokenScope } from "@/features/tokens/types";
 import { text } from "@/utils/text";
@@ -70,6 +71,7 @@ export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
       {scope === "read" && <WidgetColor />}
       {scope === "read" ? <WidgetScript /> : <ShortcutAddress />}
       <SetupSteps steps={words.steps}>{scope === "read" ? <WidgetGuide /> : <ShortcutGuide />}</SetupSteps>
+      {scope === "read" && <WidgetNotification />}
 
       <CreateTokenSheet open={creating} onOpenChange={setCreating} scope={scope} />
       <ConfirmSheet
