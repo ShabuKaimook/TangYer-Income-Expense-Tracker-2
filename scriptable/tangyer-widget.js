@@ -10,20 +10,19 @@ const DEFAULT_ADDRESS = "";
 const SETTINGS_KEY = "tangyer-widget";
 const REFRESH_MINUTES = 30;
 
-/** The same look as the green card at the top of the app. */
-const COLORS = {
-  background: "#2e8552",
-  corner: "#2a7549",
-  pill: "#246b41",
-  track: "#1a5b36",
-  text: "#ffffff",
-  quiet: "#e4f5e9",
-  income: "#c9f5cf",
-  /** Expenses, and anything over the budget. */
-  warm: "#ffc7a6",
+// The colors of the categories in the app. Dark cards have light dots and bars, and light cards have dark ones.
+const DARK = {
+  orange: "#934f00",
+  blue: "#0f68a2",
+  pink: "#94436d",
+  indigo: "#545aa6",
+  purple: "#7c4c92",
+  teal: "#007176",
+  green: "#2a7538",
+  lime: "#586d03",
+  gray: "#5a635b",
 };
-/** The colors of the categories in the app, lighter so that they stand out on green. */
-const CATEGORY_COLORS = {
+const LIGHT = {
   orange: "#ffb27a",
   blue: "#8fd3ff",
   pink: "#ffa9cf",
@@ -34,7 +33,46 @@ const CATEGORY_COLORS = {
   lime: "#d8ec8f",
   gray: "#dbe3dd",
 };
-const categoryColor = (name) => CATEGORY_COLORS[name] ?? CATEGORY_COLORS.gray;
+
+/** The card that people choose in the app. Green is the one of the app itself. */
+const DARK_CARDS = { ...DARK, green: "#2e8552" };
+const LIGHT_CARDS = {
+  white: "#ffffff",
+  "light-pink": "#ffe4f0",
+  "light-orange": "#ffe8d6",
+  "light-lime": "#e9f1d7",
+  "light-green": "#def4e0",
+  "light-teal": "#d3f4f6",
+  "light-blue": "#daf0ff",
+  "light-purple": "#f6e6fe",
+};
+/** `warm` is for expenses, and anything over the budget. */
+const ON_DARK = { text: "#ffffff", quiet: "#e4f5e9", income: "#c9f5cf", warm: "#ffc7a6", categories: LIGHT };
+const ON_LIGHT = { text: "#17241c", quiet: "#4a554e", income: "#1c6637", warm: "#964009", categories: DARK };
+
+/** `share` of 0.8 keeps 80% of the light. */
+const darken = (hex, share) =>
+  `#${[1, 3, 5]
+    .map((at) => Math.round(parseInt(hex.slice(at, at + 2), 16) * share))
+    .map((part) => part.toString(16).padStart(2, "0"))
+    .join("")}`;
+
+const cardColors = (name) => {
+  const light = LIGHT_CARDS[name];
+  const background = light ?? DARK_CARDS[name] ?? DARK_CARDS.green;
+  const [corner, pill, track] = light ? [0.97, 0.94, 0.86] : [0.9, 0.8, 0.67];
+  return {
+    background,
+    corner: darken(background, corner),
+    pill: darken(background, pill),
+    track: darken(background, track),
+    ...(light ? ON_LIGHT : ON_DARK),
+  };
+};
+
+/** Changes to the chosen card before each widget is drawn. */
+const COLORS = cardColors("green");
+const categoryColor = (name) => COLORS.categories[name] ?? COLORS.categories.gray;
 
 const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 const SIGNS = { income: "+", expense: "-", transfer: "" };
@@ -150,7 +188,7 @@ const addDot = (row, name) => {
   row.addSpacer(5);
 };
 
-/** An amount in a darker green box, like in the app. */
+/** An amount in a darker box, like in the app. */
 const addPill = (stack, label, amount, hex) => {
   const pill = addRow(stack);
   pill.backgroundColor = color(COLORS.pill);
@@ -285,7 +323,7 @@ const drawToday = (widget, loaded) => {
   right.addSpacer();
 };
 
-/** Flat green with a darker curve in the corner. iOS stretches it to the size of the widget. */
+/** One color with a darker curve in the corner. iOS stretches it to the size of the widget. */
 const drawBackground = () => {
   const draw = new DrawContext();
   draw.size = new Size(676, 316);
@@ -299,6 +337,7 @@ const drawBackground = () => {
 
 const createWidget = async (view) => {
   const loaded = await load(view);
+  Object.assign(COLORS, cardColors(loaded.data?.cardColor));
   const widget = new ListWidget();
   widget.backgroundColor = color(COLORS.background);
   widget.backgroundImage = drawBackground();

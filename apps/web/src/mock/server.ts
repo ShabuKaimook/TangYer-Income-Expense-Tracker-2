@@ -16,6 +16,7 @@ import type { CategoryKind } from "@/constants/category";
 import { type Category, checkCategoryName } from "@/utils/categories";
 import { dayKey, daysBefore, monthKey, recentMonths, weeksOfMonth } from "@/utils/date";
 import { signedAmount, type Transaction, type TransactionInput } from "@/utils/transactions";
+import type { WidgetColorKey } from "@/utils/widget-colors";
 import { createData } from "@/mock/data";
 
 /** The sample data of `VITE_SAMPLE_DATA=true`. Everything is kept in memory and resets on reload. */
@@ -311,6 +312,7 @@ export const tokens = {
 
 /** Starts signed in, so the sample opens on the first page. Any password works after signing out. */
 let signedIn = true;
+let widgetColor: WidgetColorKey = "green";
 
 export const user = {
   get: () =>
@@ -318,6 +320,8 @@ export const user = {
       if (!signedIn) throw new ApiError("unauthorized");
       return data.user;
     }),
+  widgetColor: () => answer("user.widgetColor", () => widgetColor),
+  setWidgetColor: (color: WidgetColorKey) => answer("user.setWidgetColor", (): void => void (widgetColor = color)),
   updatePassword: (_current: string, _next: string) => answer("user.updatePassword", (): void => {}),
 };
 

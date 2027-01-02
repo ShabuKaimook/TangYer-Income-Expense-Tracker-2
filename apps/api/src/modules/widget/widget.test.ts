@@ -90,6 +90,29 @@ test("shows the same numbers as the app, only for the owner", async () => {
   expect((await read("/widgets/month", other.secret)).body).toMatchObject({ expenseSatang: 0, latest: [] });
 });
 
+test("both widgets use the color that the person chose", async () => {
+  const { secret } = await create("read");
+  const cardColors = async () =>
+    [await read("/widgets/month", secret), await read("/widgets/safe-to-spend", secret)].map(
+      ({ body }) => body.cardColor,
+    );
+  expect(await cardColors()).toEqual(["green", "green"]);
+
+  expect(await call("PUT", "/me/widget-color", { color: "blue" })).toEqual({ status: 200, body: { color: "blue" } });
+  expect((await call("GET", "/me/widget-color")).body).toEqual({ color: "blue" });
+  expect(await cardColors()).toEqual(["blue", "blue"]);
+  expect((await call("PUT", "/me/widget-color", { color: "light-pink" })).status).toBe(200);
+  expect(await cardColors()).toEqual(["light-pink", "light-pink"]);
+  expect((await call("GET", "/me/widget-color", undefined, OTHER)).body).toEqual({ color: "green" });
+
+  for (const color of ["gray", "#ff0000", ""])
+    expect((await call("PUT", "/me/widget-color", { color })).status).toBe(422);
+  // The widget's own code can read the color, but not change it.
+  const headers = { authorization: `Bearer ${secret}`, "content-type": "application/json" };
+  const change = new Request("http://test/api/me/widget-color", { method: "PUT", headers, body: '{"color":"pink"}' });
+  expect((await app.handle(change)).status).toBe(401);
+});
+
 test.each([
   ["2026-12-01T00:00:00+07:00", 100_000, 31, 3_225],
   ["2026-12-31T23:59:00+07:00", 100_000, 1, 100_000],

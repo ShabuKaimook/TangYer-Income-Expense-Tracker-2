@@ -14,6 +14,7 @@ import { SetupSteps } from "@/features/tokens/setup-steps";
 import { ShortcutAddress } from "@/features/tokens/shortcut-address";
 import { ShortcutGuide } from "@/features/tokens/shortcut-guide";
 import { TokenRow } from "@/features/tokens/token-row";
+import { WidgetColor } from "@/features/tokens/widget-color";
 import { WidgetGuide } from "@/features/tokens/widget-guide";
 import { WidgetScript } from "@/features/tokens/widget-script";
 import type { Token, TokenScope } from "@/features/tokens/types";
@@ -66,6 +67,7 @@ export const ConnectionPage = ({ scope }: { scope: TokenScope }) => {
           {t.create}
         </Button>
       </section>
+      {scope === "read" && <WidgetColor />}
       {scope === "read" ? <WidgetScript /> : <ShortcutAddress />}
       <SetupSteps steps={words.steps}>{scope === "read" ? <WidgetGuide /> : <ShortcutGuide />}</SetupSteps>
 

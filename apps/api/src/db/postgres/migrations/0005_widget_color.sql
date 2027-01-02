@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "widget_color" text DEFAULT 'green' NOT NULL;
