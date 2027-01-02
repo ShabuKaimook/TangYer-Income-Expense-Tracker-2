@@ -25,7 +25,7 @@ export const users = sqliteTable("users", {
   /** True once the user opened a link from an email. */
   emailVerified: integer({ mode: "boolean" }).notNull().default(false),
   image: text(),
-  /** One of `CATEGORY_COLORS`. Both Home Screen widgets use it. */
+  /** One of `WIDGET_COLORS`. Both Home Screen widgets use it. */
   widgetColor: text().notNull().default("green"),
   createdAt: createdAt(),
   updatedAt: time(),

@@ -10,10 +10,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CategoryKind } from "@/constants/category";
 import {
   type Category,
+  categoryColors,
   type CategoryIconKey,
   categoryIcons,
   checkCategoryName,
   cleanCategoryName,
+  pickableColors,
   pickableIcons,
 } from "@/utils/categories";
 import { text } from "@/utils/text";
@@ -89,7 +91,14 @@ const CategoryForm = ({ id, initial, ownId, existing, onSubmit }: CategoryFormPr
         <p id={colorLabel} className="text-sm font-medium">
           {t.color}
         </p>
-        <ColorPicker value={values.color} onChange={(color) => set({ color })} labelledBy={colorLabel} />
+        <ColorPicker
+          dot
+          colors={pickableColors}
+          looks={categoryColors}
+          value={values.color}
+          onChange={(color) => set({ color })}
+          labelledBy={colorLabel}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">

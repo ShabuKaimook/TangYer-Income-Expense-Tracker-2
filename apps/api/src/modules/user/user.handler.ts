@@ -1,4 +1,4 @@
-import type { CategoryColor } from "@/constants/category";
+import type { WidgetColor } from "@/constants/widget";
 import type { UserService } from "@/modules/user/user.service";
 import type { WithAuth } from "@/utils/http";
 
@@ -7,7 +7,7 @@ export const createUserHandler = (userService: UserService) => {
 
   const widgetColor = async ({ authContext }: WithAuth) => ({ color: await userService.widgetColor(authContext) });
 
-  const setWidgetColor = async ({ authContext, body }: WithAuth & { body: { color: CategoryColor } }) => {
+  const setWidgetColor = async ({ authContext, body }: WithAuth & { body: { color: WidgetColor } }) => {
     await userService.setWidgetColor(authContext, body.color);
     return body;
   };

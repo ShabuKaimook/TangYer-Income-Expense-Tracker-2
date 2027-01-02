@@ -1,4 +1,4 @@
-import type { CategoryColor } from "@/constants/category";
+import type { WidgetColor } from "@/constants/widget";
 import type { UserRepository } from "@/repositories/table/user.repository";
 import type { AuthContext } from "@/utils/auth-context";
 import { notFound } from "@/utils/errors";
@@ -11,8 +11,7 @@ export const createUserService = (userRepository: UserRepository) => {
     return user.widgetColor;
   };
 
-  const setWidgetColor = ({ userId }: AuthContext, color: CategoryColor) =>
-    userRepository.setWidgetColor(userId, color);
+  const setWidgetColor = ({ userId }: AuthContext, color: WidgetColor) => userRepository.setWidgetColor(userId, color);
 
   return { widgetColor, setWidgetColor };
 };

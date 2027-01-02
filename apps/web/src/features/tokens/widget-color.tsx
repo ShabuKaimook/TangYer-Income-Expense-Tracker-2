@@ -6,6 +6,7 @@ import { LoadError, SaveError } from "@/features/settings/messages";
 import { RowSkeleton } from "@/features/settings/row-skeleton";
 import { useSetWidgetColor, useWidgetColor } from "@/features/user/queries";
 import { text } from "@/utils/text";
+import { widgetColorKeys, widgetColors } from "@/utils/widget-colors";
 
 const t = text.settingsPage.tokens.read;
 
@@ -24,6 +25,8 @@ export const WidgetColor = () => {
             {t.colorHelp}
           </p>
           <ColorPicker
+            colors={widgetColorKeys}
+            looks={widgetColors}
             value={save.isPending ? save.variables : color.data}
             onChange={(next) => save.mutate(next)}
             labelledBy={label}

@@ -101,6 +101,8 @@ test("both widgets use the color that the person chose", async () => {
   expect(await call("PUT", "/me/widget-color", { color: "blue" })).toEqual({ status: 200, body: { color: "blue" } });
   expect((await call("GET", "/me/widget-color")).body).toEqual({ color: "blue" });
   expect(await cardColors()).toEqual(["blue", "blue"]);
+  expect((await call("PUT", "/me/widget-color", { color: "light-pink" })).status).toBe(200);
+  expect(await cardColors()).toEqual(["light-pink", "light-pink"]);
   expect((await call("GET", "/me/widget-color", undefined, OTHER)).body).toEqual({ color: "green" });
 
   for (const color of ["gray", "#ff0000", ""])
