@@ -10,7 +10,11 @@ export const createUserRepository = ({ db, tables }: Database) => {
 
   const find = (id: string): Promise<User | undefined> => first(db.select().from(users).where(eq(users.id, id)));
 
-  return { find };
+  const setWidgetColor = async (id: string, widgetColor: string) => {
+    await db.update(users).set({ widgetColor }).where(eq(users.id, id));
+  };
+
+  return { find, setWidgetColor };
 };
 
 export type UserRepository = ReturnType<typeof createUserRepository>;

@@ -14,6 +14,7 @@ import type * as sample from "@/mock/server";
 import type { ListedCategory } from "@/utils/categories";
 import { shrinkImage } from "@/utils/shrink-image";
 import type { Transaction } from "@/utils/transactions";
+import type { WidgetColorKey } from "@/utils/widget-colors";
 
 /** The real API. The types make sure it answers the same as the sample data. */
 
@@ -127,6 +128,10 @@ export const slips: typeof sample.slips = {
 
 export const user: typeof sample.user = {
   get: async () => (await api.get<User>("/me")).data,
+  widgetColor: async () => (await api.get<{ color: WidgetColorKey }>("/me/widget-color")).data.color,
+  setWidgetColor: async (color) => {
+    await api.put("/me/widget-color", { color });
+  },
   updatePassword: async (currentPassword, newPassword) => {
     await api.post("/auth/change-password", { currentPassword, newPassword, revokeOtherSessions: true });
   },
