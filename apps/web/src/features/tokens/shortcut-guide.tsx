@@ -59,5 +59,6 @@ export const ShortcutGuide = () => (
       ]}
     />
     <Guide mark={7} {...t.guide.automatic} images={[automationImage, whenImage, chooseImage, allowImage]} />
+    <Guide mark={8} {...t.guide.widget} />
   </FullGuide>
 );

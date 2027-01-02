@@ -402,7 +402,8 @@ const openMenu = async () => {
   if (choice === 2) await connect();
 };
 
-if (config.runsInWidget) {
+// A Shortcut can run this script too, without opening the app. iOS then loads the widgets again.
+if (!config.runsInApp) {
   const parameter = String(args.widgetParameter ?? "")
     .trim()
     .toLowerCase();

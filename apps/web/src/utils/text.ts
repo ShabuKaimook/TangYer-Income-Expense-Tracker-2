@@ -532,6 +532,16 @@ export const text = {
               "ถ้ายังถามอยู่ เปิด TangYer auto กดปุ่ม i แล้วเลือก Privacy ตั้งให้เหมือนรูปนี้",
             ],
           },
+          widget: {
+            title: "ให้วิดเจ็ตเปลี่ยนตามทันที",
+            body: "ทำเฉพาะคนที่ใช้วิดเจ็ต ต้องใช้สคริปต์ล่าสุดจากหน้าวิดเจ็ตหน้าจอโฮม",
+            where: [
+              "เปิด TangYer auto แล้วค้นหา Run Script ของแอป Scriptable กดเพิ่ม",
+              "ลากไว้ล่างสุด ใต้ End Repeat อย่าไว้ในกล่อง Repeat",
+              "เลือกสคริปต์ TangYer",
+              "กดลูกศร แล้วปิด Show When Run และ Open When Run",
+            ],
+          },
         },
       },
       read: {
